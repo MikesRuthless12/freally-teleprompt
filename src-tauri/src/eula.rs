@@ -34,14 +34,19 @@ pub struct EulaStatus {
     pub accepted: bool,
 }
 
+/// Whether the user has accepted this exact version — the one answer the gate,
+/// and everything that must wait behind it (a problem report, `report.rs`), read.
+pub fn accepted(store: &SettingsStore) -> bool {
+    store.get().accepted_eula_version.as_deref() == Some(EULA_VERSION)
+}
+
 /// The EULA status: the text + whether the current version is already accepted.
 #[tauri::command]
 pub fn eula_status(store: State<'_, SettingsStore>) -> EulaStatus {
-    let accepted = store.get().accepted_eula_version.as_deref() == Some(EULA_VERSION);
     EulaStatus {
         version: EULA_VERSION.to_string(),
         text: EULA_TEXT.to_string(),
-        accepted,
+        accepted: accepted(&store),
     }
 }
 
@@ -70,5 +75,22 @@ mod tests {
     #[test]
     fn eula_states_there_is_no_ai() {
         assert!(EULA_TEXT.contains("no artificial-intelligence or machine-learning"));
+    }
+
+    /// Accepted means THIS version: an older acceptance re-shows the gate, and
+    /// keeps everything behind it (a problem report) waiting.
+    #[test]
+    fn only_the_current_version_counts_as_accepted() {
+        let path = std::env::temp_dir()
+            .join("freally-teleprompt-tests")
+            .join(format!("eula-accepted-{}.json", std::process::id()));
+        let _ = std::fs::remove_file(&path);
+        let store = SettingsStore::load(path.clone());
+        assert!(!accepted(&store), "a first run has accepted nothing");
+        store.accept_eula("2000-01-01").unwrap();
+        assert!(!accepted(&store), "an older version is not this one");
+        store.accept_eula(EULA_VERSION).unwrap();
+        assert!(accepted(&store));
+        let _ = std::fs::remove_file(&path);
     }
 }

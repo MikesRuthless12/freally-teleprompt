@@ -46,7 +46,9 @@ test.describe("panel gallery", () => {
     // script", which is a genuinely different control.
     await expect(page.getByRole("textbox", { name: "Script", exact: true })).toBeVisible();
     await expect(page.getByTestId("transport")).toBeVisible();
-    await expect(page.getByRole("button", { name: "Report a problem" })).toBeVisible();
+    // No "Report a problem": a report is offered beside the app's own failures
+    // and after a crash, never written by hand (owner, 2026-10-01).
+    await expect(page.getByRole("button", { name: "Report a problem" })).toHaveCount(0);
     await expect(page.getByRole("button", { name: "Check for updates" })).toBeVisible();
 
     await page.screenshot({ path: `${SHOTS}/app-shell.png`, fullPage: false });

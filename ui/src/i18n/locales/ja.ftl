@@ -13,7 +13,6 @@ toolbar-shortcuts = ショートカット
 toolbar-projector = プロジェクターを開く
 toolbar-settings = 設定
 toolbar-about = このアプリについて
-toolbar-bug-report = 問題を報告
 toolbar-updates = アップデートを確認
 
 ## Window controls (the app draws its own title bar)
@@ -179,20 +178,11 @@ eula-thanks = お読みいただきありがとうございます。
 eula-agree = 同意します
 eula-decline = 拒否して終了
 
-## Problem report
-bug-title = 問題を報告
-bug-intro = 自動的に送信されるものはありません。送信方法はご自身で選べます。送信される内容は下でそのまま確認できます。
-bug-crash-attached = 前回、Freally Teleprompt が予期せず終了しました。詳細を下に添付しています。
-bug-what-happened = 何が起きましたか？
-bug-what-happened-placeholder = 問題が起きたとき、何をしていましたか？
-bug-preview-label = 送信される内容の正確な表示
-bug-open-github = GitHub issue を開く
-bug-compose-gmail = Gmailで作成
-bug-send-email = メールで送信
-bug-copy = レポートをコピー
-bug-copied = コピーしました
-bug-dismiss-crash = クラッシュを閉じる
-bug-close = 閉じる
+## Problem report — offered beside the app's own failures, and after a crash
+report-button = 報告
+report-crashed = 前回、Freally Teleprompt が予期せず終了しました。
+report-dismiss = 閉じる
+report-unavailable = 報告ページを開けませんでした。
 
 ## Updates
 updates-title = アップデートがあります
@@ -204,6 +194,7 @@ updates-installing = ダウンロードしてインストールしています�
 updates-none = 最新バージョンです。
 updates-error = アップデートを確認できませんでした。
 updates-checking = 更新を確認しています…
+updates-close = 閉じる
 
 ## Startup
 startup-failed = Freally Teleprompt を起動できませんでした。

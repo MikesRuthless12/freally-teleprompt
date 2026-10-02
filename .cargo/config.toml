@@ -1,0 +1,6 @@
+# The shared Freally crate `freally-report` lives in a private repository (see
+# the workspace `Cargo.toml`). Cargo's built-in git client cannot use the
+# machine's credential helper; the git CLI can. Nothing else is configured here
+# on purpose.
+[net]
+git-fetch-with-cli = true

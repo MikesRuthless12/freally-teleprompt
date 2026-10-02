@@ -21,7 +21,9 @@
     "i18n:lint": "npm run i18n:lint --workspace ui",
     "theme:lint": "npm run theme:lint --workspace ui",
     "dict:lint": "npm run dict:lint --workspace ui",
-    "ci:local": "node scripts/ci-local.mjs"
+    "ci:local": "node scripts/ci-local.mjs",
+    "test:scripts": "node --test scripts/release-build.test.mjs",
+    "release:build": "node scripts/release-build.mjs"
   },
   "devDependencies": {
     "@tauri-apps/cli": "^2"

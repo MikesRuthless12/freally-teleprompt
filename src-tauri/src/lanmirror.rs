@@ -318,8 +318,11 @@ pub fn lan_mirror_status(
 ///
 /// Deliberately takes **no argument**: the URL is rebuilt here from the running
 /// listener, so there is nothing for the webview to influence. That is what
-/// makes it safe to bypass `bugreport::open_url`, whose `https:`/`mailto:`
-/// allowlist exists precisely to distrust URLs that came from the UI.
+/// makes it safe to bypass `links::open_url`, whose `https:` allowlist exists
+/// precisely to distrust URLs that came from the UI.
+///
+/// The OS refusing to open a browser is the app failing (a Report button); a
+/// mirror that is not running is a refusal.
 #[tauri::command]
 pub fn lan_mirror_open(
     state: tauri::State<'_, LanMirrorState>,
@@ -327,7 +330,9 @@ pub fn lan_mirror_open(
 ) -> Result<(), String> {
     let status = state.status(store.get().lan_all_interfaces);
     let url = status.url.ok_or("the mirror is not running")?;
-    crate::bugreport::open_url_in_os(&url)
+    crate::links::open_url_in_os(&url).map_err(|err| {
+        crate::report::fault(crate::report::faults::OPEN_FAILED, err)
+    })
 }
 
 #[cfg(test)]

@@ -407,10 +407,10 @@ impl Settings {
 /// The app's on-disk identity, in one place.
 ///
 /// This triple decides where **everything** the app persists lives — settings
-/// here, crash reports in `bugreport.rs`. Written out twice it would be two
-/// literals that must agree forever; getting one wrong on a rename orphans
-/// either the settings file or every crash report, silently and only for users
-/// who upgrade.
+/// here, the crash kept for the next launch in `report.rs`. Written out twice
+/// it would be two literals that must agree forever; getting one wrong on a
+/// rename orphans either the settings file or a kept crash, silently and only
+/// for users who upgrade.
 pub(crate) fn project_dirs() -> Option<directories::ProjectDirs> {
     directories::ProjectDirs::from("com", "Freally", "Freally Teleprompt")
 }
@@ -651,9 +651,13 @@ pub fn settings_set(
     store: tauri::State<'_, SettingsStore>,
     next: Settings,
 ) -> Result<Settings, String> {
-    store
-        .set(next)
-        .map_err(|err| format!("could not save settings: {err}"))?;
+    // The app failing to write its own file: a Report button beside it (`report.rs`).
+    store.set(next).map_err(|err| {
+        crate::report::fault(
+            crate::report::faults::NOT_SAVED,
+            format!("could not save settings: {err}"),
+        )
+    })?;
 
     // Read back through the store, so the engine adopts the *validated* values
     // rather than whatever the UI happened to send.

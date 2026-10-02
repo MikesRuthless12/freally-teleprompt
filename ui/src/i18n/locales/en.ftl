@@ -15,7 +15,6 @@ toolbar-shortcuts = Shortcuts
 toolbar-projector = Projector
 toolbar-settings = Settings
 toolbar-about = About
-toolbar-bug-report = Report a problem
 toolbar-updates = Check for updates
 
 ## Window controls (the app draws its own title bar)
@@ -188,20 +187,11 @@ eula-thanks = Thank you for reading.
 eula-agree = I Agree
 eula-decline = Decline & Quit
 
-## Problem report
-bug-title = Report a problem
-bug-intro = Nothing is sent automatically. You choose how to send it, and you can read the exact text below first.
-bug-crash-attached = Freally Teleprompt stopped unexpectedly last time. Details are attached below.
-bug-what-happened = What happened?
-bug-what-happened-placeholder = What were you doing when it went wrong?
-bug-preview-label = Exactly what will be sent
-bug-open-github = Open a GitHub issue
-bug-compose-gmail = Compose in Gmail
-bug-send-email = Send by email
-bug-copy = Copy report
-bug-copied = Copied
-bug-dismiss-crash = Dismiss crash
-bug-close = Close
+## Problem report — offered beside the app's own failures, and after a crash
+report-button = Report
+report-crashed = Freally Teleprompt stopped unexpectedly last time.
+report-dismiss = Dismiss
+report-unavailable = The report page could not be opened.
 
 ## Updates
 updates-title = Update available
@@ -213,6 +203,7 @@ updates-installing = Downloading and installing…
 updates-none = You're up to date.
 updates-error = Could not check for updates.
 updates-checking = Checking for updates…
+updates-close = Close
 
 ## Startup
 startup-failed = Freally Teleprompt could not start.

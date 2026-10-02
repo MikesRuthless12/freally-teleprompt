@@ -13,7 +13,6 @@ toolbar-shortcuts = 단축키
 toolbar-projector = 프로젝터 열기
 toolbar-settings = 설정
 toolbar-about = 정보
-toolbar-bug-report = 문제 신고
 toolbar-updates = 업데이트 확인
 
 ## Window controls (the app draws its own title bar)
@@ -179,20 +178,11 @@ eula-thanks = 읽어주셔서 감사합니다.
 eula-agree = 동의합니다
 eula-decline = 거부하고 종료
 
-## Problem report
-bug-title = 문제 신고
-bug-intro = 자동으로 전송되는 내용은 없습니다. 보내는 방법은 직접 고르며, 보낼 내용을 아래에서 그대로 미리 읽어볼 수 있습니다.
-bug-crash-attached = 지난번에 Freally Teleprompt가 예기치 않게 종료되었습니다. 자세한 내용은 아래에 첨부했습니다.
-bug-what-happened = 무슨 일이 있었나요?
-bug-what-happened-placeholder = 문제가 생겼을 때 무엇을 하고 있었나요?
-bug-preview-label = 전송될 정확한 내용
-bug-open-github = GitHub 이슈 열기
-bug-compose-gmail = Gmail에서 작성
-bug-send-email = 이메일 보내기
-bug-copy = 신고 내용 복사
-bug-copied = 복사됨
-bug-dismiss-crash = 크래시 닫기
-bug-close = 닫기
+## Problem report — offered beside the app's own failures, and after a crash
+report-button = 보고
+report-crashed = 지난번에 Freally Teleprompt가 예기치 않게 종료되었습니다.
+report-dismiss = 닫기
+report-unavailable = 보고 페이지를 열 수 없습니다.
 
 ## Updates
 updates-title = 업데이트 있음
@@ -204,6 +194,7 @@ updates-installing = 내려받아 설치하는 중…
 updates-none = 최신 버전입니다.
 updates-error = 업데이트를 확인할 수 없습니다.
 updates-checking = 업데이트를 확인하는 중…
+updates-close = 닫기
 
 ## Startup
 startup-failed = Freally Teleprompt를 시작할 수 없습니다.

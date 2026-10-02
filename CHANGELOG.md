@@ -9,7 +9,40 @@ and `docs/changelog.html` together — they are two renderings of the same histo
 
 ## [Unreleased]
 
-_Nothing yet._
+### Changed
+
+- **The app's identifier is now `com.freallyproducts.teleprompt`,** the company's
+  domain reversed, like every Freally app. It used to be
+  `com.freally.teleprompt`. Your scripts and settings are not affected: they never
+  lived under the identifier.
+  - The folders the old identifier left, such as the window's own storage, move
+    to the new name the first time the app starts.
+  - On macOS the microphone permission belongs to the identifier, so dictation
+    asks for it once more.
+- **Reporting a problem now goes through Freally's report page, and only when
+  something actually went wrong.** When the app fails at something of its own —
+  it cannot save your script or its settings, read the script library, run the
+  document importer, open the projector window or the mirror in your browser,
+  or load the speech model — a small **Report** button appears beside the
+  error. After a crash, the next launch offers the same, in a strip under the
+  toolbar, with **Dismiss** beside it.
+  - **You decide on the page.** Report opens the product's report page in your
+    browser with the facts the app knows — what failed, where in the code, the
+    version and your system — shown read-only and signed, so they cannot be
+    altered on the way. You add what happened if you like, and only you press
+    Send. The app itself still sends nothing, anywhere.
+  - **Nothing is offered for things you asked for that cannot be done** — a
+    name already taken, a document too large, a script name that is not a name.
+    Those are answers, not faults.
+  - **Your home folder is written `~`** in anything a report carries.
+  - **Nothing before the licence is accepted**, and nothing at all in a build
+    made without the report key (every development build).
+- The old reporter — the toolbar's **Report a problem** dialog that pre-filled a
+  GitHub issue, a Gmail draft or an e-mail — is gone, along with the local
+  `crash-*.txt` files it kept, which an upgraded install now clears. The
+  "stopped unexpectedly" window and its restart are unchanged.
+- **About's links** open `https:` pages only; the `mailto:` door that existed
+  for the old e-mail reporter is closed.
 
 ## [1.5.0] — 2026-08-05
 

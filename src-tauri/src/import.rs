@@ -27,8 +27,18 @@
 //! failed import — and cannot touch the operator's session. The child is also
 //! how the work gets a **time limit**: a parser that never returns is killed.
 //!
-//! This is the same shape as the `--crash-notice` helper in `bugreport.rs`, and
-//! for a related reason: some work must not be done inside the app.
+//! This is the same shape as the `--crash-notice` helper in `crashnotice.rs`,
+//! and for a related reason: some work must not be done inside the app.
+//!
+//! # Refusals and faults
+//!
+//! What the child says about the document — not a file, too large, not a
+//! `.docx`, not valid XML — is about the file the operator chose, and stays a
+//! plain refusal; so does a document that takes longer than [`CHILD_TIMEOUT`],
+//! a bound like the size limit. The parent failing to run its own helper, and
+//! a helper that **stopped** part way through a document (a parser crashed on
+//! it), are the app failing, and are made with `report::fault` so the UI can
+//! offer a Report button beside them.
 //!
 //! If a sixth format is added, its parser belongs **here**, behind the same
 //! child. Calling one from a `#[tauri::command]` re-opens the hole.
@@ -38,6 +48,8 @@ use std::path::{Path, PathBuf};
 use std::time::{Duration, Instant};
 
 use serde::{Deserialize, Serialize};
+
+use crate::report::{self, faults};
 
 /// Longest document we will read off disk, in bytes. A prompter script is text;
 /// a hundred megabytes of it is a mistake or an attack, and either way reading
@@ -1125,7 +1137,7 @@ fn convert(path: &Path, bytes: &[u8]) -> Result<ImportResult, String> {
 /// `--import <source> <destination>`: we are the isolated parser, not the app.
 ///
 /// Returns whether that is what we are, so `main` can leave before a window is
-/// ever built — the same contract `bugreport::run_crash_notice` has.
+/// ever built — the same contract `crashnotice::run_crash_notice` has.
 ///
 /// The outcome is written to `<destination>` as JSON, through a temp file and a
 /// rename, so the parent finds either nothing or a whole answer. A child that
@@ -1257,13 +1269,23 @@ fn new_private_dir(dir: &Path) -> std::io::Result<()> {
 pub async fn import_document(path: String) -> Result<ImportResult, String> {
     tauri::async_runtime::spawn_blocking(move || import_blocking(path))
         .await
-        .map_err(|err| format!("the importer could not be run: {err}"))?
+        .map_err(|err| {
+            report::fault(
+                faults::IMPORT_FAILED,
+                format!("the importer could not be run: {err}"),
+            )
+        })?
 }
 
 /// The parent half of the import, off the main thread. Split from the command
 /// so the blocking wait has somewhere to live that is not an async task.
 fn import_blocking(path: String) -> Result<ImportResult, String> {
-    let exe = std::env::current_exe().map_err(|err| format!("could not find the app: {err}"))?;
+    let exe = std::env::current_exe().map_err(|err| {
+        report::fault(
+            faults::IMPORT_FAILED,
+            format!("could not find the app: {err}"),
+        )
+    })?;
     // A private directory per import, created fresh, with an UNGUESSABLE name.
     //
     // ⚠️ Not `temp_dir().join("freally-import-<pid>.json")`, which was the
@@ -1278,10 +1300,20 @@ fn import_blocking(path: String) -> Result<ImportResult, String> {
     // The randomness is the OS CSPRNG — the same source the LAN mirror's
     // session key comes from, for the same reason a counter will not do.
     let mut token = [0u8; 16];
-    getrandom::fill(&mut token).map_err(|err| format!("could not name a temporary file: {err}"))?;
+    getrandom::fill(&mut token).map_err(|err| {
+        report::fault(
+            faults::IMPORT_FAILED,
+            format!("could not name a temporary file: {err}"),
+        )
+    })?;
     let name: String = token.iter().map(|byte| format!("{byte:02x}")).collect();
     let dir = std::env::temp_dir().join(format!("freally-import-{name}"));
-    new_private_dir(&dir).map_err(|err| format!("could not create a temporary folder: {err}"))?;
+    new_private_dir(&dir).map_err(|err| {
+        report::fault(
+            faults::IMPORT_FAILED,
+            format!("could not create a temporary folder: {err}"),
+        )
+    })?;
     let out = dir.join("result.json");
 
     let mut child = std::process::Command::new(exe)
@@ -1289,7 +1321,12 @@ fn import_blocking(path: String) -> Result<ImportResult, String> {
         .arg(&path)
         .arg(&out)
         .spawn()
-        .map_err(|err| format!("the importer could not be started: {err}"))?;
+        .map_err(|err| {
+            report::fault(
+                faults::IMPORT_FAILED,
+                format!("the importer could not be started: {err}"),
+            )
+        })?;
 
     // Wait, but not forever: a parser that never returns must become an error
     // the operator can act on rather than a spinner with no end.
@@ -1305,7 +1342,10 @@ fn import_blocking(path: String) -> Result<ImportResult, String> {
             }
             Err(err) => {
                 let _ = std::fs::remove_dir_all(&dir);
-                return Err(format!("the importer could not be waited on: {err}"));
+                return Err(report::fault(
+                    faults::IMPORT_FAILED,
+                    format!("the importer could not be waited on: {err}"),
+                ));
             }
         }
     };
@@ -1317,17 +1357,25 @@ fn import_blocking(path: String) -> Result<ImportResult, String> {
 
     let Some(json) = json else {
         return Err(match finished {
+            // A bound, like the size limit: a refusal, not a fault.
             None => "that document took too long to read and was stopped".to_string(),
             // No file and a clean exit is impossible unless the child died
             // between writing and renaming; either way the parser is what
-            // stopped, and saying so is more useful than an exit code.
-            Some(_) => "that document could not be read — the importer stopped".to_string(),
+            // stopped, and saying so is more useful than an exit code. A
+            // parser that crashes on a document is the app failing at its job.
+            Some(_) => report::fault(
+                faults::IMPORT_CRASHED,
+                "that document could not be read — the importer stopped",
+            ),
         });
     };
     match serde_json::from_str::<ChildOutcome>(&json) {
         Ok(ChildOutcome::Ok(result)) => Ok(result),
         Ok(ChildOutcome::Err(err)) => Err(err),
-        Err(err) => Err(format!("the importer's answer could not be read: {err}")),
+        Err(err) => Err(report::fault(
+            faults::IMPORT_FAILED,
+            format!("the importer's answer could not be read: {err}"),
+        )),
     }
 }
 
@@ -1962,6 +2010,28 @@ mod tests {
             "freally-teleprompt".to_string(),
             "--import".to_string()
         ]));
+    }
+
+    /// ⛔ A child that dies without answering is the importer STOPPING on a
+    /// document — a fault at the parent's line, so the UI offers a Report
+    /// button. The child here is the test binary itself: it does not know
+    /// `--import`, so it exits at once and writes nothing, exactly as a parser
+    /// that crashed would. (What a child SAYS about a document is a refusal —
+    /// see the test above.)
+    #[test]
+    fn an_importer_that_stops_is_a_fault() {
+        let error = import_blocking("any-document.docx".to_string()).unwrap_err();
+        assert_eq!(
+            error,
+            "that document could not be read — the importer stopped"
+        );
+        let fault = crate::report::tests::made(&error);
+        assert_eq!(fault.facts.error_type, faults::IMPORT_CRASHED);
+        assert!(
+            fault.facts.location.starts_with("src-tauri/src/import.rs:"),
+            "{}",
+            fault.facts.location
+        );
     }
 
     #[test]

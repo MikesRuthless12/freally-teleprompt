@@ -5,18 +5,21 @@
 //!
 //! A local-first teleprompter. This crate owns the authoritative scroll state
 //! ([`teleprompter`]), the persisted preferences ([`settings`]), the first-run
-//! agreement gate ([`eula`]), and the opt-in problem reporter ([`bugreport`]);
+//! agreement gate ([`eula`]), and the signed problem report ([`report`]);
 //! the React UI in `../ui` renders them.
 //!
 //! No network client lives here. The only outbound traffic the app makes is the
-//! updater's release check, which the Tauri plugin owns — the problem reporter
-//! sends nothing itself, it only hands a pre-filled URL to the OS.
+//! updater's release check, which the Tauri plugin owns — a problem report
+//! sends nothing itself, it only asks the OS to open the product's report page.
 
-mod bugreport;
+mod crashnotice;
 mod eula;
+mod identity;
 mod import;
 mod lanmirror;
+mod links;
 mod projector;
+mod report;
 mod scripts;
 mod session;
 mod settings;
@@ -39,7 +42,7 @@ fn main() {
     // leave. This MUST come before the Tauri app is built — the helper is not a
     // second copy of the prompter and must never open a window of its own.
     let args: Vec<String> = std::env::args().collect();
-    if bugreport::run_crash_notice(&args) {
+    if crashnotice::run_crash_notice(&args) {
         return;
     }
     // `--import <source> <destination>`: we are the isolated document parser a
@@ -52,11 +55,19 @@ fn main() {
     }
     // `--test-crash`: drill the crash loop on the shipped exe. Deliberately a
     // launch flag with no button and no IPC command behind it.
-    bugreport::arm_test_crash(&args);
-    // Opt-in problem reporting: a panic writes a SCRUBBED report to a local
-    // file so the next launch can offer to send it. Nothing is ever sent
-    // automatically (charter: no telemetry) — this only writes a local file.
-    bugreport::install_panic_hook();
+    crashnotice::arm_test_crash(&args);
+    // A fatal panic shows the native "stopped unexpectedly" notice and offers a
+    // restart. Then, in a build that can report one, `keep_crashes` chains a
+    // hook that keeps the panic's facts (where, what) for the next launch to
+    // offer on the report page. Nothing is ever sent automatically (charter: no
+    // telemetry) — these only spawn a helper and write a local file.
+    crashnotice::install_panic_hook();
+    report::keep_crashes();
+    // The identifier moved to com.freallyproducts.teleprompt (owner, 2026-10-02:
+    // "move all of them to com.freallyproducts"). The folders the old one left
+    // move to the new name before the builder makes them afresh; see
+    // `identity.rs`.
+    identity::migrate_identifier_folders();
 
     tauri::Builder::default()
         .plugin(tauri_plugin_dialog::init())
@@ -87,6 +98,8 @@ fn main() {
             if let Some(dirs) = settings::project_dirs() {
                 let _ = std::fs::remove_file(dirs.data_dir().join("voice-model.json"));
             }
+            // The old reporter's local crash files, which nothing reads now.
+            report::forget_old_reports();
 
             let settings = app.state::<SettingsStore>().get();
             teleprompter::apply_settings(app.handle(), &settings);
@@ -138,10 +151,11 @@ fn main() {
             speech::speech_capability,
             speech::dictation_start,
             speech::dictation_stop,
-            bugreport::bug_report_pending,
-            bugreport::bug_report_build,
-            bugreport::bug_report_clear_crash,
-            bugreport::open_url,
+            report::report_find,
+            report::report_open,
+            report::report_pending,
+            report::report_crash,
+            links::open_url,
         ])
         .run(tauri::generate_context!())
         .expect("error while running Freally Teleprompt");

@@ -1,7 +1,8 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import type { Settings } from "../../api/types";
+import { getLocale } from "../../i18n/t";
 import { SettingsDialog } from "../Settings";
 
 // The dialog is the client half of the draft/apply pattern; the backend calls
@@ -11,8 +12,13 @@ import { SettingsDialog } from "../Settings";
 // `lanMirrorStatus` is stubbed because the dialog reads the mirror's LIVE state
 // on every open (FT-12); it must not be a draft field.
 const settingsSet = vi.fn<(next: Settings) => Promise<void>>();
+// "Report this" (owner, 2026-10-01): which failed saves Rust kept an id for.
+const reportFind = vi.fn<(message: string) => Promise<number | null>>();
+const reportOpen = vi.fn<(report: number, lang: string) => Promise<void>>();
 vi.mock("../../api/commands", () => ({
   settingsSet: (next: Settings) => settingsSet(next),
+  reportFind: (message: string) => reportFind(message),
+  reportOpen: (report: number, lang: string) => reportOpen(report, lang),
   lanMirrorStatus: () => Promise.resolve({ running: false, url: null, error: null }),
   lanMirrorOpen: () => Promise.resolve(),
   // Applying reconciles the tray, whose menu labels are localised here.
@@ -222,5 +228,44 @@ describe("SettingsDialog — FT-50", () => {
     expect(tabs).toHaveLength(1);
     expect(tabs[0]).toHaveAttribute("aria-selected", "true");
     expect(tabs[0]).toHaveAttribute("id", "settings-tab-appearance");
+  });
+});
+
+/**
+ * ⛔ Owner, 2026-10-01: a failed save that is the app's own failure (Rust made
+ * it a fault, so `report_find` has an id for its words) offers a Report button;
+ * a refusal offers none.
+ */
+describe("SettingsDialog — Report this", () => {
+  beforeEach(() => {
+    settingsSet.mockReset();
+    reportFind.mockReset();
+    reportOpen.mockReset();
+    reportOpen.mockResolvedValue(undefined);
+  });
+
+  const applyAnEdit = () => {
+    renderDialog(true);
+    fireEvent.change(themeSelect(), { target: { value: "light" } });
+    fireEvent.click(screen.getByRole("button", { name: "Apply" }));
+  };
+
+  it("offers a report beside a failed save that is the app's own failure", async () => {
+    const failure = "could not save settings: the volume is read-only";
+    settingsSet.mockRejectedValue(failure);
+    reportFind.mockImplementation((message) => Promise.resolve(message === failure ? 7 : null));
+    applyAnEdit();
+    expect(await screen.findByText(failure)).toBeInTheDocument();
+    fireEvent.click(await screen.findByRole("button", { name: "Report" }));
+    await waitFor(() => expect(reportOpen).toHaveBeenCalledWith(7, getLocale()));
+  });
+
+  it("offers none beside a refusal", async () => {
+    settingsSet.mockRejectedValue("a refusal, not a failure");
+    reportFind.mockResolvedValue(null);
+    applyAnEdit();
+    expect(await screen.findByText("a refusal, not a failure")).toBeInTheDocument();
+    await waitFor(() => expect(reportFind).toHaveBeenCalledWith("a refusal, not a failure"));
+    expect(screen.queryByRole("button", { name: "Report" })).toBeNull();
   });
 });

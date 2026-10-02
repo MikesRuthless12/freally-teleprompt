@@ -17,6 +17,13 @@
 //!
 //! Writes go through a temp file + rename, exactly like `settings.rs`, so a
 //! crash mid-save leaves either the old script or the new one.
+//!
+//! # Refusals and faults
+//!
+//! A name that is not a name, a script that already exists, a file too large:
+//! those are refusals of what the operator asked, and stay plain `Err`s. The
+//! OS refusing to read or write the app's own library is the app failing, and
+//! is made with `report::fault`, so the UI can offer a Report button beside it.
 
 use std::fs;
 use std::io;
@@ -25,6 +32,7 @@ use std::path::{Path, PathBuf};
 use serde::Serialize;
 use tauri::Manager;
 
+use crate::report::{self, faults};
 use crate::settings::SettingsStore;
 
 /// The extension every script file carries.
@@ -128,7 +136,12 @@ fn list_in(dir: &Path) -> Result<Vec<ScriptInfo>, String> {
     let entries = match fs::read_dir(dir) {
         Ok(entries) => entries,
         Err(err) if err.kind() == io::ErrorKind::NotFound => return Ok(Vec::new()),
-        Err(err) => return Err(format!("could not read the script folder: {err}")),
+        Err(err) => {
+            return Err(report::fault(
+                faults::UNREADABLE,
+                format!("could not read the script folder: {err}"),
+            ))
+        }
     };
     let mut out = Vec::new();
     for entry in entries.flatten() {
@@ -173,11 +186,13 @@ pub fn read_current(name: &str) -> Result<String, String> {
 /// Read a script's text.
 fn read_in(dir: &Path, name: &str) -> Result<String, String> {
     let path = path_in(dir, name)?;
-    let meta = fs::metadata(&path).map_err(|err| format!("could not open {name}: {err}"))?;
+    let meta = fs::metadata(&path)
+        .map_err(|err| report::fault(faults::UNREADABLE, format!("could not open {name}: {err}")))?;
     if meta.len() as usize > MAX_BYTES {
         return Err(format!("{name} is too large to open"));
     }
-    let text = fs::read_to_string(&path).map_err(|err| format!("could not read {name}: {err}"))?;
+    let text = fs::read_to_string(&path)
+        .map_err(|err| report::fault(faults::UNREADABLE, format!("could not read {name}: {err}")))?;
     // Drop a leading byte-order mark.
     //
     // Windows Notepad still writes "UTF-8 with BOM" and `read_to_string` keeps
@@ -196,13 +211,20 @@ fn write_in(dir: &Path, name: &str, text: &str) -> Result<(), String> {
         return Err(format!("{name} is too large to save"));
     }
     let path = path_in(dir, name)?;
-    fs::create_dir_all(dir).map_err(|err| format!("could not create the script folder: {err}"))?;
+    fs::create_dir_all(dir).map_err(|err| {
+        report::fault(
+            faults::NOT_SAVED,
+            format!("could not create the script folder: {err}"),
+        )
+    })?;
     let temp = path.with_extension("ftscript.tmp");
-    fs::write(&temp, text).map_err(|err| format!("could not save {name}: {err}"))?;
+    fs::write(&temp, text)
+        .map_err(|err| report::fault(faults::NOT_SAVED, format!("could not save {name}: {err}")))?;
     // `fs::rename` replaces the destination on Windows too (MoveFileEx with
     // replace semantics), so this is genuinely atomic — see `settings.rs` for
     // the delete-first mistake this deliberately avoids.
-    fs::rename(&temp, &path).map_err(|err| format!("could not save {name}: {err}"))
+    fs::rename(&temp, &path)
+        .map_err(|err| report::fault(faults::NOT_SAVED, format!("could not save {name}: {err}")))
 }
 
 /// Create an empty script. Refuses to overwrite an existing one — "New" must
@@ -225,13 +247,15 @@ fn rename_in(dir: &Path, from: &str, to: &str) -> Result<(), String> {
     if dest.exists() {
         return Err(format!("a script called {to} already exists"));
     }
-    fs::rename(&source, &dest).map_err(|err| format!("could not rename {from}: {err}"))
+    fs::rename(&source, &dest)
+        .map_err(|err| report::fault(faults::NOT_SAVED, format!("could not rename {from}: {err}")))
 }
 
 /// Delete a script.
 fn delete_in(dir: &Path, name: &str) -> Result<(), String> {
     let path = path_in(dir, name)?;
-    fs::remove_file(&path).map_err(|err| format!("could not delete {name}: {err}"))
+    fs::remove_file(&path)
+        .map_err(|err| report::fault(faults::NOT_SAVED, format!("could not delete {name}: {err}")))
 }
 
 // -- commands -----------------------------------------------------------------
@@ -261,7 +285,12 @@ pub fn scripts_open(app: tauri::AppHandle, name: String) -> Result<(), String> {
     crate::teleprompter::broadcast(&app);
     app.state::<SettingsStore>()
         .touch_recent(&name)
-        .map_err(|err| format!("could not update the recent list: {err}"))
+        .map_err(|err| {
+            report::fault(
+                faults::NOT_SAVED,
+                format!("could not update the recent list: {err}"),
+            )
+        })
 }
 
 /// Save text into a script file (the editor's autosave).
@@ -279,7 +308,12 @@ pub fn scripts_create(app: tauri::AppHandle, name: String) -> Result<(), String>
     create_in(&scripts_dir(), &name)?;
     app.state::<SettingsStore>()
         .touch_recent(&name)
-        .map_err(|err| format!("could not update the recent list: {err}"))
+        .map_err(|err| {
+            report::fault(
+                faults::NOT_SAVED,
+                format!("could not update the recent list: {err}"),
+            )
+        })
 }
 
 #[tauri::command]
@@ -291,7 +325,12 @@ pub fn scripts_rename(app: tauri::AppHandle, from: String, to: String) -> Result
     store
         .forget_recent(&from)
         .and_then(|()| store.touch_recent(&to))
-        .map_err(|err| format!("could not update the recent list: {err}"))
+        .map_err(|err| {
+            report::fault(
+                faults::NOT_SAVED,
+                format!("could not update the recent list: {err}"),
+            )
+        })
 }
 
 #[tauri::command]
@@ -299,7 +338,12 @@ pub fn scripts_delete(app: tauri::AppHandle, name: String) -> Result<(), String>
     delete_in(&scripts_dir(), &name)?;
     app.state::<SettingsStore>()
         .forget_recent(&name)
-        .map_err(|err| format!("could not update the recent list: {err}"))
+        .map_err(|err| {
+            report::fault(
+                faults::NOT_SAVED,
+                format!("could not update the recent list: {err}"),
+            )
+        })
 }
 
 #[cfg(test)]
@@ -434,5 +478,43 @@ mod tests {
         let huge = "a".repeat(MAX_BYTES + 1);
         assert!(write_in(&dir, "huge", &huge).is_err());
         assert!(read_in(&dir, "huge").is_err(), "nothing was written");
+    }
+
+    /// ⛔ The OS refusing the app's own library is a fault, made at the line
+    /// that asked, so the UI offers a Report button beside it. What the
+    /// operator asked for that cannot be done is a refusal, and offers none.
+    #[test]
+    fn the_librarys_own_failures_are_faults_and_refusals_are_not() {
+        use crate::report::tests::made;
+
+        let dir = temp_lib("faults");
+        // A FILE where the library folder should be: the OS refuses it.
+        let blocked = dir.join("blocked");
+        fs::write(&blocked, "a file, not a folder").unwrap();
+
+        let error = write_in(&blocked, "Take 1", "x").unwrap_err();
+        let fault = made(&error);
+        assert_eq!(fault.facts.error_type, faults::NOT_SAVED);
+        assert!(
+            fault.facts.location.starts_with("src-tauri/src/scripts.rs:"),
+            "{}",
+            fault.facts.location
+        );
+        let error = list_in(&blocked).unwrap_err();
+        assert_eq!(made(&error).facts.error_type, faults::UNREADABLE);
+
+        create_in(&dir, "Take 1").unwrap();
+        for refusal in [
+            create_in(&dir, "Take 1").unwrap_err(),
+            rename_in(&dir, "Take 1", "Take 1/..").unwrap_err(),
+            write_in(&dir, "../escape", "x").unwrap_err(),
+            write_in(&dir, "huge", &"a".repeat(MAX_BYTES + 1)).unwrap_err(),
+        ] {
+            assert_eq!(
+                report::global().find(&refusal),
+                None,
+                "{refusal} is a refusal"
+            );
+        }
     }
 }

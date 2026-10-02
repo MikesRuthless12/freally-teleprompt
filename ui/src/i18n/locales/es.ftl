@@ -13,7 +13,6 @@ toolbar-shortcuts = Atajos
 toolbar-projector = Abrir proyector
 toolbar-settings = Ajustes
 toolbar-about = Acerca de
-toolbar-bug-report = Informar de un problema
 toolbar-updates = Buscar actualizaciones
 
 ## Window controls (the app draws its own title bar)
@@ -179,20 +178,11 @@ eula-thanks = Gracias por leerlo.
 eula-agree = Acepto
 eula-decline = Rechazar y salir
 
-## Problem report
-bug-title = Informar de un problema
-bug-intro = No se envía nada automáticamente. Tú eliges cómo enviarlo y puedes leer antes el texto exacto que aparece abajo.
-bug-crash-attached = La última vez, Freally Teleprompt se cerró de forma inesperada. Los detalles están adjuntos abajo.
-bug-what-happened = ¿Qué ocurrió?
-bug-what-happened-placeholder = ¿Qué estabas haciendo cuando ocurrió el problema?
-bug-preview-label = Exactamente lo que se enviará
-bug-open-github = Abrir una incidencia en GitHub
-bug-compose-gmail = Redactar en Gmail
-bug-send-email = Enviar por correo
-bug-copy = Copiar el informe
-bug-copied = Copiado
-bug-dismiss-crash = Descartar el fallo
-bug-close = Cerrar
+## Problem report — offered beside the app's own failures, and after a crash
+report-button = Informar
+report-crashed = Freally Teleprompt se cerró inesperadamente la última vez.
+report-dismiss = Descartar
+report-unavailable = No se pudo abrir la página del informe.
 
 ## Updates
 updates-title = Actualización disponible
@@ -204,6 +194,7 @@ updates-installing = Descargando e instalando…
 updates-none = Tienes la última versión.
 updates-error = No se han podido buscar actualizaciones.
 updates-checking = Buscando actualizaciones…
+updates-close = Cerrar
 
 ## Startup
 startup-failed = No se pudo iniciar Freally Teleprompt.

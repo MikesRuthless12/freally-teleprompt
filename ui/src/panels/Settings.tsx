@@ -4,6 +4,7 @@ import { lanMirrorOpen, lanMirrorStatus, settingsSet, speechCapability } from ".
 import type { Look, MirrorStatus, Settings, SpeechCapability } from "../api/types";
 import { ModalShell } from "../components/ModalShell";
 import { QrSvg } from "../components/QrSvg";
+import { ReportButton } from "../components/ReportButton";
 import { BUTTON, DIALOG_TITLE, ERROR_LINE, FIELD, PRIMARY } from "../components/styles";
 import { AUTO_LOCALE, PICKER_LOCALES } from "../i18n/locales";
 import { useT } from "../i18n/t";
@@ -890,6 +891,9 @@ export function SettingsDialog({
               {error}
             </p>
           )}
+          {/* Beside the line, not inside it: the line truncates, and a button
+              inside would be cut off with the words. */}
+          <ReportButton message={error} />
           {/* These three carry testids because their own labels are translated:
               a test that switches the language cannot then find "Apply". */}
           <div className="ml-auto flex shrink-0 gap-2">

@@ -9,6 +9,7 @@ import {
 } from "../api/commands";
 import type { ScriptInfo } from "../api/types";
 import { ModalShell } from "../components/ModalShell";
+import { ReportButton } from "../components/ReportButton";
 import {
   BUTTON,
   DIALOG_BODY,
@@ -283,6 +284,7 @@ export function ScriptLibrary({
         {error && (
           <p role="alert" className={ERROR_LINE}>
             {error}
+            <ReportButton message={error} />
           </p>
         )}
 

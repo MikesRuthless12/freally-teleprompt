@@ -17,10 +17,10 @@ tauri-build = { workspace = true }
 tauri = { workspace = true }
 serde = { workspace = true }
 serde_json = { workspace = true }
-# Resolves the per-OS config + data directories (settings.json, crash reports).
+# Resolves the per-OS config + data directories (settings.json, the kept crash).
 directories = { workspace = true }
-# Timestamps a crash report in local time (with its offset) and in UTC.
-chrono = { workspace = true }
+# The signed problem report and the crash kept for the next launch (`report.rs`).
+freally-report = { workspace = true }
 # The native "stopped unexpectedly" box the `--crash-notice` helper shows.
 rfd = { workspace = true }
 # The LAN mirror's per-session key (FT-12).

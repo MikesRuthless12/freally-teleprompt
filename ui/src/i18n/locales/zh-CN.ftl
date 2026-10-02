@@ -13,7 +13,6 @@ toolbar-shortcuts = 快捷键
 toolbar-projector = 打开投影
 toolbar-settings = 设置
 toolbar-about = 关于
-toolbar-bug-report = 报告问题
 toolbar-updates = 检查更新
 
 ## Window controls (the app draws its own title bar)
@@ -179,20 +178,11 @@ eula-thanks = 感谢阅读。
 eula-agree = 我同意
 eula-decline = 拒绝并退出
 
-## Problem report
-bug-title = 报告问题
-bug-intro = 不会自动发送任何内容。发送方式由你决定，你也可以先阅读下方将要发送的完整内容。
-bug-crash-attached = Freally Teleprompt 上次意外停止运行。详细信息已附在下方。
-bug-what-happened = 发生了什么？
-bug-what-happened-placeholder = 出问题时你正在做什么？
-bug-preview-label = 将确切发送的内容
-bug-open-github = 打开 GitHub issue
-bug-compose-gmail = 在 Gmail 中撰写
-bug-send-email = 通过电子邮件发送
-bug-copy = 复制报告
-bug-copied = 已复制
-bug-dismiss-crash = 忽略崩溃
-bug-close = 关闭
+## Problem report — offered beside the app's own failures, and after a crash
+report-button = 报告
+report-crashed = Freally Teleprompt 上次意外停止运行。
+report-dismiss = 忽略
+report-unavailable = 无法打开报告页面。
 
 ## Updates
 updates-title = 有可用更新
@@ -204,6 +194,7 @@ updates-installing = 正在下载并安装…
 updates-none = 你已是最新版本。
 updates-error = 无法检查更新。
 updates-checking = 正在检查更新…
+updates-close = 关闭
 
 ## Startup
 startup-failed = Freally Teleprompt 无法启动。

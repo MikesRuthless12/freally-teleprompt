@@ -199,6 +199,10 @@ fn run_dictation(app: AppHandle, model: PathBuf, stop: Arc<AtomicBool>) {
     let mut recognizer = match VoskRecognizer::new(&model_path_for_ffi(&model), RATE as f32) {
         Ok(recognizer) => recognizer,
         Err(err) => {
+            // The capability check passed this model, so a model that will not
+            // load is the app failing: a Report button beside the voice error.
+            // (A microphone that will not open, below, is the machine's.)
+            let err = crate::report::fault(crate::report::faults::SPEECH_FAILED, err);
             let _ = app.emit("voice:error", err);
             return;
         }

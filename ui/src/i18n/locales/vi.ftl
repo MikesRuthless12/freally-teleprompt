@@ -13,7 +13,6 @@ toolbar-shortcuts = Phím tắt
 toolbar-projector = Mở máy chiếu
 toolbar-settings = Cài đặt
 toolbar-about = Giới thiệu
-toolbar-bug-report = Báo cáo sự cố
 toolbar-updates = Kiểm tra bản cập nhật
 
 ## Window controls (the app draws its own title bar)
@@ -179,20 +178,11 @@ eula-thanks = Cảm ơn bạn đã đọc.
 eula-agree = Tôi Đồng ý
 eula-decline = Từ chối & Thoát
 
-## Problem report
-bug-title = Báo cáo sự cố
-bug-intro = Không có gì được gửi tự động. Bạn chọn cách gửi, và có thể đọc trước toàn bộ nội dung ngay bên dưới.
-bug-crash-attached = Lần trước Freally Teleprompt đã dừng đột ngột. Chi tiết được đính kèm bên dưới.
-bug-what-happened = Chuyện gì đã xảy ra?
-bug-what-happened-placeholder = Bạn đang làm gì khi sự cố xảy ra?
-bug-preview-label = Chính xác những gì sẽ được gửi
-bug-open-github = Mở issue GitHub
-bug-compose-gmail = Soạn trong Gmail
-bug-send-email = Gửi qua email
-bug-copy = Sao chép báo cáo
-bug-copied = Đã sao chép
-bug-dismiss-crash = Bỏ qua sự cố
-bug-close = Đóng
+## Problem report — offered beside the app's own failures, and after a crash
+report-button = Báo cáo
+report-crashed = Lần trước Freally Teleprompt đã dừng đột ngột.
+report-dismiss = Bỏ qua
+report-unavailable = Không thể mở trang báo cáo.
 
 ## Updates
 updates-title = Đã có bản cập nhật
@@ -204,6 +194,7 @@ updates-installing = Đang tải xuống và cài đặt…
 updates-none = Bạn đang dùng phiên bản mới nhất.
 updates-error = Không thể kiểm tra bản cập nhật.
 updates-checking = Đang kiểm tra bản cập nhật…
+updates-close = Đóng
 
 ## Startup
 startup-failed = Không thể khởi động Freally Teleprompt.

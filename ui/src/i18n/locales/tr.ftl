@@ -13,7 +13,6 @@ toolbar-shortcuts = Kısayollar
 toolbar-projector = Projektörü aç
 toolbar-settings = Ayarlar
 toolbar-about = Hakkında
-toolbar-bug-report = Sorun bildir
 toolbar-updates = Güncellemeleri denetle
 
 ## Window controls (the app draws its own title bar)
@@ -179,20 +178,11 @@ eula-thanks = Okuduğunuz için teşekkürler.
 eula-agree = Kabul Ediyorum
 eula-decline = Reddet ve Çık
 
-## Problem report
-bug-title = Sorun bildir
-bug-intro = Hiçbir şey otomatik olarak gönderilmez. Nasıl göndereceğinize siz karar verirsiniz ve gönderilecek metnin tamamını aşağıda önceden okuyabilirsiniz.
-bug-crash-attached = Freally Teleprompt geçen sefer beklenmedik şekilde kapandı. Ayrıntılar aşağıda eklidir.
-bug-what-happened = Ne oldu?
-bug-what-happened-placeholder = Sorun ortaya çıktığında ne yapıyordunuz?
-bug-preview-label = Tam olarak ne gönderilecek
-bug-open-github = GitHub'da konu aç
-bug-compose-gmail = Gmail'de oluştur
-bug-send-email = E-postayla gönder
-bug-copy = Raporu kopyala
-bug-copied = Kopyalandı
-bug-dismiss-crash = Çökmeyi kapat
-bug-close = Kapat
+## Problem report — offered beside the app's own failures, and after a crash
+report-button = Bildir
+report-crashed = Freally Teleprompt geçen sefer beklenmedik şekilde kapandı.
+report-dismiss = Kapat
+report-unavailable = Bildirim sayfası açılamadı.
 
 ## Updates
 updates-title = Güncelleme var
@@ -204,6 +194,7 @@ updates-installing = İndiriliyor ve kuruluyor…
 updates-none = En son sürümü kullanıyorsunuz.
 updates-error = Güncellemeler denetlenemedi.
 updates-checking = Güncellemeler denetleniyor…
+updates-close = Kapat
 
 ## Startup
 startup-failed = Freally Teleprompt başlatılamadı.

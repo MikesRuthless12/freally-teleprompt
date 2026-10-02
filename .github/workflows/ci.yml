@@ -2,8 +2,8 @@
 #
 # Mirrors `npm run ci:local` exactly (scripts/ci-local.mjs): rustfmt, cargo-deny,
 # cargo-audit, clippy -D warnings, cargo test, the UI's
-# prettier/eslint/i18n/theme/vitest/build, the Playwright panel gallery, and a
-# Tauri debug compile per OS.
+# prettier/eslint/i18n/theme/vitest/build, the release scripts' tests, the
+# Playwright panel gallery, and a Tauri debug compile per OS.
 #
 # The Rust toolchain comes from rust-toolchain.toml (pinned) — `rustup
 # toolchain install` reads it, so the pin lives in exactly one place.
@@ -87,6 +87,10 @@ jobs:
       # survives suggest.ts's indexing (FT-22). A table that is missing, empty,
       # or all single characters loads perfectly and suggests nothing.
       - run: npm run dict:lint
+      # The release scripts' own tests: the report key a release carries
+      # (`scripts/release-build.mjs`), and `release.yml` passing it only
+      # through `env`.
+      - run: npm run test:scripts
       # `npm run build` runs `tsc --noEmit` first, so no separate typecheck.
       - run: npm run test:ui
       - run: npm run build

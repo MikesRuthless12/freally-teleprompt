@@ -1,13 +1,12 @@
 import { invoke } from "@tauri-apps/api/core";
 
 import type {
-  BugReport,
-  BugReportTarget,
   DisplayInfo,
   EulaStatus,
   HotkeyStatus,
   ImportResult,
   MirrorStatus,
+  PendingCrash,
   ScriptInfo,
   Settings,
   SpeechCapability,
@@ -187,21 +186,37 @@ export const dictationStart = (): Promise<void> => invoke("dictation_start");
 /** Stop dictating and release the microphone. */
 export const dictationStop = (): Promise<void> => invoke("dictation_stop");
 
-/** The scrubbed crash report from the previous run, or `null` after a clean one. */
-export const bugReportPending = (): Promise<string | null> => invoke("bug_report_pending");
+// -- the problem report (owner, 2026-10-01; `report.rs`) ----------------------
+//
+// The UI holds an id, never the facts: Rust kept where each of its own failures
+// was made, and signs that. Nothing is sent from here or from Rust — opening a
+// report asks the OS to open the product's report page, where the operator
+// decides. See `lib/report.ts` for the never-rejecting wrappers the UI uses.
 
 /**
- * Build the report for one target. Builds only — opening the returned URL is a
- * second, explicit step, so nothing can leave the machine by accident.
+ * The id of the app's own failure the UI is showing as `message`, or `null`
+ * — a refusal of what the operator asked, a build without a report key, or an
+ * agreement not yet accepted.
  */
-export const bugReportBuild = (target: BugReportTarget, description: string): Promise<BugReport> =>
-  invoke("bug_report_build", { target, description });
+export const reportFind = (message: string): Promise<number | null> =>
+  invoke("report_find", { message });
 
-/** Delete the pending crash report(s) — the user dismissed or sent them. */
-export const bugReportClearCrash = (): Promise<void> => invoke("bug_report_clear_crash");
+/** Open the signed report page for the failure kept under `report`, in `lang`. */
+export const reportOpen = (report: number, lang: string): Promise<void> =>
+  invoke("report_open", { report, lang });
+
+/** The crash kept from the last run, if this build can report it. */
+export const reportPending = (): Promise<PendingCrash | null> => invoke("report_pending");
 
 /**
- * Hand a URL to the OS default handler. Rust allowlists `https:`/`mailto:` and
- * refuses control characters; the webview never opens a link by itself.
+ * Report the kept crash (`send`) — or only forget it. Rejects, keeping the
+ * crash to try again, when the report page could not be opened.
+ */
+export const reportCrash = (send: boolean, lang: string): Promise<void> =>
+  invoke("report_crash", { send, lang });
+
+/**
+ * Hand an `https:` link to the OS default handler. Rust allowlists `https:`
+ * and refuses control characters; the webview never opens a link by itself.
  */
 export const openUrl = (url: string): Promise<void> => invoke("open_url", { url });

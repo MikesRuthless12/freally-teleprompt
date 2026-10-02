@@ -3,6 +3,7 @@ import { useEffect, useLayoutEffect, useMemo, useState } from "react";
 import { shortcutsStatus } from "../api/commands";
 import type { HotkeyStatus, StoredBinding } from "../api/types";
 import { ModalShell } from "../components/ModalShell";
+import { ReportButton } from "../components/ReportButton";
 import {
   BUTTON,
   DIALOG_BODY,
@@ -329,6 +330,7 @@ export function Shortcuts({
         {saveError && (
           <p role="alert" data-testid="shortcuts-save-failed" className={ERROR_LINE}>
             {t("editor-save-failed", { error: saveError })}
+            <ReportButton message={saveError} />
           </p>
         )}
 

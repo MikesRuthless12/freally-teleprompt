@@ -5,8 +5,8 @@
  * see `ModalShell.tsx`): copies drift. Before this file existed the button
  * string was pasted into four panels under three different names, and the
  * primary button had **already** split into two hover behaviours — the EULA
- * gate's "I Agree" brightened on hover while Settings' "Apply", Updates' "Yes",
- * and the bug reporter's "Open GitHub" did not.
+ * gate's "I Agree" brightened on hover while Settings' "Apply" and Updates'
+ * "Yes" did not.
  *
  * There is a second, quieter reason to keep them here. The light theme re-tints
  * these **exact** utility class names in `styles/global.css`, and
@@ -31,7 +31,7 @@ export const BUTTON =
   `disabled:cursor-not-allowed disabled:opacity-40`;
 
 /**
- * The confirming action — Apply, I Agree, Yes/update now, Open GitHub issue.
+ * The confirming action — Apply, I Agree, Yes/update now.
  *
  * Deliberately NOT `${BUTTON} + accent`: both variants set a hover background,
  * and stacking them would leave the winner to CSS source order rather than to
@@ -46,10 +46,7 @@ export const PRIMARY =
 export const FIELD =
   "w-full rounded-md border border-white/10 bg-white/5 px-2 py-1.5 text-xs text-havoc-text";
 
-/** A multi-line editable textarea. */
-export const TEXTAREA = `${FIELD} resize-none`;
-
-/** A read-only monospace textarea — crash-report previews, release notes. */
+/** A read-only monospace textarea — imported-text previews, release notes. */
 export const READONLY_FIELD =
   "w-full resize-none rounded-md border border-white/10 bg-white/5 px-2 py-1.5 " +
   "font-mono text-[10px] leading-snug text-havoc-muted";
@@ -69,3 +66,14 @@ export const DIALOG_FOOTER = "flex justify-end gap-2 border-t border-white/10 pt
  * panel — they had already begun to diverge.
  */
 export const ERROR_LINE = "m-0 text-[11px] text-red-300";
+
+/**
+ * "Report this" (owner, 2026-10-01): the small button inside an error line
+ * that is the app's own failure. The primary's colours at a size that sits in
+ * an 11px line, so it reads as part of the error rather than a second control
+ * row — and builds on no white-alpha utility, so the light theme needs nothing.
+ */
+export const REPORT_BUTTON =
+  "ms-2 inline-flex shrink-0 items-center rounded-md border border-havoc-accent/60 " +
+  "bg-havoc-accent/15 px-2 py-0.5 align-middle text-[10px] font-semibold " +
+  "text-havoc-text hover:bg-havoc-accent/25";

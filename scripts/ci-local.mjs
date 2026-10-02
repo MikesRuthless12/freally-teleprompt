@@ -8,6 +8,7 @@
 //         cargo-audit when installed)
 //   UI:   prettier (format:check) · eslint · i18n:lint · theme:lint · vitest
 //         (test:ui) · build (tsc --noEmit && vite build) · Playwright e2e
+//   Scripts: node --test (test:scripts) — the release build's report key
 //   Tauri: debug compile smoke  (npm run tauri -- build --debug --no-bundle)
 //          + launch the built app and screenshot it (scripts/app-screenshot.mjs)
 //
@@ -113,6 +114,9 @@ if (!rustOnly && hasUi) {
   step("ui: i18n:lint", "npm run i18n:lint", repoRoot);
   step("ui: theme:lint", "npm run theme:lint", repoRoot);
   step("ui: dict:lint", "npm run dict:lint", repoRoot);
+  // The release scripts' own tests (Node's runner): the report key a release
+  // carries, and the hosted release passing it only through `env`.
+  step("scripts: test", "npm run test:scripts", repoRoot);
   // build runs `tsc --noEmit` first, so there's no separate typecheck (as in CI).
   step("ui: test:ui", "npm run test:ui", repoRoot);
   step("ui: build", "npm run build", repoRoot);

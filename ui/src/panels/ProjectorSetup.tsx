@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { listDisplays, projectorOpen, teleprompterSetMirror } from "../api/commands";
 import type { DisplayInfo } from "../api/types";
 import { ModalShell } from "../components/ModalShell";
+import { ReportButton } from "../components/ReportButton";
 import {
   BUTTON,
   DIALOG_BODY,
@@ -124,6 +125,7 @@ export function ProjectorSetup({
         {error && (
           <p role="alert" className={ERROR_LINE}>
             {error}
+            <ReportButton message={error} />
           </p>
         )}
 

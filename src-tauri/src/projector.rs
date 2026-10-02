@@ -10,8 +10,13 @@
 //! `getCurrentWindow().label` and renders the projector surface for
 //! [`PROJECTOR_LABEL`] instead of the operator shell. No extra IPC is needed to
 //! tell the new window what it is.
+//!
+//! Every error here is the app failing to open or ask about a window of its
+//! own, so each is made with `report::fault` and offers a Report button.
 
 use tauri::{AppHandle, Manager, WebviewUrl, WebviewWindowBuilder};
+
+use crate::report::{self, faults};
 
 /// The projector window's label. The UI routes on it; nothing else may use it.
 pub const PROJECTOR_LABEL: &str = "projector";
@@ -32,8 +37,10 @@ pub struct DisplayInfo {
 pub fn list_displays(app: AppHandle) -> Result<Vec<DisplayInfo>, String> {
     let main = app
         .get_webview_window("main")
-        .ok_or("the main window is not available")?;
-    let monitors = main.available_monitors().map_err(|err| err.to_string())?;
+        .ok_or_else(|| report::fault(faults::WINDOW_FAILED, "the main window is not available"))?;
+    let monitors = main
+        .available_monitors()
+        .map_err(|err| report::fault(faults::WINDOW_FAILED, err.to_string()))?;
     let primary_name = main
         .primary_monitor()
         .ok()
@@ -82,8 +89,10 @@ pub async fn projector_open(
     }
     let main = app
         .get_webview_window("main")
-        .ok_or("the main window is not available")?;
-    let monitors = main.available_monitors().map_err(|err| err.to_string())?;
+        .ok_or_else(|| report::fault(faults::WINDOW_FAILED, "the main window is not available"))?;
+    let monitors = main
+        .available_monitors()
+        .map_err(|err| report::fault(faults::WINDOW_FAILED, err.to_string()))?;
     let target = display.and_then(|index| monitors.get(index));
 
     let title = if title.trim().is_empty() {
@@ -109,7 +118,12 @@ pub async fn projector_open(
     }
     let window = builder
         .build()
-        .map_err(|err| format!("could not open the projector: {err}"))?;
+        .map_err(|err| {
+            report::fault(
+                faults::WINDOW_FAILED,
+                format!("could not open the projector: {err}"),
+            )
+        })?;
     // Physical units, so a HiDPI display is covered edge to edge rather than
     // being handed logical pixels that the scale factor then shrinks.
     if fill {

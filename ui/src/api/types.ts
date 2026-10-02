@@ -190,22 +190,14 @@ export type TeleprompterState = {
   bindings: Record<string, StoredBinding>;
 };
 
-/** Mirror of `bugreport::BugReport` — one target's report, built by Rust. */
-export type BugReport = {
-  /**
-   * The report as plain text: exactly what the dialog shows and what "Copy
-   * report" copies. The GitHub URL carries the same content as Markdown.
-   */
-  text: string;
-  /**
-   * The pre-filled URL that opens the report, already bounded for its target.
-   * Opening it only fills a window in — the user still has to press send.
-   */
-  url: string;
+/** Mirror of `report::PendingCrash` — the crash kept from the last run. */
+export type PendingCrash = {
+  message: string;
+  /** Where it panicked, `file:line:col`, with no local path in it. */
+  location: string;
+  /** Unix seconds. */
+  time: number;
 };
-
-/** Where a report is submitted. Each opens a pre-filled window, never sends. */
-export type BugReportTarget = "github" | "gmail" | "email";
 
 /** The actions `teleprompter_control` accepts. */
 export type TeleprompterAction =

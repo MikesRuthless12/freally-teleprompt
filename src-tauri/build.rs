@@ -6,6 +6,10 @@ fn main() {
     if std::env::var_os("CARGO_FEATURE_VOSK").is_some() {
         link_vosk();
     }
+    // The report key a release build carries (`report.rs`, `option_env!`): a
+    // build with one and a build without are different builds, and only a
+    // release (`scripts/release-build.mjs`, `release.yml`) sets it.
+    println!("cargo:rerun-if-env-changed=FREALLY_REPORT_KEY");
     tauri_build::build()
 }
 

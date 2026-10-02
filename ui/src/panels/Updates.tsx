@@ -173,7 +173,7 @@ export function UpdatesDialog({
             </p>
             <div className={DIALOG_FOOTER}>
               <button type="button" className={BUTTON} onClick={onClose}>
-                {t("bug-close")}
+                {t("updates-close")}
               </button>
             </div>
           </>

@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 
 import {
-  bugReportPending,
   dictationStart,
   dictationStop,
   eulaStatus as fetchEulaStatus,
@@ -20,10 +19,12 @@ import type { EulaStatus, Settings, StoredBinding } from "./api/types";
 import { AUTO_LOCALE, resolveAutocompleteLocale } from "./i18n/locales";
 import { applySettingsToDocument, getLocale, initLocale, useT } from "./i18n/t";
 import { CaesuraEditor, type CaesuraEditorHandle } from "./components/CaesuraEditor";
+import { CrashBanner } from "./components/CrashBanner";
 import { MarkerJump } from "./components/MarkerJump";
 import { anyModalOpen } from "./components/modalStack";
 import { BUTTON, ERROR_LINE } from "./components/styles";
 import { PaceWarning } from "./components/PaceWarning";
+import { ReportButton } from "./components/ReportButton";
 import { TempoReadout } from "./components/TempoReadout";
 import { ResizeEdges, TitleBar } from "./components/TitleBar";
 import { Transport } from "./components/Transport";
@@ -54,7 +55,6 @@ import { useOffsetReader } from "./lib/useReadClock";
 import { useRehearsal } from "./lib/useRehearsal";
 import { useTeleprompter } from "./lib/useTeleprompter";
 import { AboutDialog } from "./panels/About";
-import { BugReportDialog } from "./panels/BugReport";
 import { EulaGate } from "./panels/EulaGate";
 import { FindReplace } from "./panels/FindReplace";
 import { ImportDocument } from "./panels/ImportDocument";
@@ -79,9 +79,10 @@ const AUTOSAVE_MS = 800;
  * exactly one deliberate exception: read-aloud (FT-16) is a preview-local mode
  * that drives a local `raOffset` and never touches the shared scroll.
  *
- * The shell owns the dialog slot on launch, because the order matters: a crash
- * report waiting from the last run is shown, and the update check is skipped
- * entirely until the next launch.
+ * The shell owns the dialog slot on launch, because the order matters: the
+ * tour introduces a first run, and the update check waits behind it. A crash
+ * kept from the last run is offered in a strip (`CrashBanner`), not a dialog,
+ * so it takes no slot.
  */
 export default function App() {
   const t = useT();
@@ -96,7 +97,6 @@ export default function App() {
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [libraryOpen, setLibraryOpen] = useState(false);
   const [projectorOpen, setProjectorOpen] = useState(false);
-  const [bugOpen, setBugOpen] = useState(false);
   const [aboutOpen, setAboutOpen] = useState(false);
   const [importOpen, setImportOpen] = useState(false);
   const [shortcutsOpen, setShortcutsOpen] = useState(false);
@@ -109,17 +109,6 @@ export default function App() {
   // scratch script. Autosave only runs when there is somewhere to save TO.
   const [currentScript, setCurrentScript] = useState<string | null>(null);
   const [saveError, setSaveError] = useState<string | null>(null);
-  // `undefined` until the local crash folder has been read — the update check
-  // below must not run before it knows whether a report is waiting.
-  const [pendingCrash, setPendingCrash] = useState<string | null | undefined>(undefined);
-  // Whether a crash report was waiting **at launch**, latched once when that
-  // IPC resolves. Deliberately NOT derived from `pendingCrash`, which is live
-  // state that the reporter clears: deriving from it meant dismissing a report
-  // instantly released the launch update check *on top of the still-open
-  // reporter*, and merely closing one (rather than dismissing it) left the
-  // crash file on disk so the check was suppressed on every future launch —
-  // permanently, with nothing to tell the user.
-  const [crashAtLaunch, setCrashAtLaunch] = useState<boolean | undefined>(undefined);
   const [manualUpdates, setManualUpdates] = useState(false);
   const [autoUpdateDone, setAutoUpdateDone] = useState(false);
   // The onboarding tour (FT-50). `manualTour` is the replay from Settings;
@@ -132,7 +121,7 @@ export default function App() {
   // Whether the settings read has finished, succeeded or not. `settings` alone
   // cannot answer that — null means both "still asking" and "the ask failed" —
   // and `launchClaim` has to tell them apart. Same three-state problem the
-  // `eula` and `crashAtLaunch` latches above already solve.
+  // `eula` latch above already solves.
   const [settingsSettled, setSettingsSettled] = useState(false);
 
   // Settings must land before the first paint that shows text, so the app opens
@@ -170,30 +159,12 @@ export default function App() {
     void traySync(t("tray-show"), t("tray-quit")).catch(() => undefined);
   }, [settings, t]);
 
-  // Did the last run crash? The report is a local file the panic hook wrote;
-  // reading it sends nothing. If there is one, it opens on top of the app —
-  // which is the whole point of the crash → restart → report loop.
-  useEffect(() => {
-    bugReportPending()
-      .then((crash) => {
-        setPendingCrash(crash);
-        setCrashAtLaunch(crash !== null);
-        if (crash) setBugOpen(true);
-      })
-      .catch(() => {
-        setPendingCrash(null);
-        setCrashAtLaunch(false);
-      });
-  }, []);
-
-  // Who gets the dialog slot at launch. Three things want it and the order
-  // matters: a crash report from the last run is the most urgent, the tour
-  // introduces a first run, and the once-per-launch update check is the least
-  // pressing. Whoever loses waits its turn — the tour releases the slot the
-  // moment it closes, so an update found on a first run is offered right after
-  // the welcome rather than a launch later. A crash report is the exception:
-  // `crashAtLaunch` is latched for the whole session, so the other two really
-  // do wait for the next launch behind one.
+  // Who gets the dialog slot at launch. Two things want it and the order
+  // matters: the tour introduces a first run, and the once-per-launch update
+  // check is the less pressing. The update waits its turn — the tour releases
+  // the slot the moment it closes, so an update found on a first run is offered
+  // right after the welcome rather than a launch later. (A crash kept from the
+  // last run is a strip, `CrashBanner`, and wants no slot.)
   //
   // Written as ONE ordered expression rather than as booleans that negate each
   // other. Each claimant would otherwise have to name every higher-priority one
@@ -204,20 +175,17 @@ export default function App() {
   // due?" is a pure function of what we already know, and an effect that only
   // calls setState is a cascading render for no gain.
   //
-  // It reads `crashAtLaunch`, not `pendingCrash`, and that distinction is the
-  // whole point — see the latch's declaration above. `!== false` covers
-  // `undefined` too: while the crash folder is still being read, nobody else
-  // may take the slot. The update check's own silence when it is offline,
-  // rate-limited, or already current is `UpdatesDialog`'s business, not this.
+  // The update check's own silence when it is offline, rate-limited, or already
+  // current is `UpdatesDialog`'s business, not this.
   //
-  // `settingsSettled` is in the guard for the same reason. Without it, a first
-  // run whose `settings_get` resolved AFTER the crash and EULA reads would see
+  // `settingsSettled` is in the guard because, without it, a first run whose
+  // `settings_get` resolved AFTER the EULA read would see
   // `settings?.onboardingSeen === false` be false-because-still-loading, hand
   // the slot to the update check, start a network check, then take it away
   // again the moment the settings landed — discarding that in-flight result and
   // firing a second check once the tour closed.
   const launchClaim =
-    crashAtLaunch !== false || eula?.accepted !== true || !settingsSettled
+    eula?.accepted !== true || !settingsSettled
       ? "none"
       : !tourDone && settings?.onboardingSeen === false
         ? "tour"
@@ -825,9 +793,6 @@ export default function App() {
         <button type="button" className={BUTTON} onClick={() => setProjectorOpen(true)}>
           {t("toolbar-projector")}
         </button>
-        <button type="button" className={BUTTON} onClick={() => setBugOpen(true)}>
-          {t("toolbar-bug-report")}
-        </button>
         <button type="button" className={BUTTON} onClick={() => setManualUpdates(true)}>
           {t("toolbar-updates")}
         </button>
@@ -837,9 +802,14 @@ export default function App() {
         {voiceError && (
           <span role="alert" data-testid="voice-error" className="text-[11px] text-red-300">
             {voiceError}
+            <ReportButton message={voiceError} />
           </span>
         )}
       </header>
+
+      {/* A crash kept from the last run, offered once the agreement is
+          accepted — which is the only way to reach this surface at all. */}
+      <CrashBanner />
 
       <main className="grid min-h-0 flex-1 gap-3 p-3 md:grid-cols-2">
         <section className="flex min-h-0 flex-col gap-2">
@@ -940,6 +910,7 @@ export default function App() {
           {saveError && (
             <p role="alert" className={ERROR_LINE}>
               {t("editor-save-failed", { error: saveError })}
+              <ReportButton message={saveError} />
             </p>
           )}
 
@@ -1223,19 +1194,8 @@ export default function App() {
         onClose={() => setProjectorOpen(false)}
       />
 
-      <BugReportDialog
-        open={bugOpen}
-        pendingCrash={pendingCrash ?? null}
-        onCrashDismissed={() => setPendingCrash(null)}
-        onClose={() => setBugOpen(false)}
-      />
-
-      {/* `stacked` when the bug reporter is already open: a second backdrop blur
-          over the first smears the dialog underneath, which is meant to stay
-          crisp (SR-1). Reachable in practice — a pending crash report opens the
-          reporter at launch, and the toolbar can raise Updates on top of it. */}
       {(manualUpdates || autoUpdateDue) && (
-        <UpdatesDialog manual={manualUpdates} stacked={bugOpen} onClose={closeUpdates} />
+        <UpdatesDialog manual={manualUpdates} onClose={closeUpdates} />
       )}
 
       <RehearsalReport

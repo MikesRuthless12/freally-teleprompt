@@ -10,6 +10,7 @@ import {
 } from "../api/commands";
 import type { ImportResult } from "../api/types";
 import { ModalShell } from "../components/ModalShell";
+import { ReportButton } from "../components/ReportButton";
 import {
   BUTTON,
   DIALOG_BODY,
@@ -276,6 +277,7 @@ export function ImportDocument({
         {error && (
           <p role="alert" className={ERROR_LINE}>
             {error}
+            <ReportButton message={error} />
           </p>
         )}
 

@@ -44,11 +44,18 @@ serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 directories = "6"
 
-# --- the problem reporter (FT-06) -------------------------------------------
-# Stamps a crash report with the local wall clock (carrying its UTC offset) AND
-# UTC, so a crash reported days later can still be ordered. Already in the tree
-# via the Tauri plugins; named here so `bugreport.rs` can use it directly.
-chrono = { version = "0.4", default-features = false, features = ["clock"] }
+# --- the problem report (owner, 2026-10-01) ---------------------------------
+# `freally-report`: the signed bug report every Freally app shares — the facts
+# (where the code failed, what kind of error, version, build, system), signed
+# with HMAC-SHA-256 under the build's `FREALLY_REPORT_KEY`, opened as the
+# product's report page on freallyproducts.com, and the panic kept for the next
+# launch. One copy, in MIDI Master's `report/` at a pinned tag; consumed, never
+# forked. It never sends anything: it builds a URL and asks the OS to open it.
+#
+# ⚠️ That repository is private. Locally, cargo fetches it with the git CLI and
+# the machine's credential helper (`.cargo/config.toml`); a hosted runner needs
+# a credential of its own.
+freally-report = { git = "https://github.com/MikesRuthless12/freally-midi-master", tag = "shared-v7", package = "freally-report" }
 
 # --- the LAN mirror (FT-12) -------------------------------------------------
 # The mirror's session key must be unguessable, so it comes from the OS CSPRNG

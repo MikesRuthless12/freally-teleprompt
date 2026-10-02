@@ -13,7 +13,6 @@ toolbar-shortcuts = Pintasan
 toolbar-projector = Buka proyektor
 toolbar-settings = Pengaturan
 toolbar-about = Tentang
-toolbar-bug-report = Laporkan masalah
 toolbar-updates = Periksa pembaruan
 
 ## Window controls (the app draws its own title bar)
@@ -179,20 +178,11 @@ eula-thanks = Terima kasih telah membaca.
 eula-agree = Saya Setuju
 eula-decline = Tolak & Keluar
 
-## Problem report
-bug-title = Laporkan masalah
-bug-intro = Tidak ada yang dikirim secara otomatis. Anda yang memilih cara mengirimnya, dan Anda bisa membaca dulu teks lengkapnya di bawah.
-bug-crash-attached = Freally Teleprompt berhenti tiba-tiba pada sesi sebelumnya. Rinciannya dilampirkan di bawah.
-bug-what-happened = Apa yang terjadi?
-bug-what-happened-placeholder = Apa yang sedang Anda lakukan saat masalah muncul?
-bug-preview-label = Persis apa yang akan dikirim
-bug-open-github = Buka isu GitHub
-bug-compose-gmail = Tulis di Gmail
-bug-send-email = Kirim lewat email
-bug-copy = Salin laporan
-bug-copied = Tersalin
-bug-dismiss-crash = Abaikan crash
-bug-close = Tutup
+## Problem report — offered beside the app's own failures, and after a crash
+report-button = Laporkan
+report-crashed = Terakhir kali, Freally Teleprompt berhenti secara tak terduga.
+report-dismiss = Abaikan
+report-unavailable = Halaman laporan tidak dapat dibuka.
 
 ## Updates
 updates-title = Pembaruan tersedia
@@ -204,6 +194,7 @@ updates-installing = Mengunduh dan memasang…
 updates-none = Anda memakai versi terbaru.
 updates-error = Tidak dapat memeriksa pembaruan.
 updates-checking = Memeriksa pembaruan…
+updates-close = Tutup
 
 ## Startup
 startup-failed = Freally Teleprompt tidak dapat dijalankan.

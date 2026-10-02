@@ -42,11 +42,17 @@ export type MockState = {
    */
   onboardingSeen?: boolean;
   /**
-   * The scrubbed crash report `bug_report_pending` finds from the previous run
-   * (FT-06), or undefined for a clean one. Set it to make the reporter claim
-   * the launch dialog slot.
+   * The crash Rust kept from the last run (`report_pending`), or undefined for
+   * a clean one — what a build WITH a report key answers after a crash.
    */
-  pendingCrash?: string;
+  pendingCrash?: { message: string; location: string; time: number };
+  /**
+   * The error words Rust made faults of (owner, 2026-10-01): `report_find`
+   * answers each with an id, 1-based in this order, and every other message
+   * with null — a refusal. Empty by default, exactly as every development and
+   * CI build is: no report key, so nothing is offered.
+   */
+  reportable?: string[];
   /** The locale the app boots in (`settings.language`); defaults to English. */
   language?: string;
   /** The reading appearance the engine reports (FT-15). */
@@ -259,9 +265,10 @@ export async function mockTauri(page: Page, state: MockState = {}): Promise<void
     settingsSaveFails: state.settingsSaveFails ?? false,
     importResult: state.importResult ?? null,
     // `null`, not undefined: this crosses into the page as JSON, where
-    // undefined would vanish and `bug_report_pending` would fall through to
-    // the catch-all instead of answering "no crash".
+    // undefined would vanish and `report_pending` would answer as if nothing
+    // had been decided.
     pendingCrash: state.pendingCrash ?? null,
+    reportable: state.reportable ?? [],
   };
 
   await page.addInitScript((data: typeof payload) => {
@@ -300,9 +307,7 @@ export async function mockTauri(page: Page, state: MockState = {}): Promise<void
     const responses: Record<string, unknown> = {
       settings_get: data.settings,
       eula_status: data.eula,
-      eula_accept: null,
       onboarding_set_seen: null,
-      bug_report_pending: data.pendingCrash,
       scripts_list: data.scripts,
       scripts_rename: null,
       scripts_delete: null,
@@ -335,6 +340,33 @@ export async function mockTauri(page: Page, state: MockState = {}): Promise<void
         calls.push({ cmd, args });
 
         switch (cmd) {
+          // Accepting is remembered, because the report commands below answer
+          // only once it has happened — exactly as `report.rs` does.
+          case "eula_accept":
+            data.eula.accepted = true;
+            return Promise.resolve(null);
+          // The problem report (owner, 2026-10-01), mirroring `report.rs`:
+          // nothing before the agreement, no id for a refusal, and a kept crash
+          // forgotten once it is reported or dismissed.
+          case "report_find": {
+            if (!data.eula.accepted) return Promise.resolve(null);
+            const at = data.reportable.indexOf(String(args.message ?? ""));
+            return Promise.resolve(at < 0 ? null : at + 1);
+          }
+          case "report_open": {
+            const id = Number(args.report);
+            return data.eula.accepted && id >= 1 && id <= data.reportable.length
+              ? Promise.resolve(null)
+              : Promise.reject("the report page could not be opened");
+          }
+          case "report_pending":
+            return Promise.resolve(data.eula.accepted ? data.pendingCrash : null);
+          case "report_crash":
+            if (!data.eula.accepted || (args.send && !data.pendingCrash)) {
+              return Promise.reject("the report page could not be opened");
+            }
+            data.pendingCrash = null;
+            return Promise.resolve(null);
           // The file chooser (FT-M01). Every platform returns null when the
           // dialog is cancelled, so `null` is the state a spec sets to test
           // that path — it must be a no-op, not an error.

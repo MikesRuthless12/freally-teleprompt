@@ -23,6 +23,17 @@
 #   APPLE_SIGNING_IDENTITY              e.g. "Developer ID Application: … (TEAMID)"
 #   APPLE_ID / APPLE_PASSWORD / APPLE_TEAM_ID   notarisation
 #   WINDOWS_CERTIFICATE / WINDOWS_CERTIFICATE_PASSWORD   Authenticode
+#   FREALLY_REPORT_KEY                  the problem report's signing key:
+#                                       `k1:<64 hex>`, keys["teleprompt"].k1
+#                                       from ~/.freally-bugs/keys.json. Unset,
+#                                       the release offers no Report button.
+#
+# ⚠️ The build needs `freally-report` (the signed problem report), which comes
+# from a PRIVATE repository — MikesRuthless12/freally-midi-master at tag
+# shared-v7. A hosted runner cannot fetch it without a credential of its own,
+# and nothing here gives it one yet: until it does, a tag fails at the first
+# `cargo` step. `npm run release:build` (scripts/release-build.mjs) makes the
+# same build on a machine whose git can read that repository.
 #
 # Generate the updater keypair with `npm run tauri signer generate -- -w
 # .tauri/freally-teleprompt.key`. `.tauri/` is gitignored; the PUBLIC half goes
@@ -132,6 +143,18 @@ jobs:
               exit 1
             fi
             echo "::warning::no updater keypair yet (FT-51). This release will not be auto-updatable; the in-app check will find it and refuse to install it."
+          fi
+
+      # The problem report (owner, 2026-10-01): a release carries the product's
+      # report key, or it offers no Report button and keeps no crash to report.
+      # Optional like every secret here — the release still builds, and says so.
+      # Through `env` and tested only for emptiness, for the reason above.
+      - name: Report key sanity
+        env:
+          HAVE_REPORT_KEY: ${{ secrets.FREALLY_REPORT_KEY != '' }}
+        run: |
+          if [ "$HAVE_REPORT_KEY" != "true" ]; then
+            echo "::warning::FREALLY_REPORT_KEY is unset — this release offers no Report button and keeps no crash to report."
           fi
 
   build:
@@ -291,6 +314,11 @@ jobs:
           # will find and then refuse, which is the safe direction.
           TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
           TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+          # The problem report's signing key, read at compile time by
+          # `report::build_key` (`option_env!`). Unlike APPLE_CERTIFICATE
+          # below, listing it here when the secret is unset is harmless: an
+          # empty value is read as no key, and the build offers no report.
+          FREALLY_REPORT_KEY: ${{ secrets.FREALLY_REPORT_KEY }}
           # Linux/AppImage only; inert on Windows and macOS, which ignore it.
           #
           # The app binary LINKS `libvosk.so`, so `linuxdeploy` walks its ELF

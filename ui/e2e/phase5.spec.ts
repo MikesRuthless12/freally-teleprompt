@@ -155,20 +155,19 @@ test.describe("FT-50 onboarding tour", () => {
   });
 
   /**
-   * A crash report from the last run is the more urgent thing to show, and two
-   * dialogs at once is nobody's idea of a welcome. `crashAtLaunch` is latched
-   * for the session, so unlike the update check — which simply queues behind
-   * the tour — a crash report keeps the slot for good.
+   * A crash kept from the last run is offered in a strip, not a dialog (owner,
+   * 2026-10-01: the signed report page replaced the reporter dialog). So it
+   * takes no launch slot: a first run after a crash gets the tour AND the offer.
    */
-  test("does not fight the crash reporter for the dialog slot", async ({ page }) => {
-    // Through the mock's own seam rather than a second `invoke` wrapper on top
-    // of it: a wrapper would bypass the call recorder, so `ipcCalls`/`lastCall`
-    // could never see the command it intercepted.
-    await mockTauri(page, { onboardingSeen: false, pendingCrash: "panicked at 'boom'" });
+  test("offers a kept crash beside the tour, not instead of it", async ({ page }) => {
+    await mockTauri(page, {
+      onboardingSeen: false,
+      pendingCrash: { message: "boom", location: "src-tauri/src/main.rs:1:1", time: 1 },
+    });
     await page.goto("/");
 
-    await expect(page.getByTestId("bug-report-dialog")).toBeVisible();
-    await expect(page.getByTestId("tour-dialog")).toHaveCount(0);
+    await expect(page.getByTestId("tour-dialog")).toBeVisible();
+    await expect(page.getByTestId("crash-banner")).toBeVisible();
   });
 });
 

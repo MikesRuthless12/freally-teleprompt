@@ -1,411 +1,291 @@
-<!DOCTYPE html>
-<html lang="en">
+<!doctype html>
+<html lang="en" dir="ltr">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Freally Teleprompt — Look confident. Stay on script.</title>
+    <meta name="color-scheme" content="dark" />
+    <title data-i18n="meta.title.home">Freally Teleprompt — look confident, stay on script</title>
     <meta
       name="description"
-      content="Freally Teleprompt — a local-first teleprompter that reads at a real human pace (chars/sec or BPM) and marks your pauses. No AI, no account, no cloud. Windows, macOS, Linux."
+      content="Freally Teleprompt is a teleprompter for Windows, macOS and Linux that reads at a real human pace — characters per second or BPM — and marks every pause you write. No account, no telemetry. Free today; future versions may be sold."
     />
     <link rel="icon" href="favicon.ico" sizes="any" />
-    <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png" />
-    <link rel="icon" type="image/png" sizes="48x48" href="favicon-48.png" />
-    <link rel="icon" type="image/png" sizes="96x96" href="favicon-96.png" />
-    <link rel="icon" type="image/png" sizes="192x192" href="favicon-192.png" />
+    <link rel="icon" href="favicon-192.png" type="image/png" />
     <link rel="apple-touch-icon" href="apple-touch-icon.png" />
     <link rel="stylesheet" href="styles.css" />
-    <style>
-      :root {
-        --panel: #0e1626;
-        --panel-2: #111b2e;
-        --border: #283650;
-        --text: #f5f7fa;
-        --muted: #93a0b5;
-        --accent: #6ea8fe;
-      }
-      .landing {
-        max-width: 960px;
-        margin: 0 auto;
-        padding: 1rem 2rem 3rem;
-      }
-      .cta {
-        display: inline-flex;
-        align-items: center;
-        gap: 8px;
-        margin-top: 6px;
-        padding: 12px 22px;
-        border-radius: 12px;
-        text-decoration: none;
-        font-weight: 700;
-        color: #08111f;
-        background: linear-gradient(180deg, var(--accent), #4d8bf0);
-        border: 1px solid rgba(110, 168, 254, 0.5);
-      }
-      .cta:hover {
-        filter: brightness(1.06);
-      }
-      .cta-row {
-        text-align: center;
-        margin: 0 0 2.5rem;
-      }
-      .cta-note {
-        margin: 12px 0 0;
-        color: var(--muted);
-        font-size: 0.9rem;
-      }
-      .feature-grid {
-        display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-        gap: 14px;
-        list-style: none;
-        margin: 0;
-        padding: 0;
-      }
-      .feature-grid li {
-        border: 1px solid var(--border);
-        border-radius: 14px;
-        padding: 16px 18px;
-        background: linear-gradient(180deg, var(--panel-2), var(--panel));
-      }
-      .feature-grid h3 {
-        margin: 0 0 6px;
-        font-size: 1.02rem;
-        color: var(--text);
-      }
-      .feature-grid p {
-        margin: 0;
-        color: var(--muted);
-        font-size: 0.92rem;
-        line-height: 1.55;
-      }
-    </style>
   </head>
   <body>
-    <header class="hero">
-      <img class="logo" src="freally-icon.png" alt="Freally Teleprompt icon" width="288" height="288" />
-      <h1>Freally Teleprompt</h1>
-      <p class="sub">Look confident. Stay on script. — a local-first teleprompter that reads at a real human pace and marks your pauses. No AI, no account, no cloud.</p>
+    <a class="skip" href="#main" data-i18n="nav.skip">Skip to the content</a>
 
-      <!-- Real per-OS download counts, or nothing at all (FT-04/FT-52). Filled
-           in by the script at the foot of this page. -->
-      <div class="dl-stats" id="dl-stats" hidden></div>
+    <header class="site-header">
+      <div class="site-header-inner">
+        <a class="wordmark" href="index.html">
+          <img src="teleprompt-icon.png" alt="" width="28" height="28" />
+          <span>Freally Teleprompt</span>
+        </a>
+        <nav class="site-nav" aria-label="Site" data-i18n-attr="aria-label:nav.site">
+          <a href="index.html" data-i18n="nav.home">Home</a>
+          <a href="features.html" data-i18n="nav.features">Features</a>
+          <a href="documentation.html" data-i18n="nav.documentation">Documentation</a>
+          <a href="changelog.html" data-i18n="nav.changelog">Changelog</a>
+          <select class="locale" aria-label="Language" data-i18n-attr="aria-label:nav.language">
+            <!-- ⚠ Filled by site.js: English first, the other seventeen alphabetically. -->
+          </select>
+        </nav>
+      </div>
     </header>
 
-    <main class="landing">
-      <div class="cta-row">
-        <!-- FT-52 — the download menu.
-             Every href uses GitHub's `/releases/latest/download/<asset>` path,
-             which redirects to whatever the newest published release actually
-             attached. That is the "stable naming scheme": the URLs here never
-             carry a version number, so they resolve the moment a release is
-             published `--latest` and never need editing again. Until then they
-             404, which is why the whole menu stays hidden behind `#dl-real`
-             until the script below confirms a release exists. -->
-        <details class="dl" id="dl-real" hidden>
-          <summary>Download <span class="chev">▾</span></summary>
-          <div class="dl-menu">
-            <!-- Each row is [OS mark] [what it is] [how big it is]. The size is
-                 filled in by the script below from the release API's own
-                 `size` field, so it is the size of the file that will actually
-                 download rather than a number typed here and left to rot. -->
-            <a id="dl-win" href="#" rel="noopener">
-              <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-                <path d="M3 5.4 10.5 4.3v7.2H3zm8.6-1.2L21 3v8.5h-9.4zM3 12.5h7.5v7.2L3 18.6zm8.6 0H21V21l-9.4-1.3z" />
-              </svg>
-              <span class="dl-label">Windows — installer (.exe)</span>
-              <span class="dl-size"></span>
-            </a>
-            <a id="dl-win-msi" href="#" rel="noopener">
-              <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-                <path d="M3 5.4 10.5 4.3v7.2H3zm8.6-1.2L21 3v8.5h-9.4zM3 12.5h7.5v7.2L3 18.6zm8.6 0H21V21l-9.4-1.3z" />
-              </svg>
-              <span class="dl-label">Windows — MSI</span>
-              <span class="dl-size"></span>
-            </a>
-            <a id="dl-mac" href="#" rel="noopener">
-              <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-                <path d="M16.36 12.78c-.02-2.3 1.88-3.4 1.96-3.45-1.07-1.56-2.73-1.78-3.32-1.8-1.41-.14-2.76.83-3.48.83-.72 0-1.83-.81-3.01-.79-1.55.02-2.98.9-3.78 2.29-1.61 2.79-.41 6.92 1.15 9.19.76 1.11 1.67 2.36 2.86 2.31 1.15-.05 1.58-.74 2.97-.74 1.39 0 1.78.74 3 .72 1.24-.02 2.02-1.13 2.78-2.24.87-1.28 1.23-2.52 1.25-2.59-.03-.01-2.4-.92-2.42-3.65zM14.09 5.6c.63-.77 1.06-1.83.94-2.9-.91.04-2.02.61-2.67 1.37-.58.68-1.09 1.77-.95 2.81 1.02.08 2.05-.52 2.68-1.28z" />
-              </svg>
-              <span class="dl-label">macOS — universal (.dmg)</span>
-              <span class="dl-size"></span>
-            </a>
-            <a id="dl-linux" href="#" rel="noopener">
-              <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-                <path d="M12 1.6c-2.3 0-4.1 1.9-4.1 4.2v2.3c0 .9-.3 1.8-.9 2.5-1.5 1.7-2.2 3.6-2.2 5.4 0 .6-.2 1.2-.6 1.7-.5.6-.8 1.2-.8 1.8 0 1 .8 1.6 1.8 1.9 1.2.4 2.4.6 3.5.7.6.5 1.4.9 2.3.9h1.6c.9 0 1.7-.4 2.3-.9 1.1-.1 2.3-.3 3.5-.7 1-.3 1.8-.9 1.8-1.9 0-.6-.3-1.2-.8-1.8-.4-.5-.6-1.1-.6-1.7 0-1.8-.7-3.7-2.2-5.4-.6-.7-.9-1.6-.9-2.5V5.8c0-2.3-1.8-4.2-4.1-4.2z" />
-                <ellipse cx="10.3" cy="6.5" rx="1.15" ry="1.45" fill="#0b1322" />
-                <ellipse cx="13.7" cy="6.5" rx="1.15" ry="1.45" fill="#0b1322" />
-                <path d="M12 8.3c.95 0 1.7.55 1.7 1.15S12.95 10.9 12 10.9s-1.7-.55-1.7-1.45S11.05 8.3 12 8.3z" fill="#f2b134" />
-              </svg>
-              <span class="dl-label">Linux — AppImage</span>
-              <span class="dl-size"></span>
-            </a>
-            <a id="dl-deb" href="#" rel="noopener">
-              <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-                <path d="M12 1.6c-2.3 0-4.1 1.9-4.1 4.2v2.3c0 .9-.3 1.8-.9 2.5-1.5 1.7-2.2 3.6-2.2 5.4 0 .6-.2 1.2-.6 1.7-.5.6-.8 1.2-.8 1.8 0 1 .8 1.6 1.8 1.9 1.2.4 2.4.6 3.5.7.6.5 1.4.9 2.3.9h1.6c.9 0 1.7-.4 2.3-.9 1.1-.1 2.3-.3 3.5-.7 1-.3 1.8-.9 1.8-1.9 0-.6-.3-1.2-.8-1.8-.4-.5-.6-1.1-.6-1.7 0-1.8-.7-3.7-2.2-5.4-.6-.7-.9-1.6-.9-2.5V5.8c0-2.3-1.8-4.2-4.1-4.2z" />
-                <ellipse cx="10.3" cy="6.5" rx="1.15" ry="1.45" fill="#0b1322" />
-                <ellipse cx="13.7" cy="6.5" rx="1.15" ry="1.45" fill="#0b1322" />
-                <path d="M12 8.3c.95 0 1.7.55 1.7 1.15S12.95 10.9 12 10.9s-1.7-.55-1.7-1.45S11.05 8.3 12 8.3z" fill="#f2b134" />
-              </svg>
-              <span class="dl-label">Linux — Debian/Ubuntu (.deb)</span>
-              <span class="dl-size"></span>
-            </a>
-            <span class="dl-note">Free core · no account · your scripts stay on your device.</span>
-          </div>
-        </details>
-        <span class="future" id="dl-none"
-          ><a href="https://github.com/MikesRuthless12/freally-teleprompt/releases/latest" rel="noopener">Downloads on GitHub →</a></span
-        >
-        <a class="cta" href="documentation.html">Read the Documentation →</a>
-        <p class="cta-note">Windows, macOS &amp; Linux. Free core, local-first, no subscription required.</p>
-      </div>
-
-      <ul class="feature-grid">
-        <li>
-          <h3>Open the file you were sent</h3>
-          <p>Import <strong>Word, RTF, PDF, plain text and Markdown</strong> and get clean prompter text — paragraphs kept, formatting flattened, typographic quotes and dashes normalised. It <strong>tells you what it could not bring across</strong>, and saves nothing until you say so.</p>
-        </li>
-        <li>
-          <h3>Find your way around a long script</h3>
-          <p>Start a line with <code>#</code> and it becomes a <strong>section marker</strong>: a jump list beside the seek bar, ticks on the bar itself, and next/previous to walk them. Plus <strong>find &amp; replace</strong> and live word, character and long-line counts.</p>
-        </li>
-        <li>
-          <h3>A real reading pace</h3>
-          <p>Set speed in <strong>characters per second</strong> or by <strong>BPM</strong> (20–250) to read lyrics and verses in time with music — not an arbitrary 1–10 slider.</p>
-        </li>
-        <li>
-          <h3>Pause chips (caesuras)</h3>
-          <p>Type <code>--</code> for a beat or <code>--N</code> for an N-second hold; each becomes an atomic marker, lit one at a time as you read.</p>
-        </li>
-        <li>
-          <h3>Preview = projector</h3>
-          <p>One character-based engine keeps the operator preview, the talent projector, and any LAN device in step — even at different fonts.</p>
-        </li>
-        <li>
-          <h3>Autocomplete, offline</h3>
-          <p>Ghost-text word and phrase suggestions from bundled per-language dictionaries — 18 languages, instant, and entirely on your machine. Tab accepts, Esc dismisses.</p>
-        </li>
-        <li>
-          <h3>Write your script by speaking</h3>
-          <p>Press record and talk — what you say is written straight into the script. <strong>Nothing to train, nothing to set up.</strong> Recognition runs on your machine with a speech model that ships inside the app, so it works with the network cable pulled out, and the mic opens only while you're recording.</p>
-        </li>
-        <li>
-          <h3>Read to time, not to a guess</h3>
-          <p>Tap your own tempo and the BPM is calibrated to <strong>your</strong> delivery, not an assumed one. Optional click with a count-in, a live <strong>bar and beat</strong> counter, and bar lines on the seek bar.</p>
-        </li>
-        <li>
-          <h3>Rehearse, and find out where you ran long</h3>
-          <p>Read it through once and get a <strong>section-by-section report</strong> — planned against actual, and the pace you really delivered it at. It records <strong>timings only</strong>: no microphone, no audio, ever.</p>
-        </li>
-        <li>
-          <h3>Labels that cost no time</h3>
-          <p>Mark <code>Chorus</code>, <code>[Verse 1]</code> or <code>## Bridge</code> as words you don't perform. You still see them coming, but they take <strong>zero</strong> read time — so your lyrics stay on the bar you wrote them for.</p>
-        </li>
-        <li>
-          <h3>Start countdown &amp; read-aloud</h3>
-          <p>An optional 3-2-1 pre-roll on preview and projector, plus a read-aloud preview through your operating system's own speech engine.</p>
-        </li>
-        <li>
-          <h3>Yours, privately</h3>
-          <p>Local-first and account-free — your scripts stay on your machine. <strong>No AI</strong>, no telemetry, nothing sent anywhere. Permissively licensed end to end.</p>
-        </li>
-      </ul>
-
-      <!-- The road to 2.0.0. Every "planned" row below maps to a real numbered
-           item on the internal roadmap — nothing here is aspirational filler.
-           Keep the entries SHORT; the detail belongs in the documentation. -->
-      <section class="roadmap">
-        <h2>The road to 2.0.0</h2>
-        <p>
-          1.0 through 1.4 are out and in daily use. Here's what's coming next. Plans, not promises —
-          but everything below is a numbered item on the roadmap, not a wish. Three things
-          <strong>won't</strong> change on the way: no AI, no account, and nothing leaves your machine.
+    <main id="main">
+      <section class="hero">
+        <img class="mark" src="teleprompt-icon.png" alt="" width="96" height="96" />
+        <h1>Freally Teleprompt</h1>
+        <p class="tagline" data-i18n="hero.tagline">Look confident. Stay on script.</p>
+        <p class="sub" data-i18n="hero.sub">
+          A teleprompter for your computer that reads at a real human pace — characters per second,
+          or the BPM of your track — and marks every pause you write into the script.
         </p>
-        <ul class="timeline">
-          <li>
-            <div>
-              <strong>Anything in the room can drive it</strong>
-              <p>Foot pedals and presenter remotes, keys that work when the app isn't in front, and a rebindable map of every command.</p>
-            </div>
-            <span class="soon">Next release</span>
-          </li>
-          <li>
-            <div>
-              <strong>Built for the rig</strong>
-              <p>Vertical flip for overhead glass, lens and safe-margin guides, an elapsed/remaining time HUD, and one-click presets for reading at distance.</p>
-            </div>
-            <span class="soon">In the works</span>
-          </li>
-          <li>
-            <div>
-              <strong>Never lose a take</strong>
-              <p>Crash recovery for unsaved edits, settings that travel with each script, local version history, and export to PDF for the paper backup.</p>
-            </div>
-            <span class="soon">In the works</span>
-          </li>
-          <li>
-            <div>
-              <strong>Help with the writing</strong>
-              <p>Rhyme finder, per-line syllable counts, a tongue-twister check, and suggested pause chips. Bundled dictionaries — still offline, still no model.</p>
-            </div>
-            <span class="soon">Planned</span>
-          </li>
-          <li>
-            <div>
-              <strong>Drive it from anywhere</strong>
-              <p>A phone-sized control page over your own network, plus MIDI and OSC for the desk you already run. LAN only, off by default.</p>
-            </div>
-            <span class="soon">Planned</span>
-          </li>
-          <li>
-            <div>
-              <strong>Run a whole show</strong>
-              <p>Rundowns with per-item durations, more than one prompter output, and a big countdown / cue-light display for the floor.</p>
-            </div>
-            <span class="soon">Planned</span>
-          </li>
-          <li>
-            <div>
-              <strong>Record while you prompt</strong>
-              <p>Capture a webcam take as the script runs, or audio only with your section markers written into the file as chapters.</p>
-            </div>
-            <span class="soon">Planned</span>
-          </li>
-          <li>
-            <div>
-              <strong>Every script, every language</strong>
-              <p>Per-word emphasis, furigana above the line, proper right-to-left polish for Arabic, and traditional vertical Japanese and Chinese.</p>
-            </div>
-            <span class="soon">Planned</span>
-          </li>
-          <li>
-            <div>
-              <strong>2.0.0</strong>
-              <p>All of the above, on Windows, macOS and Linux — still free at the core, still yours.</p>
-            </div>
-            <span class="soon">The destination</span>
-          </li>
+        <p class="sub" data-i18n="notice.price">
+          Freally Teleprompt is free today, but it might not be free forever: future versions may be sold.
+        </p>
+        <ul class="chips">
+          <li>Windows</li>
+          <li>macOS</li>
+          <li>Linux</li>
+          <li data-i18n="hero.chipDesktop">Desktop app</li>
+          <li data-i18n="hero.chipLanguages">18 languages</li>
+          <li data-i18n="hero.chipNoAccount">No account</li>
         </ul>
+        <p class="sub">
+          <strong data-i18n="hero.notice"
+            >Version 1.5.0 is the current release. This site has no downloads, and the source code is private.</strong
+          >
+        </p>
+      </section>
+
+      <section id="ladder">
+        <h2 data-i18n="ladder.title">The road to 2.0</h2>
+        <p data-i18n="ladder.intro">
+          Every release so far, then the steps planned on the way to 2.0. A step gets its version
+          number when it ships, and a plan can change.
+        </p>
+        <table class="ladder">
+          <thead>
+            <tr>
+              <th data-i18n="ladder.version">Version</th>
+              <th data-i18n="ladder.state">State</th>
+              <th data-i18n="ladder.lands">What it lands</th>
+            </tr>
+          </thead>
+          <!-- LADDER:START — generated from docs/ladder.json by scripts/build-docs-site.mjs. Do not edit by hand. -->
+<tbody>
+            <tr>
+              <td><code>v0.100.0</code></td>
+              <td><span class="state state-done" data-i18n="ladder.state.done">Done</span></td>
+              <td data-i18n="ladder.rung.v0.100.0">The foundation: the app runs on Windows, macOS and Linux, asks you to accept its licence, and scrolls a script with the character-based engine from Freally Capture.</td>
+            </tr>
+            <tr>
+              <td><code>v0.200.0</code></td>
+              <td><span class="state state-done" data-i18n="ladder.state.done">Done</span></td>
+              <td data-i18n="ladder.rung.v0.200.0">The standalone teleprompter: a script library, pause chips, a projector for the talent with a mirror flip, a mirror to phones on your own network, a real transport, BPM pacing and read-aloud.</td>
+            </tr>
+            <tr>
+              <td><code>v0.300.0</code></td>
+              <td><span class="state state-done" data-i18n="ladder.state.done">Done</span></td>
+              <td data-i18n="ladder.rung.v0.300.0">Offline autocomplete: it finishes words and common phrases as you type, in all 18 languages, from word lists inside the app.</td>
+            </tr>
+            <tr>
+              <td><code>v1.0.0</code></td>
+              <td><span class="state state-done" data-i18n="ladder.state.done">Done</span></td>
+              <td data-i18n="ladder.rung.v1.0.0">The first full release: a one-minute welcome tour, a keyboard and screen-reader pass, a theme that follows your system, and updates that install only after you say yes.</td>
+            </tr>
+            <tr>
+              <td><code>v1.1.0</code></td>
+              <td><span class="state state-done" data-i18n="ladder.state.done">Done</span></td>
+              <td data-i18n="ladder.rung.v1.1.0">Write your script by speaking: dictation that runs on your computer, with nothing to train.</td>
+            </tr>
+            <tr>
+              <td><code>v1.2.0</code></td>
+              <td><span class="state state-done" data-i18n="ladder.state.done">Done</span></td>
+              <td data-i18n="ladder.rung.v1.2.0">Dictation, finished: a proper record button, words that land where your cursor is, and an undo that takes back one thing you said.</td>
+            </tr>
+            <tr>
+              <td><code>v1.3.0</code></td>
+              <td><span class="state state-done" data-i18n="ladder.state.done">Done</span></td>
+              <td data-i18n="ladder.rung.v1.3.0">Reading to time: a tempo you tap to match your delivery, a metronome, a bar and beat counter, rehearsal with a timing report, and labels that cost no read time.</td>
+            </tr>
+            <tr>
+              <td><code>v1.4.0</code></td>
+              <td><span class="state state-done" data-i18n="ladder.state.done">Done</span></td>
+              <td data-i18n="ladder.rung.v1.4.0">Getting the script in: import Word, RTF, PDF, text and Markdown files, section markers with a jump list, find and replace, and script statistics.</td>
+            </tr>
+            <tr>
+              <td><code>v1.5.0</code></td>
+              <td><span class="state state-done" data-i18n="ladder.state.done">Done</span></td>
+              <td data-i18n="ladder.rung.v1.5.0">Anything in the room can drive it: foot pedals and presenter remotes, keys that work when the app is not in front, and a rebindable map of every command.</td>
+            </tr>
+            <tr>
+              <td><span class="unnumbered" aria-hidden="true">—</span></td>
+              <td><span class="state state-planned" data-i18n="ladder.state.planned">Planned</span></td>
+              <td data-i18n="ladder.rung.rig">Built for the rig: a vertical flip for overhead glass, lens and safe-margin guides, an elapsed and remaining time display, and presets for reading at a distance.</td>
+            </tr>
+            <tr>
+              <td><span class="unnumbered" aria-hidden="true">—</span></td>
+              <td><span class="state state-planned" data-i18n="ladder.state.planned">Planned</span></td>
+              <td data-i18n="ladder.rung.takes">Never lose a take: recovery of unsaved edits after a crash, settings that travel with each script, local version history, and export to PDF for a paper backup.</td>
+            </tr>
+            <tr>
+              <td><span class="unnumbered" aria-hidden="true">—</span></td>
+              <td><span class="state state-planned" data-i18n="ladder.state.planned">Planned</span></td>
+              <td data-i18n="ladder.rung.writing">Help with the writing: a rhyme finder, syllable counts for each line, a tongue-twister check and suggested pauses — from dictionaries, with no model.</td>
+            </tr>
+            <tr>
+              <td><span class="unnumbered" aria-hidden="true">—</span></td>
+              <td><span class="state state-planned" data-i18n="ladder.state.planned">Planned</span></td>
+              <td data-i18n="ladder.rung.remote">Drive it from anywhere: a phone-sized control page, plus MIDI and OSC for the desk you already run — on your own network only, and off by default.</td>
+            </tr>
+            <tr>
+              <td><span class="unnumbered" aria-hidden="true">—</span></td>
+              <td><span class="state state-planned" data-i18n="ladder.state.planned">Planned</span></td>
+              <td data-i18n="ladder.rung.show">Run a whole show: rundowns with a duration for each item, more than one prompter output, and a big countdown and cue-light display for the floor.</td>
+            </tr>
+            <tr>
+              <td><span class="unnumbered" aria-hidden="true">—</span></td>
+              <td><span class="state state-planned" data-i18n="ladder.state.planned">Planned</span></td>
+              <td data-i18n="ladder.rung.record">Record while you prompt: a webcam take as the script runs, or audio only with your section markers written into the file as chapters.</td>
+            </tr>
+            <tr>
+              <td><span class="unnumbered" aria-hidden="true">—</span></td>
+              <td><span class="state state-planned" data-i18n="ladder.state.planned">Planned</span></td>
+              <td data-i18n="ladder.rung.languages">Every script, every language: emphasis on single words, furigana above the line, right-to-left polish for Arabic, and vertical Japanese and Chinese.</td>
+            </tr>
+            <tr>
+              <td><code>v2.0.0</code></td>
+              <td><span class="state state-goal" data-i18n="ladder.state.goal">The goal</span></td>
+              <td data-i18n="ladder.rung.v2.0.0">Version 2.0: all of the above, on Windows, macOS and Linux.</td>
+            </tr>
+          </tbody>
+      <!-- LADDER:END -->
+        </table>
+        <p class="sub" data-i18n="ladder.note">
+          Done means released and tagged. Even so, this site offers no downloads.
+        </p>
+      </section>
+
+      <section id="what">
+        <h2 data-i18n="what.title">What it does</h2>
+        <div class="grid">
+          <article class="card">
+            <h3 data-i18n="features.pace.title">A real reading pace</h3>
+            <p data-i18n="features.pace.body">
+              Set the speed in characters per second, or in BPM from 20 to 250 to read in time
+              with a track — not an arbitrary dial from 1 to 10.
+            </p>
+          </article>
+          <article class="card">
+            <h3 data-i18n="features.pauses.title">Pauses you can see</h3>
+            <p data-i18n="features.pauses.body">
+              Type -- for a short pause or --3 for a three-second hold. Each becomes a chip in the
+              editor, and lights up as the read reaches it.
+            </p>
+          </article>
+          <article class="card">
+            <h3 data-i18n="features.screens.title">Every screen on the same word</h3>
+            <p data-i18n="features.screens.body">
+              One engine, counted in characters, drives your preview, the talent's projector —
+              flipped for prompter glass if you need it — and phones on your own network, so they
+              never drift apart.
+            </p>
+          </article>
+          <article class="card">
+            <h3 data-i18n="features.import.title">Open the file you were sent</h3>
+            <p data-i18n="features.import.body">
+              Import Word, RTF, PDF, plain text and Markdown files as clean prompter text, with a
+              report of anything it could not bring across.
+            </p>
+          </article>
+          <article class="card">
+            <h3 data-i18n="features.markers.title">Find your way around</h3>
+            <p data-i18n="features.markers.body">
+              A line that starts with # becomes a section marker in a jump list, beside find and
+              replace and live word counts.
+            </p>
+          </article>
+          <article class="card">
+            <h3 data-i18n="features.timing.title">Read to time</h3>
+            <p data-i18n="features.timing.body">
+              Tap your own tempo, hear a click with a count-in, see the bars and beats, and rehearse
+              for a section-by-section timing report.
+            </p>
+          </article>
+          <article class="card">
+            <h3 data-i18n="features.control.title">Pedals, remotes and hotkeys</h3>
+            <p data-i18n="features.control.body">
+              Every command has a key you can change. Foot pedals and presenter remotes bind like
+              any key, and a key can work even when the app is not in front.
+            </p>
+          </article>
+          <article class="card">
+            <h3 data-i18n="features.writing.title">Help while you write</h3>
+            <p data-i18n="features.writing.body">
+              Autocomplete in 18 languages from word lists inside the app, and dictation in
+              English: say it, and it is written into the script.
+            </p>
+          </article>
+          <article class="card">
+            <h3 data-i18n="features.private.title">Yours, on your computer</h3>
+            <p data-i18n="features.private.body">
+              No account, no telemetry, no cloud. Scripts are plain files on your computer, and the
+              app asks the internet one thing: whether a newer version exists.
+            </p>
+          </article>
+        </div>
+      </section>
+
+      <section id="honest">
+        <h2 data-i18n="honest.title">The things most sites put at the bottom</h2>
+        <div class="honest">
+          <h3 data-i18n="honest.model.title">Dictation uses a speech model</h3>
+          <p data-i18n="honest.model.body">
+            Dictation is the one part of the app that uses machine learning: Vosk, an open-source
+            speech recogniser, with a small English model of about 40 MB inside the app. It runs on
+            your computer, uploads and downloads nothing, understands English only, and stays off
+            until you switch it on. Everything else is ordinary code and word lists.
+          </p>
+
+          <h3 data-i18n="honest.update.title">It asks the internet one question</h3>
+          <p data-i18n="honest.update.body">
+            Each time it starts, the app asks GitHub whether a newer version exists. The request
+            carries no script, no settings and no identifier, and nothing installs unless you say
+            yes. Everything else works with no connection at all.
+          </p>
+
+          <h3 data-i18n="honest.voice.title">It does not follow your voice</h3>
+          <p data-i18n="honest.voice.body">
+            Some teleprompters scroll by listening to you read. Freally Teleprompt 1.5.0 scrolls at
+            the pace you set, and you, a key or a pedal take over when the read changes. A
+            voice-following mode was tried in 1.0.0 and removed in 1.1.0.
+          </p>
+
+          <h3 data-i18n="honest.downloads.title">There are no downloads on this site</h3>
+          <p data-i18n="honest.downloads.body">
+            No download link, no button and no beta. The source code is private as well.
+          </p>
+        </div>
       </section>
     </main>
 
-    <footer>
-      <p>© 2026 Mike Weaver — Freally Teleprompt · local-first · no account · your scripts stay on your device</p>
-      <p>
-        <a href="https://github.com/MikesRuthless12/freally-teleprompt">GitHub</a> ·
-        <a href="documentation.html">Documentation</a>
-      </p>
+    <footer class="site-footer">
+      <div class="site-footer-inner">
+        <p data-i18n="footer.licence">
+          Proprietary — All Rights Reserved. © Mike Weaver. Free to use today; future versions may be sold. Not open source.
+        </p>
+        <p data-i18n="footer.yours">
+          Your scripts are yours. They stay on your computer, and the app's author never receives,
+          stores or relays them.
+        </p>
+      </div>
     </footer>
 
-    <!--
-      FT-52 — resolve the download menu against the real release, client-side.
-
-      Deliberately reads the public releases API rather than hard-coding asset
-      names: Tauri stamps the version into every filename
-      (`Freally.Teleprompt_1.0.0_x64-setup.exe`), so any name written here would
-      go stale on the next release. The `/latest/download/<name>` URLs the menu
-      uses are stable; only the NAMES have to be discovered, and this is what
-      discovers them.
-
-      Real numbers or none — never a fabricated count, and never a download
-      button that 404s. If the fetch fails, if there is no release, or if the
-      page is opened offline, the menu simply stays hidden and the
-      "in development" chip stays where it is.
-    -->
-    <script>
-      (function () {
-        var REPO = "MikesRuthless12/freally-teleprompt";
-        var BASE = "https://github.com/" + REPO + "/releases/latest/download/";
-        // [element id, a predicate over the asset name]. Order matters only in
-        // that `.exe` must not also match the NSIS uninstaller, hence `setup`.
-        var WANT = [
-          ["dl-win", /setup\.exe$/i],
-          ["dl-win-msi", /\.msi$/i],
-          ["dl-mac", /\.dmg$/i],
-          ["dl-linux", /\.AppImage$/i],
-          ["dl-deb", /\.deb$/i],
-        ];
-        // Which OS an asset counts towards, for the download tally.
-        var OS = [
-          ["Windows", /\.(exe|msi)$/i],
-          ["macOS", /\.dmg$/i],
-          ["Linux", /\.(AppImage|deb)$/i],
-        ];
-
-        fetch("https://api.github.com/repos/" + REPO + "/releases/latest", {
-          headers: { Accept: "application/vnd.github+json" },
-        })
-          .then(function (r) {
-            if (!r.ok) throw new Error(String(r.status));
-            return r.json();
-          })
-          .then(function (release) {
-            var assets = release.assets || [];
-            if (!assets.length) return;
-
-            // Bytes as a download size. 1024-based, which is what every
-            // installer is quoted in, and what GitHub's own release page
-            // shows beside the same files.
-            var fmtSize = function (bytes) {
-              if (!bytes) return "";
-              var mb = bytes / 1048576;
-              return mb >= 1024 ? (mb / 1024).toFixed(1) + " GB" : Math.round(mb) + " MB";
-            };
-
-            var shown = 0;
-            WANT.forEach(function (pair) {
-              var el = document.getElementById(pair[0]);
-              var hit = assets.filter(function (a) {
-                return pair[1].test(a.name);
-              })[0];
-              if (!el) return;
-              if (!hit) {
-                // A platform this release did not build is hidden outright
-                // rather than offered as a link that fails.
-                el.hidden = true;
-                return;
-              }
-              el.href = BASE + hit.name;
-              var size = el.querySelector(".dl-size");
-              if (size) size.textContent = fmtSize(hit.size);
-              shown++;
-            });
-            if (!shown) return;
-
-            document.getElementById("dl-real").hidden = false;
-            document.getElementById("dl-none").hidden = true;
-
-            // Thousands separated with a COMMA, always — `toLocaleString()`
-            // with no argument formats in the VISITOR's locale, so the same
-            // number rendered as "99,408" here, "99.408" in Germany and
-            // "99 408" in France. Pinning to en-US keeps one published figure
-            // reading the same way for everyone who is quoted it.
-            var group = function (n) {
-              return n.toLocaleString("en-US");
-            };
-
-            var total = 0;
-            var parts = OS.map(function (pair) {
-              var n = assets.reduce(function (sum, a) {
-                return pair[1].test(a.name) ? sum + (a.download_count || 0) : sum;
-              }, 0);
-              total += n;
-              return '<span class="dl-stats-os">' + pair[0] + " <b>" + group(n) + "</b></span>";
-            });
-            if (total > 0) {
-              var stats = document.getElementById("dl-stats");
-              stats.innerHTML =
-                '<span class="dl-stats-total"><strong>' +
-                group(total) +
-                "</strong> Total Downloads</span>" +
-                parts.join("");
-              stats.hidden = false;
-            }
-          })
-          .catch(function () {
-            /* No release, rate-limited, or offline: leave the page as it is. */
-          });
-      })();
-    </script>
+    <script src="site.js"></script>
   </body>
 </html>

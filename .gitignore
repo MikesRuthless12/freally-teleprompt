@@ -15,8 +15,9 @@ HANDOFF.md
 *[Pp]rompt*.md
 !README.md
 
-# Icon source assets (the docs site carries its own copy as docs/freally-icon.png,
-# which is what scripts/make-icons.py falls back to on a clean clone).
+# Icon source assets (a byte-identical copy lives at src-tauri/icons/source.png,
+# which is what scripts/make-icons.py falls back to on a clean clone; the docs
+# site carries the owner's green web icon set from the Freally Bugs site-kit).
 images/
 
 # ---- Rust ----

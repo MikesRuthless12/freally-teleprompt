@@ -6,7 +6,8 @@
 Source: ``images/freally_app_icon.png`` (1254x1254 RGBA) — the marketing icon,
 which bakes the words "FREALLY TELEPROMPT" into the artwork. ``images/`` is
 gitignored, so a clean clone falls back to the byte-identical
-``docs/freally-icon.png`` the site ships.
+``src-tauri/icons/source.png``. (It used to be ``docs/freally-icon.png``; the
+docs site no longer carries it — see Outputs.)
 
 One artwork, every size
 -----------------------
@@ -24,11 +25,15 @@ is not legible. If that ever needs revisiting, restore the crop by reinstating
 
 Outputs
 -------
-``docs/``       the website favicon set (favicon.ico + 32/48/96/192 PNG +
-                apple-touch-icon.png)
 ``src-tauri/icons/``  the Tauri desktop set (PNGs + icon.ico + the Windows
                 Store Square*Logo tiles). ``icon.icns`` for macOS is NOT written
                 here — run ``npm run tauri icon`` for that.
+
+⚠ The docs site's icons are NOT written here any more. The site carries the
+owner's green icon set, derived from the owner's masters in the Freally Bugs
+site-kit (``site-kit/icons/teleprompt``) and copied into ``docs/`` as-is, so
+this script never touches ``docs/`` — running it can no longer put another
+icon on the site.
 
 Re-run this whenever the source artwork changes. It only writes files, never
 deletes, and is safe to run repeatedly.
@@ -40,8 +45,8 @@ from PIL import Image
 
 ROOT = Path(__file__).resolve().parent.parent
 # `images/` is gitignored (planning assets), so a clean clone falls back to the
-# byte-identical copy the docs site ships — the script stays reproducible there.
-SOURCES = (ROOT / "images" / "freally_app_icon.png", ROOT / "docs" / "freally-icon.png")
+# byte-identical copy kept beside the outputs — the script stays reproducible there.
+SOURCES = (ROOT / "images" / "freally_app_icon.png", ROOT / "src-tauri" / "icons" / "source.png")
 
 def source_path() -> Path:
     for path in SOURCES:
@@ -82,18 +87,6 @@ def main() -> None:
     path = source_path()
     print(f"source: {path.relative_to(ROOT)}")
     full = load(path)
-
-    print("docs/ — website favicons")
-    docs = ROOT / "docs"
-    write_ico(full, docs / "favicon.ico", [16, 24, 32, 48])
-    write_png(full, docs / "favicon-32.png", 32)
-    write_png(full, docs / "favicon-48.png", 48)
-    write_png(full, docs / "favicon-96.png", 96)
-    write_png(full, docs / "favicon-192.png", 192)
-    write_png(full, docs / "apple-touch-icon.png", 180)
-    # The site's hero/logo image — always the full artwork.
-    full.save(docs / "freally-icon.png", "PNG")
-    print(f"  {(docs / 'freally-icon.png').relative_to(ROOT)}  (full artwork)")
 
     print("src-tauri/icons/ — desktop app")
     icons = ROOT / "src-tauri" / "icons"

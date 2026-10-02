@@ -1,857 +1,523 @@
-<!DOCTYPE html>
-<html lang="en">
+<!doctype html>
+<html lang="en" dir="ltr">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Freally Teleprompt — Documentation</title>
+    <meta name="color-scheme" content="dark" />
+    <title data-i18n="meta.title.docs">Documentation — Freally Teleprompt</title>
     <meta
       name="description"
-      content="Documentation for Freally Teleprompt — the standalone local-first teleprompter: chars/sec or BPM pacing, caesura pause chips, a mirror-able talent projector, read-aloud, and per-language offline autocomplete. No AI, no account, no cloud."
+      content="How to use Freally Teleprompt 1.5.0: writing and importing scripts, pause chips, pacing by characters per second or BPM, rehearsal, pedals and hotkeys, the projector and the network mirror, read-aloud, autocomplete, dictation and privacy."
     />
     <link rel="icon" href="favicon.ico" sizes="any" />
-    <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png" />
-    <link rel="icon" type="image/png" sizes="48x48" href="favicon-48.png" />
-    <link rel="icon" type="image/png" sizes="96x96" href="favicon-96.png" />
-    <link rel="icon" type="image/png" sizes="192x192" href="favicon-192.png" />
+    <link rel="icon" href="favicon-192.png" type="image/png" />
     <link rel="apple-touch-icon" href="apple-touch-icon.png" />
     <link rel="stylesheet" href="styles.css" />
-    <style>
-      /* Fallback tokens so this page renders even if styles.css differs. */
-      :root{--panel:#0e1626;--panel-2:#111b2e;--border:#283650;--text:#f5f7fa;--muted:#93a0b5;--accent:#6ea8fe;}
-
-      /* ---- Two-column doc layout ---- */
-      .doc-layout {
-        display: flex;
-        gap: 2rem;
-        align-items: flex-start;
-        max-width: 1150px;
-        margin: 0 auto;
-        padding: 2rem;
-      }
-
-      .doc-toc {
-        position: sticky;
-        top: 90px;
-        flex: 0 0 230px;
-        align-self: flex-start;
-      }
-
-      .doc-toc nav {
-        background: linear-gradient(180deg, var(--panel-2), var(--panel));
-        border: 1px solid var(--border);
-        border-radius: 14px;
-        padding: 18px 10px;
-      }
-
-      .doc-toc .toc-label {
-        display: block;
-        padding: .25rem .6rem .6rem;
-        font-size: 0.72rem;
-        font-weight: 700;
-        letter-spacing: 0.08em;
-        text-transform: uppercase;
-        color: var(--muted);
-      }
-
-      .doc-toc a {
-        display: block;
-        padding: .35rem .6rem;
-        text-decoration: none;
-        border-left: 2px solid transparent;
-        color: #c7d1e0;
-        font-size: 0.92rem;
-        border-radius: 0 6px 6px 0;
-        transition: color 0.12s, border-left-color 0.12s, background 0.12s;
-      }
-
-      .doc-toc a:hover,
-      .doc-toc a.active {
-        border-left-color: var(--accent);
-        color: var(--accent);
-        background: rgba(110, 168, 254, 0.07);
-      }
-
-      .doc-body {
-        flex: 1;
-        min-width: 0;
-      }
-
-      .doc-body section {
-        margin-bottom: 2.5rem;
-        background: linear-gradient(180deg, var(--panel-2), var(--panel));
-        border: 1px solid var(--border);
-        border-radius: 18px;
-        padding: 28px 32px;
-        box-shadow: 0 12px 50px rgba(0, 0, 0, 0.35);
-      }
-
-      .doc-body section h2 {
-        margin: 0 0 6px;
-        font-size: 1.55rem;
-        font-weight: 700;
-      }
-
-      .doc-body section .section-intro {
-        color: #c7d1e0;
-        font-size: 1.02rem;
-        margin: 0 0 22px;
-      }
-
-      /* ---- Document index cards ---- */
-      .doc-index {
-        list-style: none;
-        margin: 0;
-        padding: 0;
-        display: grid;
-        gap: 12px;
-      }
-
-      .doc-index li {
-        border: 1px solid var(--border);
-        border-radius: 12px;
-        padding: 14px 16px;
-        background: rgba(255, 255, 255, 0.015);
-      }
-
-      .doc-index a {
-        color: var(--accent);
-        text-decoration: none;
-        font-weight: 600;
-        font-size: 1rem;
-      }
-
-      .doc-index a:hover {
-        text-decoration: underline;
-      }
-
-      .doc-index p {
-        margin: 4px 0 0;
-        color: var(--muted);
-        font-size: 0.93rem;
-      }
-
-      /* ---- Step lists ---- */
-      .steps {
-        list-style: none;
-        margin: 0;
-        padding: 0;
-        counter-reset: step;
-      }
-
-      .steps > li {
-        counter-increment: step;
-        display: flex;
-        gap: 16px;
-        align-items: flex-start;
-        padding: 13px 0;
-        border-bottom: 1px solid rgba(40, 54, 80, 0.45);
-      }
-
-      .steps > li:last-child {
-        border-bottom: none;
-        padding-bottom: 0;
-      }
-
-      .steps > li::before {
-        content: counter(step);
-        flex: 0 0 28px;
-        height: 28px;
-        line-height: 28px;
-        text-align: center;
-        background: rgba(110, 168, 254, 0.12);
-        border: 1px solid rgba(110, 168, 254, 0.3);
-        border-radius: 50%;
-        color: var(--accent);
-        font-size: 0.82rem;
-        font-weight: 700;
-        margin-top: 1px;
-      }
-
-      .steps > li > span {
-        flex: 1;
-        color: #d4dcea;
-        font-size: 0.98rem;
-        line-height: 1.6;
-      }
-
-      .steps > li > span strong {
-        color: var(--text);
-      }
-
-      .doc-body h3 {
-        margin: 26px 0 10px;
-        font-size: 1.1rem;
-        font-weight: 700;
-        color: var(--text);
-      }
-
-      kbd {
-        display: inline-block;
-        padding: 2px 7px;
-        font-family: "SFMono-Regular", ui-monospace, "Cascadia Code", Consolas, monospace;
-        font-size: 0.85em;
-        background: rgba(255, 255, 255, 0.06);
-        border: 1px solid var(--border);
-        border-radius: 5px;
-        color: var(--text);
-      }
-
-      .tip {
-        margin: 18px 0 0;
-        padding: 12px 16px;
-        background: rgba(110, 168, 254, 0.07);
-        border-left: 3px solid var(--accent);
-        border-radius: 0 8px 8px 0;
-        color: #c7d1e0;
-        font-size: 0.93rem;
-        line-height: 1.55;
-      }
-
-      .tip strong {
-        color: var(--accent);
-      }
-
-      .warn {
-        margin: 18px 0 0;
-        padding: 12px 16px;
-        background: rgba(255, 200, 80, 0.06);
-        border-left: 3px solid #f0b429;
-        border-radius: 0 8px 8px 0;
-        color: #c7d1e0;
-        font-size: 0.93rem;
-        line-height: 1.55;
-      }
-
-      .warn strong {
-        color: #f0b429;
-      }
-
-      /* ---- Unified docs search (cross-app) ---- */
-      .doc-searchbar {
-        max-width: 1150px;
-        margin: 0 auto;
-        padding: 0 2rem;
-      }
-
-      .doc-search {
-        position: relative;
-      }
-
-      .ds-box {
-        display: flex;
-        align-items: center;
-        gap: 8px;
-        border: 1px solid var(--border);
-        border-radius: 12px;
-        background: rgba(255, 255, 255, 0.03);
-        padding: 10px 14px;
-      }
-
-      .ds-box:focus-within {
-        border-color: var(--accent);
-        box-shadow: 0 0 0 3px rgba(110, 168, 254, 0.12);
-      }
-
-      .ds-icon {
-        color: var(--muted);
-        font-size: 1.1rem;
-        line-height: 1;
-      }
-
-      #doc-search-input {
-        flex: 1;
-        border: none;
-        background: transparent;
-        color: var(--text);
-        font-size: 0.98rem;
-        outline: none;
-        padding: 2px 0;
-      }
-
-      #doc-search-input::placeholder {
-        color: var(--muted);
-      }
-
-      .ds-results {
-        list-style: none;
-        margin: 6px 0 0;
-        padding: 6px;
-        position: absolute;
-        left: 0;
-        right: 0;
-        z-index: 50;
-        background: var(--panel);
-        border: 1px solid var(--border);
-        border-radius: 12px;
-        box-shadow: 0 18px 55px rgba(0, 0, 0, 0.55);
-        max-height: 62vh;
-        overflow-y: auto;
-      }
-
-      .ds-item {
-        display: flex;
-        align-items: flex-start;
-        gap: 10px;
-        padding: 9px 10px;
-        border-radius: 8px;
-        cursor: pointer;
-      }
-
-      .ds-item.ds-active,
-      .ds-item:hover {
-        background: rgba(110, 168, 254, 0.12);
-      }
-
-      .ds-app {
-        flex: 0 0 auto;
-        font-size: 0.62rem;
-        font-weight: 700;
-        letter-spacing: 0.04em;
-        text-transform: uppercase;
-        color: var(--accent);
-        background: rgba(110, 168, 254, 0.12);
-        border: 1px solid rgba(110, 168, 254, 0.25);
-        border-radius: 6px;
-        padding: 3px 6px;
-        margin-top: 2px;
-        white-space: nowrap;
-      }
-
-      .ds-text {
-        display: flex;
-        flex-direction: column;
-        min-width: 0;
-      }
-
-      .ds-title {
-        color: var(--text);
-        font-weight: 600;
-        font-size: 0.92rem;
-      }
-
-      .ds-desc {
-        color: var(--muted);
-        font-size: 0.8rem;
-        overflow: hidden;
-        text-overflow: ellipsis;
-        white-space: nowrap;
-      }
-
-      .ds-empty {
-        padding: 10px;
-        color: var(--muted);
-        font-size: 0.88rem;
-      }
-
-      @media (max-width: 820px) {
-        .doc-layout {
-          flex-direction: column;
-        }
-
-        .doc-toc {
-          position: static;
-          flex: none;
-          width: 100%;
-        }
-
-        .doc-toc nav {
-          display: flex;
-          flex-wrap: wrap;
-          gap: 0 4px;
-          padding: 12px 10px;
-        }
-
-        .doc-toc .toc-label {
-          width: 100%;
-          padding-bottom: .35rem;
-        }
-
-        .doc-toc a {
-          border-left: none;
-          border-bottom: 2px solid transparent;
-          border-radius: 6px;
-          padding: .3rem .55rem;
-          font-size: 0.85rem;
-        }
-
-        .doc-toc a:hover,
-        .doc-toc a.active {
-          border-left-color: transparent;
-          border-bottom-color: var(--accent);
-        }
-      }
-    </style>
   </head>
   <body>
-    <header class="hero">
-      <img class="logo" src="freally-icon.png" alt="Freally Teleprompt icon" width="288" height="288" />
-      <h1>Documentation</h1>
-      <p class="sub">How to use Freally Teleprompt — the standalone teleprompter that writes with you, reads at a real human pace, marks your pauses, and keeps time by characters-per-second or BPM.</p>
+    <a class="skip" href="#main" data-i18n="nav.skip">Skip to the content</a>
+
+    <header class="site-header">
+      <div class="site-header-inner">
+        <a class="wordmark" href="index.html">
+          <img src="teleprompt-icon.png" alt="" width="28" height="28" />
+          <span>Freally Teleprompt</span>
+        </a>
+        <nav class="site-nav" aria-label="Site" data-i18n-attr="aria-label:nav.site">
+          <a href="index.html" data-i18n="nav.home">Home</a>
+          <a href="features.html" data-i18n="nav.features">Features</a>
+          <a href="documentation.html" data-i18n="nav.documentation">Documentation</a>
+          <a href="changelog.html" data-i18n="nav.changelog">Changelog</a>
+          <select class="locale" aria-label="Language" data-i18n-attr="aria-label:nav.language">
+          </select>
+        </nav>
+      </div>
     </header>
 
-    <!-- Unified search across every Freally app (autocomplete). -->
-    <div class="doc-searchbar">
-      <div class="doc-search" id="doc-search"></div>
-    </div>
-
-    <div class="doc-layout">
-
-      <!-- ===== LEFT: Sticky table of contents ===== -->
-      <aside class="doc-toc">
-        <nav aria-label="Page sections">
-          <span class="toc-label">On this page</span>
-          <a href="#getting-started">Getting started</a>
-          <a href="#write-a-script">Write a script</a>
-          <a href="#import">Import a document</a>
-          <a href="#find-replace">Find &amp; replace</a>
-          <a href="#markers">Section markers</a>
-          <a href="#pause-chips">Pause chips (caesuras)</a>
-          <a href="#pacing">Pacing: chars/sec &amp; BPM</a>
-          <a href="#tempo">Tempo, bars &amp; the click</a>
-          <a href="#rehearsal">Rehearsal &amp; timing report</a>
-          <a href="#skip-words">Words you don't perform</a>
-          <a href="#playback">Playback &amp; transport</a>
-          <a href="#shortcuts">Shortcuts, pedals &amp; hotkeys</a>
-          <a href="#start-countdown">Start countdown</a>
-          <a href="#projector">Talent projector</a>
-          <a href="#read-aloud">Read aloud</a>
-          <a href="#autocomplete">Autocomplete</a>
-          <a href="#voice-control">Dictation</a>
-          <a href="#settings">Appearance, languages &amp; settings</a>
-          <a href="#tour-accessibility">Welcome tour &amp; accessibility</a>
-          <a href="#problems">Problems &amp; updates</a>
-          <a href="#privacy">Privacy</a>
-        </nav>
-      </aside>
-
-      <!-- ===== RIGHT: Content ===== -->
-      <main class="doc-body" id="doc-main">
-
-        <!-- Getting started -->
-        <section id="getting-started">
-          <h2>Getting started</h2>
-          <p class="section-intro">Freally Teleprompt is a standalone, cross-platform teleprompter for creators, streamers, podcasters, rappers, singers, presenters, and actors. It runs on <strong>Windows, macOS, and Linux</strong>, opens as a single window — script library, editor, preview, and projector controls — and needs no account. One <strong>character-based scroll engine</strong> drives the preview, the talent projector, and the LAN mirror together, so they never drift, even at different font sizes.</p>
-
-          <div class="warn"><strong>Status:</strong> released. The current build is <strong>1.5.0</strong>, which is about <strong>anything in the room being able to drive the prompter</strong>: <a href="#shortcuts" style="color:var(--accent)">foot pedals and presenter remotes</a>, keys that work when the app is not in front, and a searchable, rebindable map of every command. <strong>1.4.0</strong> was about <strong>getting the script in and finding your way around it</strong>: <a href="#import" style="color:var(--accent)">import a Word document, an RTF, a PDF, plain text or Markdown</a> and see exactly what could not be carried across, <a href="#markers" style="color:var(--accent)">section markers with a jump list</a>, <a href="#find-replace" style="color:var(--accent)">find and replace</a>, and live <a href="#write-a-script" style="color:var(--accent)">script statistics</a>. <strong>1.3.0</strong> was about <strong>reading to time</strong>: a <a href="#rehearsal" style="color:var(--accent)">rehearsal mode</a> that tells you where you ran long, a <a href="#tempo" style="color:var(--accent)">tempo you calibrate to your own delivery</a> with a metronome and a bar/beat counter, and <a href="#skip-words" style="color:var(--accent)">section labels that cost no read time</a> so your lyrics stay on the bar you wrote them for. <strong>1.2.0</strong> finished <strong>dictation</strong> — a round record button with the instruction beside it, words that land where your cursor is, and an undo that takes back one thing you said rather than the whole session. <strong>1.1.0</strong> introduced dictation itself — write your script by speaking, on-device, with nothing to train. <strong>1.0.0</strong> was the first published build: signed installers for Windows, macOS and Linux, with the in-app updater live. Together they complete a phased roadmap: <strong>0.100.0</strong> (scaffold + the ported char-based engine and docs site), <strong>0.200.0</strong> (the standalone teleprompter core: script library, caesura chips, projector, LAN mirror, transport, chars/sec &amp; BPM, appearance, read-aloud), <strong>0.300.0</strong> (offline dictionary autocomplete) and <strong>1.0.0</strong> (the welcome tour, the accessibility pass, signing and release). Download from the <a href="index.html" style="color:var(--accent)">Releases page</a>. <strong>What's next:</strong> 1.0.0 completed the first ladder, and the work now runs toward <strong>2.0.0</strong> — pedals and hotkeys, rig guides and a time HUD, crash recovery, writing aids, remote and MIDI control, rundowns, and recording while you prompt. See <a href="index.html#roadmap" style="color:var(--accent)">the road to 2.0.0</a>.</div>
-
-          <h3>Install &amp; first run</h3>
-          <ol class="steps">
-            <li><span>Download your platform's installer from the Releases page — Windows <strong>NSIS <code>.exe</code> / <code>.msi</code></strong>, macOS <strong>universal <code>.dmg</code></strong>, or Linux <strong>AppImage / <code>.deb</code></strong> — then install and launch it.</span></li>
-            <li><span>On first launch, the <strong>EULA gate</strong> appears: scroll to the end, then click <strong>I Agree</strong> (or <strong>Decline &amp; Quit</strong>). The app is unusable until you accept, and acceptance is remembered — saving Settings never wipes it. If the EULA version changes in a later release you'll be asked once more.</span></li>
-            <li><span>The window opens to the script library and editor. There's no login and nothing to activate — every core feature is available immediately.</span></li>
-            <li><span>Type or paste a script (see <a href="#write-a-script" style="color:var(--accent)">Write a script</a>), set your pace, and press play to watch it scroll.</span></li>
-          </ol>
-        </section>
-
-        <!-- Write a script -->
-        <section id="write-a-script">
-          <h2>Write a script</h2>
-          <p class="section-intro">Your scripts live as real files you can keep, reopen, and back up. Write directly in the editor, or paste from anywhere — the editor cleans up pause markers as they land.</p>
-
-          <h3>The script library</h3>
-          <ol class="steps">
-            <li><span>Scripts are saved as <code>.ftscript</code> files. From the library you can <strong>create</strong>, <strong>open</strong>, <strong>save</strong>, <strong>rename</strong>, and <strong>delete</strong> them.</span></li>
-            <li><span>A <strong>recents</strong> list gets you straight back to what you were last working on, and <strong>autosave</strong> keeps your edits so a script isn't lost if you forget to save.</span></li>
-          </ol>
-
-          <h3>The editor</h3>
-          <ol class="steps">
-            <li><span>Type your script directly in the editor, or <strong>paste</strong> text from a document, an email, or the web.</span></li>
-            <li><span>Insert timed pauses with the inline <code> -- </code> caesura marker — it becomes an atomic <strong>pause chip</strong> (see <a href="#pause-chips" style="color:var(--accent)">Pause chips</a>). Pasted text is normalized so any loose <code>--</code> lands as a clean chip.</span></li>
-            <li><span>Save to a <code>.ftscript</code> file when you're happy; autosave protects work in progress in the meantime. The same script then drives the preview, the projector, and the LAN mirror.</span></li>
-          </ol>
-          <h3>Script statistics</h3>
-          <ol class="steps">
-            <li><span>Under the read-time estimate the editor shows a live <strong>word count</strong> and <strong>character count</strong>, and warns when a line is long enough to be a wrapped paragraph — usually a sign a whole paragraph arrived on one line from a word processor.</span></li>
-            <li><span>The counts are of what you actually <strong>perform</strong>: <a href="#skip-words" style="color:var(--accent)">skipped labels</a> and pause markers are left out, so the numbers agree with the duration beside them.</span></li>
-          </ol>
-        </section>
-
-        <!-- Import -->
-        <section id="import">
-          <h2>Import a document</h2>
-          <p class="section-intro">Scripts arrive as files. <strong>Import</strong> on the toolbar opens a Word document, an RTF, a PDF, a plain text file or Markdown, and turns it into clean prompter text.</p>
-
-          <h3>What you get</h3>
-          <ol class="steps">
-            <li><span>Press <strong>Import</strong>, choose the file, and the app shows you the text it produced before anything is saved.</span></li>
-            <li><span>Paragraphs are kept. Bold, italics, fonts and colours are flattened — a prompter renders one typeface at one size, which is the point of it.</span></li>
-            <li><span>Curly quotes, em dashes and ellipses become their plain equivalents, so nothing renders as an empty box on the glass. A file saved in an older Windows encoding is read correctly rather than shown as mojibake, and the report says so.</span></li>
-            <li><span>Give the script a name — one is suggested from the filename — and press <strong>Import</strong>. It is added to your library and opened. An import never overwrites a script that already exists.</span></li>
-          </ol>
-
-          <h3>What it tells you it left behind</h3>
-          <ol class="steps">
-            <li><span>Pictures, footnotes, comments, headers and footers, link addresses and embedded objects are each <strong>counted and listed</strong>. A converter that drops them quietly is one you find out about on a shoot.</span></li>
-            <li><span>Where a document is longer than a script can be, it is cut and the report says so rather than the text simply stopping.</span></li>
-            <li><span>Markdown headings survive as <code>#</code> lines, which are exactly what <a href="#markers" style="color:var(--accent)">section markers</a> read — so a Markdown script arrives with its jump list already built.</span></li>
-          </ol>
-
-          <div class="warn"><strong>A note on dashes.</strong> A typeset em dash becomes an ordinary hyphen, and two of them together do not turn into this app's <code> -- </code> pause marker — an imported play will not arrive full of pauses nobody wrote. A plain text file you wrote with real caesuras keeps them.</div>
-        </section>
-
-        <!-- Find and replace -->
-        <section id="find-replace">
-          <h2>Find &amp; replace</h2>
-          <p class="section-intro">Press <kbd>Ctrl</kbd>+<kbd>F</kbd>, or <strong>Find</strong> on the toolbar, to search the open script.</p>
-
-          <ol class="steps">
-            <li><span>The match count updates as you type, and <kbd>Enter</kbd> walks the matches (<kbd>Shift</kbd>+<kbd>Enter</kbd> goes back). It wraps at both ends.</span></li>
-            <li><span><strong>Match case</strong> and <strong>whole words only</strong> narrow the search. What you type is searched for literally — punctuation is punctuation, not a pattern.</span></li>
-            <li><span>The current match is highlighted in the editor, and the dialog shows it in context so you can tell two of them apart without looking away.</span></li>
-            <li><span><strong>Replace</strong> changes the one you are looking at; <strong>Replace all</strong> changes every match at once. Either is <strong>a single press of <kbd>Ctrl</kbd>+<kbd>Z</kbd></strong> to undo.</span></li>
-          </ol>
-        </section>
-
-        <!-- Section markers -->
-        <section id="markers">
-          <h2>Section markers</h2>
-          <p class="section-intro">The moment a script is longer than one screen, "take it from the chorus" stops being a scrub and starts being a guess. Markers give the script a jump list.</p>
-
-          <h3>Making one</h3>
-          <ol class="steps">
-            <li><span>Begin a line with <code>#</code> — <code># Verse 2</code>, <code># Q&amp;A</code>, <code>## Bridge</code>. That is all; there is nothing to configure.</span></li>
-            <li><span>Any line that is one of your <a href="#skip-words" style="color:var(--accent)">skip words</a> is a marker too, so a lyric sheet written <code>[Verse 1]</code> / <code>[Chorus]</code> already has one on every section.</span></li>
-          </ol>
-
-          <h3>Using them</h3>
-          <ol class="steps">
-            <li><span>A <strong>jump list</strong> appears beside the seek bar naming every marker, and marks which one the read is currently in. Choosing one takes the prompter there — on every surface, including the projector.</span></li>
-            <li><span>Each marker is <strong>ruled onto the seek bar</strong>, so you can see the shape of the script at a glance.</span></li>
-            <li><span><strong>Next</strong> and <strong>previous</strong> walk them. Previous goes to the top of the section you are in, and then past it — the way a previous-track button behaves.</span></li>
-            <li><span>The <a href="#rehearsal" style="color:var(--accent)">rehearsal report</a> uses the same markers to split its rows, so what it names is what you can jump to.</span></li>
-          </ol>
-        </section>
-
-        <!-- Pause chips -->
-        <section id="pause-chips">
-          <h2>Pause chips (caesuras)</h2>
-          <p class="section-intro">A caesura is a timed pause written right into the script as <code> -- </code>. Freally Teleprompt renders each one as an atomic chip and lights them one at a time as the scroll reaches them, so the reader always knows exactly where to breathe.</p>
-
-          <ol class="steps">
-            <li><span>Type <code> -- </code> (space, two dashes, space) anywhere in a line to drop a <strong>caesura</strong> — a short timed pause. For a longer hold, use <code> --N </code>, where <strong>N</strong> is the number of seconds; the char-based engine holds the scroll for that long when it reaches the marker.</span></li>
-            <li><span>The chip is <strong>atomic</strong>: the caret can only sit <em>before</em> or <em>after</em> it, never inside; a single <kbd>Backspace</kbd> or <kbd>Delete</kbd> removes the whole marker; and <kbd>Shift</kbd>+<kbd>&larr;</kbd>/<kbd>&rarr;</kbd> selects the entire chip at once.</span></li>
-            <li><span><strong>Copy and paste</strong> carry the chip intact, and paste-normalization turns any of <code>--</code>, <code> --</code>, or <code>-- </code> into a clean <code> -- </code> so markers stay consistent no matter where the text came from.</span></li>
-            <li><span>During playback each caesura is <strong>lit one at a time</strong> and the scroll pauses for its duration, then resumes — the same on the preview, the projector, and the LAN mirror.</span></li>
-          </ol>
-          <div class="tip"><strong>Tip:</strong> A bare <code>--</code> is treated only as a pause — during <a href="#read-aloud" style="color:var(--accent)">Read aloud</a> it becomes a short spoken pause and is never read out as the word "dash".</div>
-        </section>
-
-        <!-- Pacing -->
-        <section id="pacing">
-          <h2>Pacing: chars/sec &amp; BPM</h2>
-          <p class="section-intro">Speed here is a <em>real</em> reading pace, not an arbitrary 1&ndash;10 dial. Pace the scroll in <strong>characters per second</strong>, or switch to <strong>BPM</strong> to read lyrics and verses in time with music. Both modes drive the same character-based engine.</p>
-
-          <h3>Characters per second</h3>
-          <ol class="steps">
-            <li><span>Set the pace in <strong>characters per second</strong> — a genuine reading rate. Because it's measured in characters, the preview, projector, and LAN mirror all advance at the identical pace even when they use different fonts or window sizes.</span></li>
-          </ol>
-
-          <h3>BPM mode</h3>
-          <ol class="steps">
-            <li><span>Toggle to <strong>BPM mode</strong> to keep time with a beat — ideal for rap, R&amp;B, and sung material. BPM is clamped to a musical range of <strong>20&ndash;250</strong>.</span></li>
-            <li><span>Switch back to chars/sec at any time; the toggle just changes how the same engine is clocked.</span></li>
-          </ol>
-          <div class="tip"><strong>Live re-pacing:</strong> changing either the chars/sec value or the BPM re-paces the running scroll immediately — no need to stop and restart.</div>
-        </section>
-
-        <!-- Tempo, bars & the click -->
-        <section id="tempo">
-          <h2>Tempo, bars &amp; the click</h2>
-          <p class="section-intro">If you are reading to music, the prompter can keep time with you: calibrate the tempo to <em>your</em> delivery rather than an assumed one, count the bars on screen, and hear a click while you read. All of it lives under <strong>Settings → Timing</strong>.</p>
-
-          <h3>Calibrate the tempo to your own delivery</h3>
-          <ol class="steps">
-            <li><span>BPM becomes a reading speed through a single number: <strong>how many characters you get through in one beat</strong>. That is not a universal constant — a rapper and a balladeer are an order of magnitude apart — so the app ships a sensible default and lets you measure your own.</span></li>
-            <li><span>Under <strong>Settings → Timing → Your own tempo</strong>, press <strong>Tap</strong> three times or more, in time with the tempo you actually perform at. The reading takes a moment to settle, then shows a BPM; press <strong>Use this tempo</strong> and it is measured against your reading speed and stored. <strong>Back to the default</strong> undoes it.</span></li>
-            <li><span>Calibrating changes which tempos the engine can actually reach, so the BPM box <strong>narrows the range it offers</strong> to match. It will never show you a number it would silently change underneath you.</span></li>
-          </ol>
-
-          <h3>Bars and beats</h3>
-          <ol class="steps">
-            <li><span>With <strong>BPM mode</strong> on (or the click switched on), the current <strong>bar and beat</strong> appear above the seek bar, and the bar itself is <strong>ruled with bar lines</strong> — so "sixteen bars" is something you can see rather than something you count in your head.</span></li>
-            <li><span>Set <strong>beats in a bar</strong> under Settings → Timing — 4 for 4/4, 3 for a waltz, up to 12.</span></li>
-            <li><span>Bars are counted in <em>musical</em> time, so a pause chip keeps counting through and a seek lands on the bar that position really falls on.</span></li>
-          </ol>
-
-          <h3>The metronome</h3>
-          <ol class="steps">
-            <li><span>Tick <strong>Play a click at the current tempo</strong>. You get a quiet tick on every beat while the script scrolls, with the first beat of each bar pitched higher so a bar is audible as a bar.</span></li>
-            <li><span>If you have set a <a href="#start-countdown" style="color:var(--accent)">start countdown</a>, it <strong>doubles as the count-in</strong> — the last click before the script moves is the beat the first word lands on.</span></li>
-            <li><span>The click is <strong>synthesised by the app</strong>. There is no audio file in the installer and nothing is fetched, and each click is scheduled from its own beat number against the audio clock — so it does not drift away from the scroll over a long read.</span></li>
-          </ol>
-          <div class="tip"><strong>It stays out of read-aloud's way:</strong> with <a href="#read-aloud" style="color:var(--accent)">read aloud</a> engaged the click is silent, because that mode is your operating system speaking the script and a tick over the top of it is noise over the thing you asked to hear.</div>
-        </section>
-
-        <!-- Rehearsal -->
-        <section id="rehearsal">
-          <h2>Rehearsal &amp; the timing report</h2>
-          <p class="section-intro">Read the script through and find out where you ran long — before the take, not after it. Rehearsal records <strong>timings and nothing else</strong>: no microphone is opened and no audio of any kind is captured or stored.</p>
-
-          <ol class="steps">
-            <li><span>Tick <strong>Rehearse, and time my read</strong> under the transport, then press play and read along out loud as you normally would. Pause when you fall behind, scrub back to take a line again, change the speed — all of it is part of the measurement.</span></li>
-            <li><span>Untick it when you are done and the <strong>timing report</strong> opens: one row per section of your script, showing what it <strong>should</strong> have taken at your chosen pace against what it <strong>actually</strong> took, and the difference. A section you never finished says so rather than showing a zero.</span></li>
-            <li><span>Sections are your script's own <strong>paragraphs</strong> — the blank lines you already wrote. There is nothing new to mark up.</span></li>
-            <li><span>If the read came in at a different pace from the plan, the report offers <strong>the speed you actually delivered it at</strong>; one click applies it.</span></li>
-            <li><span>While you rehearse, a quiet <strong>pace warning</strong> appears once the read has slipped more than a few seconds from its plan — so an over-running section is visible before the end.</span></li>
-          </ol>
-          <div class="tip"><strong>Timings only, and that is testable:</strong> the rehearsal code names no audio-capture API at all, and a test in the build asserts exactly that against the source rather than taking it on trust. Rehearsal and read-aloud are mutually exclusive — a rehearsal of the machine reading to itself measures nothing about you.</div>
-        </section>
-
-        <!-- Skip words -->
-        <section id="skip-words">
-          <h2>Words you read but don't perform</h2>
-          <p class="section-intro">Section labels — <strong>Chorus</strong>, <strong>Verse 2</strong>, <strong>Bridge</strong> — are landmarks you want to see coming but never sing. Tell the prompter which words they are and they stop costing time, so your lyrics keep landing on the bar you wrote them for.</p>
-
-          <ol class="steps">
-            <li><span>Put them under <strong>Settings → Timing → Words you do not perform</strong>, one per line. It is empty to begin with: this changes how a script is timed, so nothing is decided for you.</span></li>
-            <li><span><strong>A line that is nothing but a label is skipped whole.</strong> Brackets, hashes, a colon and a trailing number are all seen through, so <code>Chorus</code>, <code>[Verse 1]</code>, <code>## Bridge</code> and <code>Chorus:</code> all match a keyword of "Chorus" or "Verse" or "Bridge".</span></li>
-            <li><span><strong>The same word inside a real line skips only itself.</strong> "and then back to the chorus" is a lyric — it keeps its timing, minus the one word.</span></li>
-            <li><span>Skipped text <strong>stays on screen, dimmed and italic</strong>, so the talent still sees the section coming. <a href="#read-aloud" style="color:var(--accent)">Read aloud</a> never speaks it.</span></li>
-            <li><span>Matching ignores capitals and only ever matches <strong>whole words</strong> — "versed" is never "verse".</span></li>
-          </ol>
-          <div class="tip"><strong>Why this matters for music:</strong> four label lines is four bars of drift against a backing track. With the labels costing nothing, the read time under the prompter and the position on the seek bar both describe only the words you are actually performing.</div>
-          <div class="warn"><strong>Note:</strong> because a label costs no time, the scroll passes over it instantly when it reaches it. That is the intended behaviour — you read it on the approach, not on the guide line.</div>
-        </section>
-
-        <!-- Playback & transport -->
-        <section id="playback">
-          <h2>Playback &amp; transport</h2>
-          <p class="section-intro">Drive the scroll with real transport buttons, the mouse wheel, or the keyboard. The current word stays in view the whole time.</p>
-
-          <ol class="steps">
-            <li><span>Use the on-screen <strong>SVG transport buttons</strong> — <strong>play</strong>, <strong>pause</strong>, <strong>stop</strong>, <strong>rewind</strong>, and <strong>fast-forward</strong> — with hold-to-repeat on rewind/fast-forward for quick scrubbing.</span></li>
-            <li><span><strong>Seek</strong> anywhere: spin the <strong>mouse wheel</strong> to scrub through the script, or <strong>click a word</strong> to jump the scroll (and start) at that point.</span></li>
-            <li><span>Drive the same transport from the <a href="#shortcuts" style="color:var(--accent)">keyboard shortcuts</a> when your hands are off the mouse — or from a foot pedal.</span></li>
-            <li><span>A reading-guide line pins the current word near the top of the view, and the <strong>last-lit word never scrolls out of sight</strong>, so the reader always has the next line in front of them.</span></li>
-          </ol>
-        </section>
-
-        <!-- Shortcuts, pedals & global hotkeys -->
-        <section id="shortcuts">
-          <h2>Shortcuts, pedals &amp; hotkeys</h2>
-          <p class="section-intro">Every command has a key, every key can be changed, and a foot pedal is just another key. Open <strong>Shortcuts</strong> on the toolbar.</p>
-
-          <h3>Change a key</h3>
-          <ol class="steps">
-            <li><span>Press the binding you want to change, then <strong>press the key you want</strong>. Press <strong>Escape</strong> to leave it as it was — that is the one key you can't bind here, so there is always a way out.</span></li>
-            <li><span><strong>Search</strong> by what a command is called, or by the key itself when what you want to know is "what does F13 do?".</span></li>
-            <li><span>If two commands end up on the same key, <strong>both rows say so</strong>. Clear a binding with <strong>×</strong>, or put everything back with <strong>Restore defaults</strong>.</span></li>
-            <li><span>Bindings follow the <strong>physical key</strong>, not the letter printed on it — so they keep working if you switch keyboard layout.</span></li>
-          </ol>
-
-          <h3>Foot pedals &amp; presenter remotes</h3>
-          <ol class="steps">
-            <li><span>Plug it in and bind it the same way: press the binding, then <strong>press the pedal</strong>. Most pedals and remotes report as ordinary keys — usually F13–F24, because nothing else uses them — so there is nothing to install and no driver to choose.</span></li>
-            <li><span>Bind it under <strong>Anywhere</strong> and it works with your hands on the camera and the prompter behind whatever else you're running.</span></li>
-          </ol>
-
-          <h3>Keys that work anywhere</h3>
-          <ol class="steps">
-            <li><span>The <strong>Anywhere</strong> column asks the operating system to send you that key even when Freally Teleprompt isn't the window in front — for when you're in a camera app, a DAW, or OBS.</span></li>
-            <li><span><strong>Nothing is claimed until you ask.</strong> No system-wide key is set up out of the box: taking a key away from every other program on your machine isn't something an app should do uninvited.</span></li>
-            <li><span>If another program already owns the combination, <strong>the row tells you</strong>, with the reason — rather than showing a key that quietly does nothing.</span></li>
-            <li><span><strong>On Linux under Wayland</strong>, applications aren't allowed to claim keys system-wide at all. The dialog says so in that session; in-app shortcuts are unaffected.</span></li>
-          </ol>
-
-          <p class="tip">While you're writing, the editor keeps its own keys: the space bar, the arrows and Home type normally. A bare key runs its command only when you're not in the editor.</p>
-        </section>
-
-        <!-- Start countdown -->
-        <section id="start-countdown">
-          <h2>Start countdown</h2>
-          <p class="section-intro">An optional pre-roll so the reader gets a beat before the text starts moving.</p>
-
-          <ol class="steps">
-            <li><span>Turn on <strong>countdown before start</strong> in <a href="#settings" style="color:var(--accent)">Appearance</a>. When it's armed and you press play, a countdown runs first, then the scroll begins — giving the talent a moment to settle before the first word moves.</span></li>
-            <li><span>Leave it off for an instant start; the setting is remembered with the rest of your appearance preferences.</span></li>
-          </ol>
-        </section>
-
-        <!-- Talent projector -->
-        <section id="projector">
-          <h2>Talent projector</h2>
-          <p class="section-intro">Put the script on a second screen for the talent — full-screen, optionally mirror-flipped for beam-splitter glass, and kept in step with a separate device over the LAN. One char-based engine means the projector and your preview always agree.</p>
-
-          <h3>Open the projector</h3>
-          <ol class="steps">
-            <li><span>Open the <strong>projector window</strong> and target the <strong>external display</strong> the talent is reading from. The preview and projector lay the script on the same fixed-width stage and scale to fit, so they <strong>wrap at the identical column</strong> and the projector's layout doesn't reflow when the window resizes.</span></li>
-          </ol>
-
-          <h3>Mirror mode (beam-splitter glass)</h3>
-          <ol class="steps">
-            <li><span>Turn on <strong>mirror-flip</strong> so the text reads correctly through the angled glass of a beam-splitter teleprompter rig, where the reflection would otherwise reverse it.</span></li>
-          </ol>
-
-          <h3>LAN mirror</h3>
-          <ol class="steps">
-            <li><span>Use the <strong>LAN mirror</strong> to show the same scroll on a physically separate device (a phone or tablet on your network). It follows the shared character offset, so the remote view is on the same <em>word</em> as the operator — there's no arbitrary "scroll speed" to reconcile.</span></li>
-            <li><span>Turn it on in <strong>Settings &rarr; Mirror to my network</strong>. It is <strong>off by default</strong>, and "allow other devices" is a <em>second</em>, separate switch — with it off, the mirror answers only on this computer. Apply, and a <strong>link and QR code</strong> appear; scan or open the link on any device on the same network. The <a href="join.html" style="color:var(--accent)">join page</a> walks through it.</span></li>
-            <li><span>Each device sets <strong>its own text size</strong> on the mirror page without changing what anyone else sees.</span></li>
-            <li><span>The mirror page is served <strong>by the app itself</strong>, not by this website — a browser will not let an HTTPS page talk to a plain-HTTP device on your own network, and this way your script never travels through anyone's server.</span></li>
-          </ol>
-          <div class="tip"><strong>The mirror is read-only, and keyed.</strong> Nothing a browser sends can start, stop, seek, or edit anything — there is no write path at all. The link carries a key that is regenerated every time the app launches. Because it is plain HTTP on your own network, the key is not encrypted in transit: use the mirror on a network you trust, not on public Wi-Fi.</div>
-          <div class="warn"><strong>Beam-splitter check:</strong> whether mirror-flip reads correctly through real glass, and whether the LAN mirror holds sync on a separate device, can only be confirmed on physical hardware — verify both on your actual rig before a shoot.</div>
-        </section>
-
-        <!-- Read aloud -->
-        <section id="read-aloud">
-          <h2>Read aloud</h2>
-          <p class="section-intro">Preview your script spoken aloud through your operating system's own speech engine, with the highlight following along. Read aloud is a <strong>preview-only mode</strong> — it never appears on the projector and never touches the shared scroll state.</p>
-
-          <ol class="steps">
-            <li><span>Tick <strong>"Read aloud with per-OS speech synthesis"</strong>. The script is spoken through your OS's built-in voices — <strong>Windows</strong> OneCore/SAPI, <strong>macOS</strong> AVSpeechSynthesis, and <strong>Linux</strong> via the system Speech Dispatcher (<code>spd-say</code>) or <code>espeak-ng</code>. No speech engine is bundled; it uses the voices you already have installed.</span></li>
-            <li><span>While reading, the modal's <strong>transport</strong> (play / pause / stop) and <strong>seek / click / drag</strong> drive the speech, and the <strong>highlight follows the spoken word</strong> in the preview. Changing the speed re-rates the voice live.</span></li>
-            <li><span>The checkbox is <strong>disabled while a read is engaged</strong> (playing or paused) and re-enables only after <strong>Stop</strong>, so it can't be flipped on or off mid-speech.</span></li>
-            <li><span>Where the engine reports word boundaries (<strong>Windows / Chromium</strong>) the highlight locks to the exact spoken word; on <strong>macOS / Linux</strong> it falls back to a <strong>pace-matched</strong> highlight at your chars/sec so it still moves in step. Caesuras and line breaks become short spoken pauses, and a bare <code>--</code> is never said as "dash".</span></li>
-          </ol>
-          <div class="warn"><strong>Note:</strong> Read aloud produces real audio through your OS voices, so confirm it actually speaks (and pauses at your caesuras) on the machine you'll present from — especially on Linux, where it shells out to the speech daemon you have installed.</div>
-        </section>
-
-        <!-- Autocomplete -->
-        <section id="autocomplete">
-          <h2>Autocomplete</h2>
-          <p class="section-intro">As you write, Freally Teleprompt offers dimmed <strong>ghost-text</strong> suggestions from a per-language dictionary. It's instant, offline, and on by default — zero-config, needing no key and no download.</p>
-
-          <ol class="steps">
-            <li><span>Keep typing in the editor; relevant <strong>word and phrase</strong> suggestions appear inline, dimmed, within a single keystroke. Finish a word and press space and it will offer to complete a whole common phrase.</span></li>
-            <li><span>Press <kbd>Tab</kbd> to <strong>accept</strong> a suggestion — it commits and turns to normal text color. Press <kbd>Esc</kbd> to <strong>dismiss</strong> it, or simply keep typing to ignore it.</span></li>
-            <li><span>Suggestions are <strong>per-language</strong>. Each of the <strong>18 languages</strong> ships its own word and phrase tables — about 464,000 words and 345,000 phrases in total — and only the language you're writing in is loaded.</span></li>
-            <li><span>Turn it on or off, and choose which language it suggests from, under <strong>Settings → Editor</strong>. The suggestion language is <strong>separate from the app's language</strong>, so you can run the app in English and write your script in Polish.</span></li>
-          </ol>
-          <div class="tip"><strong>Where the words come from:</strong> the tables are built from the <a href="https://tatoeba.org" style="color:var(--accent)">Tatoeba</a> sentence corpus (CC BY 2.0 FR) and ship inside the installer. The <code>NOTICE</code> file included with the app records the full attribution.</div>
-          <div class="tip"><strong>Why a dictionary, not AI:</strong> for autocomplete a dictionary is the right tool — instant (well under a millisecond), deterministic, predictable, and entirely offline. It can't invent something you didn't ask for, and it needs no model, no download, and no network at all.</div>
-        </section>
-
-        <!-- Voice control -->
-        <section id="voice-control">
-          <h2>Dictation — write your script by speaking</h2>
-          <p class="section-intro">Say it, and it is written into the script. Recognition runs <strong>on this device</strong> — no account, no network, and nothing to train first. It is <strong>off by default</strong>.</p>
-
-          <ol class="steps">
-            <li><span>Open <strong>Settings → Voice</strong> and tick <strong>"Write my script by speaking."</strong> Press <strong>Apply</strong>.</span></li>
-            <li><span>A round <strong>●</strong> record button appears above the script, with the instruction beside it. Press it and start talking; what you say is written in where your cursor is, or at the end of the script if you have not put it anywhere.</span></li>
-            <li><span>Press it again — it is a <strong>■</strong> stop button while recording — when you are done. The microphone is open only between those two presses.</span></li>
-            <li><span>Edit as normal afterwards — dictated text is ordinary script text, so you can type around it, add pause chips to it, reorder it, or delete it. <strong>Ctrl+Z</strong> takes back one thing you said, not the whole session.</span></li>
-          </ol>
-          <div class="warn"><strong>Note:</strong> dictation needs a microphone, and it writes what it hears — punctuation and proper nouns will need tidying up. It is a fast way to get a draft down, not a finished script.</div>
-          <div class="tip"><strong>Private by construction:</strong> the recogniser and its speech model ship inside the app and run locally — <strong>nothing is uploaded, and nothing is downloaded at runtime</strong>. This works with the network cable pulled out. Audio is processed in memory; the only thing ever written down is the text you see appear.</div>
-        </section>
-
-        <!-- Appearance, languages & settings -->
-        <section id="settings">
-          <h2>Appearance, languages &amp; settings</h2>
-          <p class="section-intro">Tune how the prompter looks, pick your language, and manage settings safely — nothing changes until you apply it.</p>
-
-          <h3>Appearance</h3>
-          <ol class="steps">
-            <li><span>Set the <strong>font</strong> family, size, weight, and color, plus <strong>margins</strong>, <strong>line height</strong>, and the <strong>reading-guide position</strong> so the current line sits where the talent looks.</span></li>
-            <li><span>Enable the optional <a href="#start-countdown" style="color:var(--accent)">countdown before start</a> here too.</span></li>
-          </ol>
-
-          <h3>Settings &amp; language</h3>
-          <ol class="steps">
-            <li><span><strong>Apply means apply.</strong> Settings edit a private draft — nothing takes effect until you click <strong>Apply</strong>; cancelling restores exactly what you had.</span></li>
-            <li><span><strong>Language:</strong> choose from <strong>18 languages</strong>, or leave it on <em>Same as my system</em>; the interface updates immediately, and the autocomplete dictionary follows your choice.</span></li>
-            <li><span><strong>Theme:</strong> <strong>dark</strong>, <strong>light</strong>, or <em>Same as my system</em> — applied instantly across the whole interface. On <em>Same as my system</em> the app follows your operating system and repaints the moment it changes, so a machine that switches to dark at sunset takes the app with it. (The reading surface itself stays high-contrast for the talent whichever theme you pick.)</span></li>
-            <li><span><strong>Show the tour again:</strong> under <strong>General</strong>, replays the four-step welcome tour. Settings closes first, so you can see the parts of the app it is describing.</span></li>
-          </ol>
-        </section>
-
-        <!-- Welcome tour & accessibility -->
-        <section id="tour-accessibility">
-          <h2>Welcome tour &amp; accessibility</h2>
-          <p class="section-intro">A short introduction the first time you open the app, and a keyboard that reaches everything.</p>
-
-          <h3>The welcome tour</h3>
-          <ol class="steps">
-            <li><span>The first time you launch Freally Teleprompt — right after you accept the licence — a <strong>four-step tour</strong> introduces the editor and its pause marks, the pace controls, and the projector. It takes about a minute.</span></li>
-            <li><span><strong>Skip</strong> leaves at any point, and so do <strong>Esc</strong> and a click outside the panel. However you leave, it does not come back on the next launch.</span></li>
-            <li><span>To see it again, open <strong>Settings → General → Show the tour again</strong>. It always restarts from the first step.</span></li>
-            <li><span>If the app crashed the last time you used it, the <a href="#problems" style="color:var(--accent)">problem reporter</a> takes the screen first — the tour waits, because a crash report is the more urgent thing to read.</span></li>
-          </ol>
-
-          <h3>Keyboard &amp; screen readers</h3>
-          <ol class="steps">
-            <li><span>Every control shows a clear <strong>focus ring</strong> when you reach it with the keyboard, and nothing is reachable by mouse only.</span></li>
-            <li><span>Inside a dialog, <strong>Tab</strong> and <strong>Shift+Tab</strong> cycle within that dialog rather than wandering onto the window behind it. <strong>Esc</strong> closes the topmost dialog, and focus returns to the button that opened it.</span></li>
-            <li><span>The <strong>seek bar</strong> is a real slider: arrow keys move one character, <strong>Page Up/Down</strong> move a screenful, and <strong>Home</strong>/<strong>End</strong> jump to either end.</span></li>
-            <li><span>The Settings category list is a proper tab list — arrow keys move between panes, and the selected pane is always the one announced, even while the search box is filtering the list.</span></li>
-            <li><span>If your system asks for <strong>reduced motion</strong>, the app drops its animations and the modal blur. The script's own scroll keeps running: that is the thing the prompter is for, and you set its speed yourself.</span></li>
-            <li><span>If your system asks for <strong>reduced transparency</strong>, dialogs dim the background instead of blurring it.</span></li>
-          </ol>
-          <div class="tip"><strong>Reading-surface contrast</strong> is yours to set: typeface, weight, size, and text colour all live under <a href="#settings" style="color:var(--accent)">Appearance</a>, and they apply to the preview, the projector, and the network mirror together.</div>
-        </section>
-
-        <!-- Problems & updates -->
-        <section id="problems">
-          <h2>Problems &amp; updates</h2>
-          <p class="section-intro">If something goes wrong, Freally Teleprompt helps you report it — but never behind your back. Nothing is transmitted without your click, and you read the exact text first.</p>
-
-          <ol class="steps">
-            <li><span>If the app ever <strong>stops unexpectedly</strong>, it writes a report to a local file and offers to restart. When it comes back, the report opens automatically with the crash details attached.</span></li>
-            <li><span>The dialog shows <strong>exactly what will be sent</strong> in a read-only field. Your home folder path and username are <strong>redacted</strong> from it automatically.</span></li>
-            <li><span>Send it however you prefer: <strong>open a GitHub issue</strong>, <strong>compose in Gmail</strong>, or <strong>use your own mail app</strong> — each opens pre-filled. You press send, not us. There is no server and no account.</span></li>
-            <li><span>You can also open the reporter any time from the toolbar to describe a problem that didn't crash anything.</span></li>
-            <li><span><strong>Updates:</strong> once per launch the app asks GitHub whether a newer release exists. If one does, you get a single prompt showing the <strong>version number</strong> and the <strong>real release notes</strong>, with an explicit yes or no. Offline, or already current, it stays silent — it never nags.</span></li>
-          </ol>
-          <div class="tip"><strong>What the update check sends:</strong> nothing about you. It fetches one small file from the public releases page; nothing downloads or installs until you answer the prompt.</div>
-        </section>
-
-        <!-- Privacy -->
-        <section id="privacy">
-          <h2>Privacy</h2>
-          <p class="section-intro">Freally Teleprompt is local-first and account-free. Here is exactly what it does — and does not — do with your data.</p>
-
-          <ol class="steps">
-            <li><span><strong>No account, no cloud, no telemetry.</strong> The app never requires a login and doesn't phone home. Your scripts stay on your device as <code>.ftscript</code> files where you save them.</span></li>
-            <li><span><strong>No AI, anywhere.</strong> There is no model in the app, none to download, and no API key to paste. Nothing you type is sent to a provider, because there is no provider.</span></li>
-            <li><span><strong>Autocomplete is fully offline.</strong> The per-language dictionary tables ship inside the installer and run entirely on your machine — no key, no download, no network.</span></li>
-            <li><span><strong>The projector and LAN mirror stay on your network.</strong> They target your own displays and devices; nothing is served to the internet.</span></li>
-            <li><span><strong>The only outbound request is the update check</strong>, which asks GitHub whether a newer release exists. It sends no script content.</span></li>
-          </ol>
-        </section>
-
-      </main>
-    </div>
-
-    <footer>
-      <p>© 2026 Mike Weaver — All Rights Reserved · local-first · no account · no AI · no subscription required</p>
-      <p>
-        <a href="https://github.com/MikesRuthless12/freally-teleprompt">GitHub</a> ·
-        <a href="https://github.com/MikesRuthless12/freally-teleprompt/releases">All releases</a> ·
-        <a href="https://github.com/MikesRuthless12/freally-teleprompt/blob/main/LICENSE">License</a> ·
-        <a href="documentation.html" aria-current="page">Documentation</a> ·
-        <a href="changelog.html">Changelog</a>
+    <main id="main">
+      <h1 data-i18n="docs.title">Documentation</h1>
+      <p data-i18n="docs.intro">
+        How to use Freally Teleprompt, from the first launch to a read on the rig.
       </p>
+
+      <div class="search">
+        <input
+          type="search"
+          placeholder="Search the documentation"
+          aria-label="Search the documentation"
+          data-i18n-attr="placeholder:search.placeholder,aria-label:search.placeholder"
+        />
+        <ul class="search-results" aria-live="polite"></ul>
+      </div>
+
+      <div class="manual">
+        <nav class="manual-toc" aria-label="Contents" data-i18n-attr="aria-label:docs.contents">
+          <ol>
+            <li><a href="#start" data-i18n="docs.start.title">Getting started</a></li>
+            <li><a href="#write" data-i18n="docs.write.title">Write a script</a></li>
+            <li><a href="#import" data-i18n="docs.import.title">Import a document</a></li>
+            <li><a href="#find" data-i18n="docs.find.title">Find and replace</a></li>
+            <li><a href="#markers" data-i18n="docs.markers.title">Section markers</a></li>
+            <li><a href="#pauses" data-i18n="docs.pauses.title">Pause chips</a></li>
+            <li><a href="#pacing" data-i18n="docs.pacing.title">Pacing: characters per second or BPM</a></li>
+            <li><a href="#tempo" data-i18n="docs.tempo.title">Tempo, bars and the click</a></li>
+            <li><a href="#rehearsal" data-i18n="docs.rehearsal.title">Rehearsal and the timing report</a></li>
+            <li><a href="#skip" data-i18n="docs.skip.title">Words you do not perform</a></li>
+            <li><a href="#playback" data-i18n="docs.playback.title">Playback and the transport</a></li>
+            <li><a href="#shortcuts" data-i18n="docs.shortcuts.title">Shortcuts, pedals and hotkeys</a></li>
+            <li><a href="#countdown" data-i18n="docs.countdown.title">Start countdown</a></li>
+            <li><a href="#projector" data-i18n="docs.projector.title">The projector</a></li>
+            <li><a href="#mirror" data-i18n="docs.mirror.title">The network mirror</a></li>
+            <li><a href="#read-aloud" data-i18n="docs.readAloud.title">Read aloud</a></li>
+            <li><a href="#autocomplete" data-i18n="docs.autocomplete.title">Autocomplete</a></li>
+            <li><a href="#dictation" data-i18n="docs.dictation.title">Dictation</a></li>
+            <li><a href="#settings" data-i18n="docs.settings.title">Appearance, languages and settings</a></li>
+            <li><a href="#access" data-i18n="docs.access.title">The tour and accessibility</a></li>
+            <li><a href="#problems" data-i18n="docs.problems.title">Problems and updates</a></li>
+            <li><a href="#privacy" data-i18n="docs.privacy.title">Privacy and the network</a></li>
+          </ol>
+        </nav>
+
+        <div class="manual-body">
+          <section>
+            <h2 id="start" data-i18n="docs.start.title">Getting started</h2>
+            <p data-i18n="docs.start.p1">
+              Freally Teleprompt is a teleprompter for Windows, macOS and Linux, for presenters,
+              streamers, podcasters, actors, singers and rappers. It opens as one window — your
+              scripts, the editor, the preview and the projector controls — and needs no account.
+            </p>
+            <p data-i18n="docs.start.p2">
+              The first time it opens, it shows its licence agreement. Scroll to the end, then
+              choose I Agree, or Decline &amp; Quit. The app cannot be used until you agree; your
+              answer is remembered, and you are asked again only if the agreement changes.
+            </p>
+            <p data-i18n="docs.start.p3">
+              A one-minute tour then shows the editor, the pace controls and the projector. Type or
+              paste a script, set your pace and press play.
+            </p>
+            <p data-i18n="docs.start.p4">
+              There are no downloads on this site, and the source code is private.
+            </p>
+          </section>
+
+          <section>
+            <h2 id="write" data-i18n="docs.write.title">Write a script</h2>
+            <p data-i18n="docs.write.p1">
+              Scripts are .ftscript files: plain text in one folder, readable in any text editor.
+              Open Scripts on the toolbar to create, open, rename and delete them. A recent list
+              takes you back to what you were working on, everything is saved as you type, and the
+              app reopens the script you had open last.
+            </p>
+            <p data-i18n="docs.write.p2">
+              Type in the editor or paste from anywhere. Under the read-time estimate, a live word
+              and character count shows what you will actually perform — skipped labels and pause
+              marks are not counted — and a warning marks any line long enough to be a whole
+              paragraph.
+            </p>
+          </section>
+
+          <section>
+            <h2 id="import" data-i18n="docs.import.title">Import a document</h2>
+            <p data-i18n="docs.import.p1">
+              Press Import on the toolbar and choose a Word document (.docx), an RTF, a PDF, a plain
+              text file or a Markdown file. You see the text it produced, and a report, before
+              anything is saved.
+            </p>
+            <p data-i18n="docs.import.p2">
+              Paragraphs are kept; bold, fonts and colours are flattened, because a prompter shows
+              one typeface. Curly quotes, long dashes and ellipses become plain ones, and a file
+              saved in an older encoding is read correctly, and the report says so.
+            </p>
+            <p data-i18n="docs.import.p3">
+              Pictures, footnotes, comments, headers and footers, link addresses and embedded
+              objects are counted and listed, never dropped quietly. A PDF has no such structure,
+              so for a PDF the report says it could not tell.
+            </p>
+            <p data-i18n="docs.import.p4">
+              Name the script — a name is suggested from the file — and press Import. It is added to
+              your library and opened, and it never overwrites a script that already exists.
+              Markdown headings arrive as # lines, so a Markdown script comes with its section
+              markers.
+            </p>
+            <p data-i18n="docs.import.p5">
+              A typeset dash becomes an ordinary hyphen, and two of them never turn into a pause, so
+              an imported play does not arrive full of pauses nobody wrote. A text file you wrote
+              with real pause marks keeps them.
+            </p>
+          </section>
+
+          <section>
+            <h2 id="find" data-i18n="docs.find.title">Find and replace</h2>
+            <p data-i18n="docs.find.p1">
+              Press Ctrl+F, or Find on the toolbar, to search the open script. The match count
+              updates as you type; Enter goes to the next match and Shift+Enter to the previous
+              one, wrapping round at both ends.
+            </p>
+            <p data-i18n="docs.find.p2">
+              Match case and whole words only narrow the search, and what you type is searched for
+              literally. Replace changes the current match and Replace all changes every one;
+              either is undone with a single Ctrl+Z.
+            </p>
+          </section>
+
+          <section>
+            <h2 id="markers" data-i18n="docs.markers.title">Section markers</h2>
+            <p data-i18n="docs.markers.p1">
+              Begin a line with # — # Verse 2, # Q&amp;A, ## Bridge — and it becomes a section
+              marker. Any line that is one of your skip words, such as [Chorus], is a marker too.
+              There is nothing to set up.
+            </p>
+            <p data-i18n="docs.markers.p2">
+              Markers appear in a jump list beside the seek bar, which shows the section you are
+              in, and are ruled onto the seek bar itself. Next and Previous walk them; Previous goes
+              to the top of the section you are in first, like a previous-track button. Choosing
+              one moves every screen, the projector included.
+            </p>
+          </section>
+
+          <section>
+            <h2 id="pauses" data-i18n="docs.pauses.title">Pause chips</h2>
+            <p data-i18n="docs.pauses.p1">
+              Type -- (a space, two dashes, a space) for a short pause, or --N for a hold of N
+              seconds. Each becomes a chip in the editor: the cursor sits only before or after it,
+              one Backspace removes it, and Shift with an arrow key selects it whole. Set the
+              length of a plain -- under Settings → Reading.
+            </p>
+            <p data-i18n="docs.pauses.p2">
+              Copy and paste carry chips intact, and pasted text has its spacing tidied so every
+              pause lands as a clean chip. While the script plays, each pause lights up as the read
+              reaches it and the scroll holds for its length — on the preview, the projector and
+              the network mirror alike.
+            </p>
+          </section>
+
+          <section>
+            <h2 id="pacing" data-i18n="docs.pacing.title">Pacing: characters per second or BPM</h2>
+            <p data-i18n="docs.pacing.p1">
+              Set the speed in characters per second: a real reading rate that every screen
+              follows, whatever its font size. Or switch to BPM, from 20 to 250, to read lyrics and
+              verses in time with a track.
+            </p>
+            <p data-i18n="docs.pacing.p2">
+              Both drive the same engine, and changing either while the script runs re-paces it at
+              once.
+            </p>
+          </section>
+
+          <section>
+            <h2 id="tempo" data-i18n="docs.tempo.title">Tempo, bars and the click</h2>
+            <p data-i18n="docs.tempo.p1">
+              A tempo becomes a reading speed through one number: how many characters you read in
+              a beat. Under Settings → Timing → Your own tempo, press Tap three times or more at the
+              tempo you perform at, then choose Use this tempo; Back to the default undoes it. The
+              BPM box then offers only the tempos the engine can reach.
+            </p>
+            <p data-i18n="docs.tempo.p2">
+              With BPM on, or the click switched on, the bar and beat appear above the seek bar and
+              bar lines are ruled onto it. Set the beats in a bar, from 2 to 12, under Settings →
+              Timing.
+            </p>
+            <p data-i18n="docs.tempo.p3">
+              Tick Play a click at the current tempo for a quiet tick on every beat, higher on the
+              first beat of each bar; the start countdown becomes its count-in. The app makes the
+              sound itself and times every tick against the audio clock, so it does not drift. It
+              stays silent while read-aloud is speaking.
+            </p>
+          </section>
+
+          <section>
+            <h2 id="rehearsal" data-i18n="docs.rehearsal.title">Rehearsal and the timing report</h2>
+            <p data-i18n="docs.rehearsal.p1">
+              Tick Rehearse, and time my read under the transport, press play and read aloud as you
+              would on the day. Pause, go back, change the speed: all of it is part of the
+              measurement.
+            </p>
+            <p data-i18n="docs.rehearsal.p2">
+              Untick it and the rehearsal report opens: one row per section, with the time it
+              should have taken at your pace, the time it took and the difference. Sections are your
+              paragraphs, or your section markers when the script is divided by them. If you read
+              at a different pace, the report offers that speed, and one click applies it.
+            </p>
+            <p data-i18n="docs.rehearsal.p3">
+              While you rehearse, a quiet warning appears once the read is three seconds or more
+              behind or ahead of its plan. Rehearsal records timings and nothing else: it
+              opens no microphone and keeps no audio, and it cannot run together with read-aloud.
+            </p>
+          </section>
+
+          <section>
+            <h2 id="skip" data-i18n="docs.skip.title">Words you do not perform</h2>
+            <p data-i18n="docs.skip.p1">
+              Section labels — Chorus, Verse 2, Bridge — are landmarks you see coming but never say.
+              List them under Settings → Timing → Words you do not perform, one per line. The list
+              starts empty, because it changes how a script is timed.
+            </p>
+            <p data-i18n="docs.skip.p2">
+              A line that is nothing but a label is skipped whole: brackets, hashes, a colon and a
+              trailing number are seen through, so Chorus, [Verse 1], ## Bridge and Chorus: all
+              match. The same word inside a real line skips only itself. Matching ignores capitals
+              and only matches whole words.
+            </p>
+            <p data-i18n="docs.skip.p3">
+              Skipped text stays on screen, dimmed, so the talent still sees it coming, and
+              read-aloud never says it. Because a label takes no time, the scroll passes it at once
+              — and your lyrics stay on the bar you wrote them for.
+            </p>
+          </section>
+
+          <section>
+            <h2 id="playback" data-i18n="docs.playback.title">Playback and the transport</h2>
+            <p data-i18n="docs.playback.p1">
+              Play, pause, stop, rewind and fast-forward are on-screen buttons; hold rewind or
+              fast-forward to keep going. Spin the mouse wheel to scrub, click a word to start from
+              it, or hover over the seek bar to see the words at that point.
+            </p>
+            <p data-i18n="docs.playback.p2">
+              The seek bar shows the elapsed and total read time, pauses included. A reading guide
+              keeps the current word on the reading line, and the last lit word never scrolls out
+              of sight.
+            </p>
+          </section>
+
+          <section>
+            <h2 id="shortcuts" data-i18n="docs.shortcuts.title">Shortcuts, pedals and hotkeys</h2>
+            <p data-i18n="docs.shortcuts.p1">
+              Open Shortcuts on the toolbar. Press the binding you want to change, then press the
+              key, remote or pedal you want; Escape leaves it as it was. Search by a command's name
+              or by the key itself. If two commands share a key, both rows say so; clear one with ×,
+              or choose Restore defaults.
+            </p>
+            <p data-i18n="docs.shortcuts.p2">
+              Most foot pedals and presenter remotes send ordinary keys, usually F13 to F24, so they
+              bind with no driver and no setup. Bindings follow the physical key, not the letter
+              printed on it, so they survive a change of keyboard layout.
+            </p>
+            <p data-i18n="docs.shortcuts.p3">
+              The Anywhere column asks your system to deliver a key even when another app is in
+              front — a camera app, a DAW or OBS. Nothing is claimed until you set it, and a key
+              another program already owns says so. Under Wayland on Linux, apps cannot claim keys
+              system-wide, and the dialog tells you.
+            </p>
+            <p data-i18n="docs.shortcuts.p4">
+              While you are writing, the space bar, the arrow keys and Home type as normal: a bare
+              key runs its command only outside the editor.
+            </p>
+          </section>
+
+          <section>
+            <h2 id="countdown" data-i18n="docs.countdown.title">Start countdown</h2>
+            <p data-i18n="docs.countdown.p1">
+              Set Countdown before starting under Settings → Reading, and pressing play counts down
+              that many seconds first, on the preview and the projector, so the talent has a moment
+              before the first word moves. With the click on, the countdown is also the count-in.
+            </p>
+          </section>
+
+          <section>
+            <h2 id="projector" data-i18n="docs.projector.title">The projector</h2>
+            <p data-i18n="docs.projector.p1">
+              Press Projector and choose the display the talent reads from: the script fills that
+              screen edge to edge. Turn on the mirror for beam-splitter glass, where the reflection
+              would otherwise read backwards. The projector has its own transport, seek bar and
+              keys for the person reading.
+            </p>
+            <p data-i18n="docs.projector.p2">
+              The preview and the projector lay the script out at the same width and scale it to
+              fit, so they break lines in the same places. Check that the mirrored text reads
+              correctly through your own glass before a shoot.
+            </p>
+          </section>
+
+          <section>
+            <h2 id="mirror" data-i18n="docs.mirror.title">The network mirror</h2>
+            <p data-i18n="docs.mirror.p1">
+              To show the script on a phone, tablet or second laptop, open Settings → Network →
+              Mirror to my network and tick Mirror the script to devices on my network. Tick Allow
+              other devices, not just this computer as well — without it, the mirror answers only
+              on this computer — and press Apply. A link and a QR code appear: scan the code, or
+              open the link in a browser on the same network.
+            </p>
+            <p data-i18n="docs.mirror.p2">
+              The mirror follows the same engine, so every device is on the same word as the
+              operator. Each device sets its own text size with A− and A+ without changing anyone
+              else's screen.
+            </p>
+            <p data-i18n="docs.mirror.p3">
+              The page is served by the app itself, straight to your devices — never through this
+              website, which a browser would not let reach a device on your network anyway. It is
+              read-only: no browser can start, stop, seek or edit anything. Its link carries a key
+              that changes every time the app starts. It is plain HTTP, so the key is not encrypted
+              on the way: use it on a network you trust, not on public Wi-Fi.
+            </p>
+            <p data-i18n="docs.mirror.p4">
+              If a device cannot connect: check both switches; make sure it is on the same network,
+              not on mobile data or a guest network that keeps devices apart; allow the app through
+              your firewall for private networks when your system asks; and if Settings says the
+              mirror could not start, change the port and press Apply again.
+            </p>
+          </section>
+
+          <section>
+            <h2 id="read-aloud" data-i18n="docs.readAloud.title">Read aloud</h2>
+            <p data-i18n="docs.readAloud.p1">
+              Tick Read aloud with per-OS speech synthesis to hear the script in your system's own
+              voices: Windows OneCore or SAPI, macOS AVSpeechSynthesis, or Speech Dispatcher or
+              espeak-ng on Linux. No voice is bundled with the app.
+            </p>
+            <p data-i18n="docs.readAloud.p2">
+              The transport, the seek bar and a click on a word drive the speech, and the highlight
+              follows it — word by word where the system reports word boundaries, at your pace
+              elsewhere. Pauses become short silences, and -- is never read out as "dash".
+            </p>
+            <p data-i18n="docs.readAloud.p3">
+              Read-aloud is for the preview only: it never moves the projector. The checkbox is
+              locked while a read is playing or paused, until you press Stop. Check that it speaks
+              on the computer you will present from, especially on Linux.
+            </p>
+          </section>
+
+          <section>
+            <h2 id="autocomplete" data-i18n="docs.autocomplete.title">Autocomplete</h2>
+            <p data-i18n="docs.autocomplete.p1">
+              As you write, the rest of the word appears dimmed ahead of the cursor; finish a word
+              and press space, and it can offer a whole common phrase. Tab accepts, Esc dismisses,
+              and typing on ignores it.
+            </p>
+            <p data-i18n="docs.autocomplete.p2">
+              Each of the 18 languages has its own word and phrase lists — 463,985 words and
+              344,891 phrases in all — inside the app, and only the language you write in is
+              loaded. Under Settings → Editor, turn it on or off and choose its language, which can
+              differ from the app's.
+            </p>
+            <p data-i18n="docs.autocomplete.p3">
+              The lists are built from the Tatoeba sentence collection (CC BY 2.0 FR), credited in
+              the NOTICE file that comes with the app. It is a dictionary lookup — instant,
+              predictable and offline, with no model.
+            </p>
+          </section>
+
+          <section>
+            <h2 id="dictation" data-i18n="docs.dictation.title">Dictation</h2>
+            <p data-i18n="docs.dictation.p1">
+              Open Settings → Voice, tick Write my script by speaking and press Apply. A round
+              record button appears above the script: press it and talk, and what you say is
+              written where your cursor is. Press it again to stop; the microphone is open only in
+              between.
+            </p>
+            <p data-i18n="docs.dictation.p2">
+              Dictated text is ordinary script text, and Ctrl+Z takes back one thing you said, not
+              the whole session. Expect to tidy punctuation and names: it is a quick way to a
+              draft, not a finished script.
+            </p>
+            <p data-i18n="docs.dictation.p3">
+              Dictation understands English only. It uses Vosk, an open-source speech recogniser,
+              with a small English speech model — a trained neural network of about 40 MB — that
+              ships inside the app. It runs on your computer, works with no connection, uploads and
+              downloads nothing, and saves nothing but the text you see. It is off until you switch
+              it on. If the script is mirrored to your network, dictated words reach those devices
+              as they are written, like typing.
+            </p>
+          </section>
+
+          <section>
+            <h2 id="settings" data-i18n="docs.settings.title">Appearance, languages and settings</h2>
+            <p data-i18n="docs.settings.p1">
+              Under Settings → Appearance, set the typeface, weight and text colour, the side
+              margins, the line spacing and where the reading guide sits; the font size is under
+              Reading. They apply to the preview, the projector and the network mirror together.
+            </p>
+            <p data-i18n="docs.settings.p2">
+              Settings work on a draft: nothing changes until you press Apply, and Cancel restores
+              what you had. Choose one of 18 languages, or Same as my system. The theme is Dark,
+              Light or Same as my system; the reading surface stays high-contrast whichever you
+              choose.
+            </p>
+            <p data-i18n="docs.settings.p3">
+              With Minimize to the system tray on, under Settings → General, minimising puts the app
+              in the tray instead of the taskbar. Show the tour again, also under General, replays
+              the welcome tour.
+            </p>
+          </section>
+
+          <section>
+            <h2 id="access" data-i18n="docs.access.title">The tour and accessibility</h2>
+            <p data-i18n="docs.access.p1">
+              The first time the app opens, after the licence, a four-step tour shows the editor
+              and its pause marks, the pace controls and the projector. Skip, Esc or a click
+              outside it closes it for good; Settings → General → Show the tour again brings it
+              back.
+            </p>
+            <p data-i18n="docs.access.p2">
+              Every control shows a focus ring when you reach it from the keyboard. Tab stays inside
+              an open dialog, Esc closes it, and focus returns to the button that opened it. The
+              seek bar is a real slider: the arrow keys move one character, Page Up and Page Down a
+              screenful, and Home and End go to either end.
+            </p>
+            <p data-i18n="docs.access.p3">
+              If your system asks for reduced motion, animations and blur are dropped while the
+              script itself still scrolls; with reduced transparency, dialogs dim the background
+              instead of blurring it.
+            </p>
+          </section>
+
+          <section>
+            <h2 id="problems" data-i18n="docs.problems.title">Problems and updates</h2>
+            <p data-i18n="docs.problems.p1">
+              When something goes wrong that the app can tell you about, its message has a Report
+              button beside it. After a crash, the next launch shows a strip with Report and
+              Dismiss.
+            </p>
+            <p data-i18n="docs.problems.p2">
+              Report opens the Freally Teleprompt report page in your browser, with the technical
+              details already filled in: you can read them, but not change them. Add what you were
+              doing and, if you like, an email address. Nothing is sent unless you press Send on
+              that page, and nothing is ever sent in the background.
+            </p>
+            <p data-i18n="docs.problems.p3">
+              Once per launch, the app asks GitHub whether a newer version exists. If there is one,
+              you see its version number and release notes and choose yes or no; an update is
+              checked against a signing key inside the app before it installs. When you are
+              offline or already up to date, it says nothing. Check for updates on the toolbar asks
+              again at any time.
+            </p>
+          </section>
+
+          <section>
+            <h2 id="privacy" data-i18n="docs.privacy.title">Privacy and the network</h2>
+            <p data-i18n="docs.privacy.p1">
+              No account and no telemetry. Your scripts are .ftscript files on your computer, where
+              you save them, and the app's author never receives them.
+            </p>
+            <p data-i18n="docs.privacy.p2">
+              The only request the app makes to the internet is the update check, which sends no
+              script, no settings and no identifier. A problem report leaves only from the report
+              page in your browser, when you press Send. The projector and the network mirror stay
+              on your own displays and your own network.
+            </p>
+            <p data-i18n="docs.privacy.p3">
+              Machine learning is used in one place: dictation's speech model, which runs on your
+              computer and is off until you switch it on. Autocomplete is a dictionary lookup,
+              read-aloud uses your system's own voices, and nothing you type or say is sent to an
+              AI service.
+            </p>
+          </section>
+        </div>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div class="site-footer-inner">
+        <p data-i18n="footer.licence">
+          Proprietary — All Rights Reserved. © Mike Weaver. Free to use today; future versions may be sold. Not open source.
+        </p>
+        <p data-i18n="footer.yours">
+          Your scripts are yours. They stay on your computer, and the app's author never receives,
+          stores or relays them.
+        </p>
+      </div>
     </footer>
 
-    <script>
-      (function () {
-        var links = document.querySelectorAll('.doc-toc a');
-        var sections = [];
-        links.forEach(function (a) {
-          var id = a.getAttribute('href').replace('#', '');
-          var el = document.getElementById(id);
-          if (el) sections.push({ id: id, el: el, a: a });
-        });
-
-        function onScroll() {
-          var active = sections[0];
-          for (var i = 0; i < sections.length; i++) {
-            if (sections[i].el.getBoundingClientRect().top <= 120) {
-              active = sections[i];
-            }
-          }
-          links.forEach(function (a) { a.classList.remove('active'); });
-          if (active) active.a.classList.add('active');
-        }
-
-        window.addEventListener('scroll', onScroll, { passive: true });
-        onScroll();
-      })();
-    </script>
-    <!-- Unified cross-app documentation search. -->
+    <script src="site.js"></script>
     <script src="search-index.js"></script>
     <script src="search.js"></script>
   </body>

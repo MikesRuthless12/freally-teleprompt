@@ -4,12 +4,16 @@ All notable changes to **Freally Teleprompt** are documented here.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). The
 pre-1.0 releases used a phase-based ladder (`0.100.0` → `0.200.0` → `0.300.0` →
-`1.0.0`); from 1.0.0 on it is ordinary semver. Every release updates this file
-and `docs/changelog.html` together — they are two renderings of the same history.
+`1.0.0`); from 1.0.0 on it is ordinary semver. The website's changelog page is
+rendered from this file by `scripts/build-docs-site.mjs` — one history, never a
+second copy kept by hand.
 
 ## [Unreleased]
 
-_Nothing yet._
+### Documentation
+
+- **The website is rebuilt** in the Freally family's design, and it speaks all
+  18 of the app's languages — this changelog included. It offers no downloads.
 
 ## [1.5.0] — 2026-08-05
 
@@ -584,6 +588,3 @@ the character-based scroll engine ported over from Freally Capture.
   public key, so it refuses every package rather than installing an unverified
   one — it fails safe, but it also cannot succeed. "Check for updates" will
   report an error until code signing lands.
-
-[0.200.0]: https://github.com/MikesRuthless12/freally-teleprompt/releases/tag/v0.200.0
-[0.100.0]: https://github.com/MikesRuthless12/freally-teleprompt/releases/tag/v0.100.0

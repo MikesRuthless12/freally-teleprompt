@@ -8,6 +8,8 @@
 //         cargo-audit when installed)
 //   UI:   prettier (format:check) · eslint · i18n:lint · theme:lint · vitest
 //         (test:ui) · build (tsc --noEmit && vite build) · Playwright e2e
+//   Site: site:check (the docs site's generated parts are current) ·
+//         site:no-downloads · site:test (node --test, no dependency)
 //   Tauri: debug compile smoke  (npm run tauri -- build --debug --no-bundle)
 //          + launch the built app and screenshot it (scripts/app-screenshot.mjs)
 //
@@ -121,6 +123,14 @@ if (!rustOnly && hasUi) {
   } else {
     console.log("• note: --no-e2e — skipping Playwright e2e (CI runs it).");
   }
+}
+
+// The docs site (docs/): plain Node, no install needed, so it runs in every
+// mode but --rust-only. Same three steps as the `ui` job in ci.yml.
+if (!rustOnly) {
+  step("site: check", "npm run site:check", repoRoot);
+  step("site: no downloads", "npm run site:no-downloads", repoRoot);
+  step("site: test", "npm run site:test", repoRoot);
 }
 
 // Tauri debug compile smoke — a Rust build of the app, needs the UI (build) too.

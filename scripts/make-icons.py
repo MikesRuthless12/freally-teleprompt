@@ -3,9 +3,11 @@
 
     python scripts/make-icons.py
 
-Source: ``images/freally_app_icon.png`` (1254x1254 RGBA) — the marketing icon,
-which bakes the words "FREALLY TELEPROMPT" into the artwork. ``images/`` is
-gitignored, so a clean clone falls back to the byte-identical
+Source: ``images/freally-main.png`` (1024x1024 RGBA) — the owner's green icon
+(2026-10-01), which bakes the words "FREALLY TELEPROMPT" into the artwork, cut
+out of the checkerboard baked into ``images/freally-main.jpg`` by Freally Bugs'
+``icons/make_icons.py`` (which also writes the macOS, Android and iOS sets).
+``images/`` is gitignored, so a clean clone falls back to the byte-identical
 ``src-tauri/icons/source.png``. (It used to be ``docs/freally-icon.png``; the
 docs site no longer carries it — see Outputs.)
 
@@ -46,7 +48,7 @@ from PIL import Image
 ROOT = Path(__file__).resolve().parent.parent
 # `images/` is gitignored (planning assets), so a clean clone falls back to the
 # byte-identical copy kept beside the outputs — the script stays reproducible there.
-SOURCES = (ROOT / "images" / "freally_app_icon.png", ROOT / "src-tauri" / "icons" / "source.png")
+SOURCES = (ROOT / "images" / "freally-main.png", ROOT / "src-tauri" / "icons" / "source.png")
 
 def source_path() -> Path:
     for path in SOURCES:

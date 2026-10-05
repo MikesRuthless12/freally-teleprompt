@@ -152,7 +152,6 @@
   "featuresPage.why.keyboard.body": "Setiap kontrol punya cincin fokus, dialog menjaga fokus tetap di dalamnya, bilah telusur adalah penggeser sungguhan, dan pengaturan kurangi gerakan serta kurangi transparansi dihormati.",
   "featuresPage.coming.title": "Apa yang masih akan datang",
   "featuresPage.coming.intro": "Dinyatakan terus terang, karena daftar fitur yang menyembunyikan kekurangannya tidak layak dibaca. Semua yang ada di halaman ini ada di 1.5.0; langkah-langkah sesudahnya ada di jalan menuju 2.0, masing-masing ditandai dengan statusnya.",
-  "featuresPage.coming.ladder": "Lihat setiap langkah di jalan menuju 2.0",
   "featuresPage.limits.title": "Apa yang tidak dilakukan 1.5.0",
   "featuresPage.limits.voice": "Ia tidak menggulir dengan mengikuti suara Anda: Anda yang mengatur tempo, dan sebuah tombol atau pedal mengambil alih saat pembacaan berubah.",
   "featuresPage.limits.dictation": "Dikte hanya memahami bahasa Inggris; pelengkapan otomatis dan antarmuka mencakup ke-18 bahasa.",
@@ -249,5 +248,8 @@
   "hero.headline": "<span class=\"hl-muted\">Tampil percaya diri.</span> <span class=\"hl-bright\">Tetap pada naskah.</span>",
   "hero.badge": "Versi 1.5.0 adalah rilis saat ini",
   "featuresPage.compare.summaryTitle": "Singkatnya",
-  "featuresPage.compare.theyWinTitle": "Di mana mereka unggul"
+  "featuresPage.compare.theyWinTitle": "Di mana mereka unggul",
+  "what.is.title": "Apa ini",
+  "what.is.lead": "Membaca naskah di depan kamera biasanya berarti gulungan yang terlalu cepat atau terlalu lambat, jeda yang terlupa, dan layar kedua yang tertinggal satu baris.",
+  "what.is.body": "Freally Teleprompt adalah teleprompter untuk komputer Anda. Buka naskah yang dikirimkan kepada Anda, atur kecepatannya dalam karakter per detik atau sesuai BPM lagu Anda, dan ia berjalan dengan kecepatan manusia yang nyata — setiap jeda yang Anda tulis ditandai di naskah, dan setiap layar berada di kata yang sama."
 }

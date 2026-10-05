@@ -50,13 +50,7 @@
 <p class="fineprint" data-i18n="featuresPage.version">This page describes Freally Teleprompt 1.5.0, the released version: everything on it is in 1.5.0, and nothing still planned is on it.</p>
 </div>
 </section>
-<section class="section" id="numbers">
-<div class="wrap">
-<span class="label" data-i18n="kit.label.numbers">By the numbers</span>
-<p class="lead" data-i18n="featuresPage.numbers.intro">Each figure is what version 1.5.0 does, counted from its code. Nothing is rounded up.</p>
-</div>
-</section>
-<section class="section section--tight stats-band">
+<section class="section section--tight stats-band" id="numbers">
 <div class="stats-band__code" aria-hidden="true">FA F9 35 C1 F8 C8 58 A8 53 87 46 FE 56 69 E4 44 24 84 FF C3 37 9B 2F 33 E7 8B
 5F A3 32 B0 20 6B F5 53 87 AB FF C3 37 9B 2F 33 E7 8B 5F A3 97 16 8E A6 DE B6
 AE 46 99 55 61 18 68 13 47 6B BF 83 92 5A 82 8A F2 3A E2 6A 52 1A 42 4A B2 FA
@@ -76,6 +70,7 @@ C7 EB 3F 03 12 DA 2A 12 DA 9D 09 05 51 AD D9 95 A1 58 A8 B8 88 18 68 78 48 D8
 C3 37 9B 2F 33 E7 26 94 6A 52 1A DD 49 45 91 88 18 68 13 47 6B BF 84 64 C4 A4
 9F E3 72 BA 62 EA D2 35 F7 92 5A 82 25 27 9D 09 05 51 48 D8 28 38 08 33 1D C0</div>
 <div class="wrap">
+<div class="section-head"><span class="label" data-i18n="kit.label.numbers">By the numbers</span><p class="lead" data-i18n="featuresPage.numbers.intro">Each figure is what version 1.5.0 does, counted from its code. Nothing is rounded up.</p></div>
 <div class="stats"><div class="stat"><span class="stat__num" data-countup="2">2</span><span class="stat__label" data-i18n="featuresPage.numbers.paces">ways to set the pace: characters per second or BPM</span></div>
   <div class="stat"><span class="stat__num">20–250</span><span class="stat__label" data-i18n="featuresPage.numbers.bpm">BPM: the range it reads to a beat</span></div>
   <div class="stat"><span class="stat__num" data-countup="5">5</span><span class="stat__label" data-i18n="featuresPage.numbers.formats">kinds of file it imports: Word, RTF, PDF, plain text and Markdown</span></div>
@@ -87,7 +82,7 @@ C3 37 9B 2F 33 E7 26 94 6A 52 1A DD 49 45 91 88 18 68 13 47 6B BF 84 64 C4 A4
   <div class="stat"><span class="stat__num">$0</span><span class="stat__label" data-i18n="featuresPage.numbers.price">price today</span></div></div>
 </div>
 </section>
-<section class="section" id="free">
+<section class="section section--surface" id="free">
 <div class="wrap">
 <span class="label" data-i18n="kit.label.free">Free today</span>
 <div class="callout-band">
@@ -96,7 +91,7 @@ C3 37 9B 2F 33 E7 26 94 6A 52 1A DD 49 45 91 88 18 68 13 47 6B BF 84 64 C4 A4
   </div>
 </div>
 </section>
-<section class="section section--surface" id="inside">
+<section class="section" id="inside">
 <div class="wrap">
 <span class="label" data-i18n="kit.label.inside">Inside</span>
 <h2 data-i18n="featuresPage.cards.title">What version 1.5.0 does</h2>
@@ -160,7 +155,7 @@ C3 37 9B 2F 33 E7 26 94 6A 52 1A DD 49 45 91 88 18 68 13 47 6B BF 84 64 C4 A4
   </div>
 </div>
 </section>
-<section class="section" id="compare">
+<section class="section section--surface" id="compare">
 <div class="wrap">
 <span class="label" data-i18n="kit.label.compare">Compare</span>
 <h2 data-i18n="featuresPage.compare.title">Side by side with the commercial teleprompters</h2>
@@ -312,7 +307,7 @@ C3 37 9B 2F 33 E7 26 94 6A 52 1A DD 49 45 91 88 18 68 13 47 6B BF 84 64 C4 A4
   <p class="fineprint" data-i18n="featuresPage.compare.asOf">Freally Teleprompt's column is version 1.5.0, which is released, so the table compares what you can use today. Its price is today's: Freally Teleprompt is free today, and future versions may be sold. The other products change too; this table is as of 2 October 2026.</p>
 </div>
 </section>
-<section class="section section--surface" id="why">
+<section class="section" id="why">
 <div class="wrap">
 <span class="label" data-i18n="kit.label.principles">Principles</span>
 <h2 data-i18n="featuresPage.why.title">Why it is built the way it is</h2>
@@ -332,12 +327,17 @@ C3 37 9B 2F 33 E7 26 94 6A 52 1A DD 49 45 91 88 18 68 13 47 6B BF 84 64 C4 A4
   </div>
 </div>
 </section>
-<section class="section" id="coming">
+<section class="section section--surface" id="coming">
 <div class="wrap">
 <span class="label" data-i18n="kit.label.limits">Limits</span>
 <h2 data-i18n="featuresPage.coming.title">What is still coming</h2>
   <p class="lead" data-i18n="featuresPage.coming.intro">Stated plainly, because a feature list that hides its gaps is not worth reading. Everything on this page is in 1.5.0; the steps after it are on the road to 2.0, each marked with its state.</p>
   <div class="cards cards--2">
+    <article class="card"><div class="card__body">
+<h3 data-i18n="kit.states.title">What the states mean</h3>
+<ul class="legend legend--states"><li><span class="state state-done" data-i18n="kit.ladder.done">Done</span><span data-i18n="kit.states.done">built and tagged, but not a download on this site</span></li><li><span class="state state-planned" data-i18n="kit.ladder.planned">Planned</span><span data-i18n="kit.states.planned">still to be built</span></li><li><span class="state state-goal" data-i18n="kit.ladder.goal">The goal</span><span data-i18n="kit.states.goal">the version the road leads to</span></li></ul>
+<p><a href="index.html#ladder" data-i18n="kit.states.ladder">See every rung of the road</a></p>
+</div></article>
     <article class="card"><div class="card__body">
       <h3 data-i18n="featuresPage.limits.title">What 1.5.0 does not do</h3>
       <ul>
@@ -347,11 +347,6 @@ C3 37 9B 2F 33 E7 26 94 6A 52 1A DD 49 45 91 88 18 68 13 47 6B BF 84 64 C4 A4
         <li data-i18n="featuresPage.limits.recording">It does not record video or audio while you prompt.</li>
         <li data-i18n="featuresPage.limits.wayland">Under Wayland on Linux, a key set to work while another app is in front may not work, because Wayland does not let apps claim keys system-wide; keys inside the app are not affected.</li>
       </ul>
-    </div></article>
-    <article class="card"><div class="card__body">
-      <h3 data-i18n="ladder.title">The road to 2.0</h3>
-      <p data-i18n="ladder.note">Done means released and tagged. Even so, this site offers no downloads.</p>
-      <p><a href="index.html#ladder" data-i18n="featuresPage.coming.ladder">See every step on the road to 2.0</a></p>
     </div></article>
   </div>
   <p class="fineprint" data-i18n="featuresPage.coming.downloads">There are no downloads on this site, and none on this page.</p>

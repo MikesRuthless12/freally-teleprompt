@@ -152,7 +152,6 @@
   "featuresPage.why.keyboard.body": "Mọi điều khiển đều có vòng tiêu điểm, hộp thoại giữ tiêu điểm bên trong, thanh tiến trình là một thanh trượt thật, và các tùy chọn giảm chuyển động và giảm độ trong suốt đều được tôn trọng.",
   "featuresPage.coming.title": "Những gì vẫn đang đến",
   "featuresPage.coming.intro": "Nói thẳng, vì một danh sách tính năng che giấu chỗ thiếu thì không đáng đọc. Mọi thứ trên trang này đều có trong 1.5.0; các bước tiếp theo nằm trên con đường đến 2.0, mỗi bước kèm trạng thái của nó.",
-  "featuresPage.coming.ladder": "Xem mọi bước trên con đường đến 2.0",
   "featuresPage.limits.title": "Những gì 1.5.0 không làm",
   "featuresPage.limits.voice": "Ứng dụng không cuộn theo giọng bạn: bạn đặt nhịp, và một phím hay một bàn đạp sẽ tiếp quản khi lượt đọc thay đổi.",
   "featuresPage.limits.dictation": "Đọc chính tả chỉ hiểu tiếng Anh; tự động hoàn thành và giao diện có đủ cả 18 ngôn ngữ.",
@@ -249,5 +248,8 @@
   "hero.headline": "<span class=\"hl-muted\">Tự tin trước ống kính.</span> <span class=\"hl-bright\">Bám sát kịch bản.</span>",
   "hero.badge": "Phiên bản 1.5.0 là phiên bản hiện tại",
   "featuresPage.compare.summaryTitle": "Tóm lại",
-  "featuresPage.compare.theyWinTitle": "Họ hơn ở đâu"
+  "featuresPage.compare.theyWinTitle": "Họ hơn ở đâu",
+  "what.is.title": "Đây là gì",
+  "what.is.lead": "Đọc kịch bản trước máy quay thường có nghĩa là cuộn quá nhanh hoặc quá chậm, một chỗ dừng bị quên, và màn hình thứ hai chậm hơn một dòng.",
+  "what.is.body": "Freally Teleprompt là máy nhắc chữ cho máy tính của bạn. Mở kịch bản được gửi cho bạn, đặt nhịp theo số ký tự mỗi giây hoặc theo BPM của bản nhạc, và nó chạy ở tốc độ đọc thật của con người — mọi chỗ dừng bạn viết đều được đánh dấu trong kịch bản, và mọi màn hình ở cùng một chữ."
 }

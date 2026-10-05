@@ -152,7 +152,6 @@
   "featuresPage.why.keyboard.body": "Jedes Bedienelement hat einen Fokusrahmen, Dialoge halten den Fokus in sich, die Fortschrittsleiste ist ein echter Schieberegler, und reduzierte Bewegung sowie reduzierte Transparenz werden berücksichtigt.",
   "featuresPage.coming.title": "Was noch kommt",
   "featuresPage.coming.intro": "Ganz offen gesagt, denn eine Funktionsliste, die ihre Lücken versteckt, ist nicht lesenswert. Alles auf dieser Seite ist in 1.5.0 enthalten; die Schritte danach liegen auf dem Weg zur 2.0, jeder mit seinem Status markiert.",
-  "featuresPage.coming.ladder": "Alle Schritte auf dem Weg zur 2.0 ansehen",
   "featuresPage.limits.title": "Was 1.5.0 nicht kann",
   "featuresPage.limits.voice": "Es scrollt nicht, indem es deiner Stimme folgt: Du stellst das Tempo ein, und eine Taste oder ein Fußschalter übernimmt, wenn sich das Lesen ändert.",
   "featuresPage.limits.dictation": "Das Diktat versteht nur Englisch; Autovervollständigung und Oberfläche decken alle 18 Sprachen ab.",
@@ -249,5 +248,8 @@
   "hero.headline": "<span class=\"hl-muted\">Souverän wirken.</span> <span class=\"hl-bright\">Beim Skript bleiben.</span>",
   "hero.badge": "Version 1.5.0 ist das aktuelle Release",
   "featuresPage.compare.summaryTitle": "Kurz gesagt",
-  "featuresPage.compare.theyWinTitle": "Wo sie vorn liegen"
+  "featuresPage.compare.theyWinTitle": "Wo sie vorn liegen",
+  "what.is.title": "Was es ist",
+  "what.is.lead": "Ein Skript vor der Kamera zu lesen heißt meist: ein Bildlauf, der zu schnell oder zu langsam ist, eine vergessene Pause und ein zweiter Bildschirm, der eine Zeile hinterherhinkt.",
+  "what.is.body": "Freally Teleprompt ist ein Teleprompter für deinen Computer. Öffne das Skript, das du bekommen hast, stell das Tempo in Zeichen pro Sekunde oder auf die BPM deines Tracks ein, und es läuft in echtem menschlichem Tempo — jede Pause, die du geschrieben hast, im Skript markiert, und jeder Bildschirm auf demselben Wort."
 }

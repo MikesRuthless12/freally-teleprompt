@@ -152,7 +152,6 @@
   "featuresPage.why.keyboard.body": "すべてのコントロールにフォーカスリングがあり、ダイアログはフォーカスを内側に保ち、シークバーは本物のスライダーで、モーションを減らす設定と透明度を下げる設定が尊重されます。",
   "featuresPage.coming.title": "これから来るもの",
   "featuresPage.coming.intro": "はっきり書きます。欠けている部分を隠す機能一覧には、読む価値がないからです。このページに載っているものはすべて 1.5.0 にあります。その後の段階は 2.0 までの道のりにあり、それぞれに状態が示されています。",
-  "featuresPage.coming.ladder": "2.0 までの道のりの全段階を見る",
   "featuresPage.limits.title": "1.5.0 にできないこと",
   "featuresPage.limits.voice": "声に追従してスクロールはしません。ペースはあなたが設定し、読みが変わったときはキーやペダルが引き継ぎます。",
   "featuresPage.limits.dictation": "音声入力が理解できるのは英語だけです。オートコンプリートとインターフェースは 18 言語すべてに対応しています。",
@@ -249,5 +248,8 @@
   "hero.headline": "<span class=\"hl-muted\">自信のある姿で。</span><span class=\"hl-bright\">台本どおりに。</span>",
   "hero.badge": "現在のリリースはバージョン 1.5.0 です",
   "featuresPage.compare.summaryTitle": "要するに",
-  "featuresPage.compare.theyWinTitle": "他社が勝る点"
+  "featuresPage.compare.theyWinTitle": "他社が勝る点",
+  "what.is.title": "これは何か",
+  "what.is.lead": "カメラの前で原稿を読むと、たいていスクロールが速すぎたり遅すぎたりし、間を取り忘れ、2 台目の画面が 1 行遅れます。",
+  "what.is.body": "Freally Teleprompt はコンピューター用のプロンプターです。送られてきた原稿を開き、ペースを 1 秒あたりの文字数かトラックの BPM で設定すれば、人が実際に読む速さで流れます。書き込んだ間はすべて原稿に示され、どの画面も同じ単語を表示します。"
 }

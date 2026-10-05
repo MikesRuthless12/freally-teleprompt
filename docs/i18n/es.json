@@ -152,7 +152,6 @@
   "featuresPage.why.keyboard.body": "Cada control tiene un anillo de foco, los diálogos mantienen el foco dentro, la barra de desplazamiento es un control deslizante de verdad y se respetan las preferencias de movimiento reducido y transparencia reducida.",
   "featuresPage.coming.title": "Lo que aún está por llegar",
   "featuresPage.coming.intro": "Dicho con claridad, porque una lista de funciones que esconde sus carencias no merece la pena. Todo lo que hay en esta página está en la 1.5.0; los pasos siguientes están en el camino a la 2.0, cada uno marcado con su estado.",
-  "featuresPage.coming.ladder": "Ver todos los pasos del camino a la 2.0",
   "featuresPage.limits.title": "Qué no hace la 1.5.0",
   "featuresPage.limits.voice": "No se desplaza siguiendo tu voz: tú fijas el ritmo, y una tecla o un pedal toman el control cuando la lectura cambia.",
   "featuresPage.limits.dictation": "El dictado solo entiende inglés; el autocompletado y la interfaz cubren los 18 idiomas.",
@@ -249,5 +248,8 @@
   "hero.headline": "<span class=\"hl-muted\">Luce seguro.</span> <span class=\"hl-bright\">Cíñete al guion.</span>",
   "hero.badge": "La versión 1.5.0 es la versión actual",
   "featuresPage.compare.summaryTitle": "En resumen",
-  "featuresPage.compare.theyWinTitle": "Dónde ganan ellos"
+  "featuresPage.compare.theyWinTitle": "Dónde ganan ellos",
+  "what.is.title": "Qué es",
+  "what.is.lead": "Leer un guion ante la cámara suele significar un desplazamiento demasiado rápido o demasiado lento, una pausa olvidada y una segunda pantalla que va una línea por detrás.",
+  "what.is.body": "Freally Teleprompt es un teleprónter para tu ordenador. Abre el guion que te enviaron, ajusta el ritmo en caracteres por segundo o al BPM de tu pista, y avanza a una velocidad humana real: cada pausa que escribiste, marcada en el guion, y cada pantalla en la misma palabra."
 }

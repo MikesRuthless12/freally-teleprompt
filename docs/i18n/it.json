@@ -152,7 +152,6 @@
   "featuresPage.why.keyboard.body": "Ogni controllo ha un anello di focus, le finestre di dialogo tengono il focus al loro interno, la barra di avanzamento è un vero cursore e le preferenze di movimento ridotto e trasparenza ridotta sono rispettate.",
   "featuresPage.coming.title": "Cosa deve ancora arrivare",
   "featuresPage.coming.intro": "Detto chiaramente, perché un elenco di funzioni che nasconde le sue lacune non vale la pena di leggerlo. Tutto ciò che c'è in questa pagina è nella 1.5.0; i passi successivi sono sulla strada verso la 2.0, ognuno con il suo stato.",
-  "featuresPage.coming.ladder": "Vedi tutti i passi della strada verso la 2.0",
   "featuresPage.limits.title": "Cosa non fa la 1.5.0",
   "featuresPage.limits.voice": "Non scorre seguendo la tua voce: il ritmo lo imposti tu, e un tasto o un pedale prendono il controllo quando la lettura cambia.",
   "featuresPage.limits.dictation": "La dettatura capisce solo l'inglese; il completamento automatico e l'interfaccia coprono tutte le 18 lingue.",
@@ -249,5 +248,8 @@
   "hero.headline": "<span class=\"hl-muted\">Sembra sicuro.</span> <span class=\"hl-bright\">Resta sul copione.</span>",
   "hero.badge": "La versione 1.5.0 è quella attuale",
   "featuresPage.compare.summaryTitle": "In breve",
-  "featuresPage.compare.theyWinTitle": "Dove vincono loro"
+  "featuresPage.compare.theyWinTitle": "Dove vincono loro",
+  "what.is.title": "Che cos’è",
+  "what.is.lead": "Leggere un copione davanti alla telecamera di solito significa uno scorrimento troppo veloce o troppo lento, una pausa dimenticata e un secondo schermo indietro di una riga.",
+  "what.is.body": "Freally Teleprompt è un gobbo elettronico per il tuo computer. Apri il copione che ti hanno inviato, imposta il ritmo in caratteri al secondo o sui BPM del tuo brano, e scorre a una vera velocità umana: ogni pausa che hai scritto segnata nel copione, e ogni schermo sulla stessa parola."
 }

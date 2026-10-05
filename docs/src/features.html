@@ -7,11 +7,8 @@
   <kit-fineprint data-i18n="featuresPage.version">This page describes Freally Teleprompt 1.5.0, the released version: everything on it is in 1.5.0, and nothing still planned is on it.</kit-fineprint>
 </kit-head>
 
-<kit-section id="numbers" label="kit.label.numbers">
+<kit-stats id="numbers">
   <p class="lead" data-i18n="featuresPage.numbers.intro">Each figure is what version 1.5.0 does, counted from its code. Nothing is rounded up.</p>
-</kit-section>
-
-<kit-stats>
   <div class="stat"><span class="stat__num" data-countup="2">2</span><span class="stat__label" data-i18n="featuresPage.numbers.paces">ways to set the pace: characters per second or BPM</span></div>
   <div class="stat"><span class="stat__num">20–250</span><span class="stat__label" data-i18n="featuresPage.numbers.bpm">BPM: the range it reads to a beat</span></div>
   <div class="stat"><span class="stat__num" data-countup="5">5</span><span class="stat__label" data-i18n="featuresPage.numbers.formats">kinds of file it imports: Word, RTF, PDF, plain text and Markdown</span></div>
@@ -267,6 +264,7 @@
   <h2 data-i18n="featuresPage.coming.title">What is still coming</h2>
   <p class="lead" data-i18n="featuresPage.coming.intro">Stated plainly, because a feature list that hides its gaps is not worth reading. Everything on this page is in 1.5.0; the steps after it are on the road to 2.0, each marked with its state.</p>
   <div class="cards cards--2">
+    <kit-states></kit-states>
     <article class="card"><div class="card__body">
       <h3 data-i18n="featuresPage.limits.title">What 1.5.0 does not do</h3>
       <ul>
@@ -276,11 +274,6 @@
         <li data-i18n="featuresPage.limits.recording">It does not record video or audio while you prompt.</li>
         <li data-i18n="featuresPage.limits.wayland">Under Wayland on Linux, a key set to work while another app is in front may not work, because Wayland does not let apps claim keys system-wide; keys inside the app are not affected.</li>
       </ul>
-    </div></article>
-    <article class="card"><div class="card__body">
-      <h3 data-i18n="ladder.title">The road to 2.0</h3>
-      <p data-i18n="ladder.note">Done means released and tagged. Even so, this site offers no downloads.</p>
-      <p><a href="index.html#ladder" data-i18n="featuresPage.coming.ladder">See every step on the road to 2.0</a></p>
     </div></article>
   </div>
   <p class="fineprint" data-i18n="featuresPage.coming.downloads">There are no downloads on this site, and none on this page.</p>

@@ -152,7 +152,6 @@
   "featuresPage.why.keyboard.body": "每个控件都有焦点环，对话框会把焦点留在其中，进度条是真正的滑块，并会遵循“减少动态效果”和“降低透明度”的偏好。",
   "featuresPage.coming.title": "还在路上的功能",
   "featuresPage.coming.intro": "直说吧，因为隐瞒自身不足的功能列表不值得一读。本页上的一切都在 1.5.0 中；之后的步骤都在通往 2.0 之路上，每一步都标明了状态。",
-  "featuresPage.coming.ladder": "查看通往 2.0 之路的每一步",
   "featuresPage.limits.title": "1.5.0 做不到的事",
   "featuresPage.limits.voice": "它不会随你的声音滚动：速度由你设定，朗读有变化时由按键或踏板接管。",
   "featuresPage.limits.dictation": "听写只能听懂英语；自动补全和界面覆盖全部 18 种语言。",
@@ -249,5 +248,8 @@
   "hero.headline": "<span class=\"hl-muted\">从容自信，</span><span class=\"hl-bright\">紧扣稿件。</span>",
   "hero.badge": "当前版本是 1.5.0",
   "featuresPage.compare.summaryTitle": "简而言之",
-  "featuresPage.compare.theyWinTitle": "它们胜出之处"
+  "featuresPage.compare.theyWinTitle": "它们胜出之处",
+  "what.is.title": "它是什么",
+  "what.is.lead": "对着镜头读稿，往往是滚动太快或太慢、忘了停顿，第二块屏幕还慢了一行。",
+  "what.is.body": "Freally Teleprompt 是一款电脑用的提词器。打开别人发给你的稿子，把速度设为每秒字数或你曲目的 BPM，它就以真实的人类语速滚动——你写下的每个停顿都标在稿子里，每块屏幕都停在同一个字上。"
 }

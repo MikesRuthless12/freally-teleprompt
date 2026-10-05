@@ -152,7 +152,6 @@
   "featuresPage.why.keyboard.body": "Todo controle tem um anel de foco, as caixas de diálogo mantêm o foco dentro delas, a barra de progresso é um controle deslizante de verdade, e as preferências de movimento reduzido e transparência reduzida são respeitadas.",
   "featuresPage.coming.title": "O que ainda está por vir",
   "featuresPage.coming.intro": "Dito com clareza, porque uma lista de recursos que esconde suas lacunas não vale a leitura. Tudo nesta página está na 1.5.0; os passos seguintes estão no caminho até a 2.0, cada um marcado com seu estado.",
-  "featuresPage.coming.ladder": "Ver todos os passos do caminho até a 2.0",
   "featuresPage.limits.title": "O que a 1.5.0 não faz",
   "featuresPage.limits.voice": "Ele não rola seguindo a sua voz: você define o ritmo, e uma tecla ou um pedal assumem quando a leitura muda.",
   "featuresPage.limits.dictation": "O ditado só entende inglês; o preenchimento automático e a interface cobrem os 18 idiomas.",
@@ -249,5 +248,8 @@
   "hero.headline": "<span class=\"hl-muted\">Passe confiança.</span> <span class=\"hl-bright\">Siga o roteiro.</span>",
   "hero.badge": "A versão 1.5.0 é a versão atual",
   "featuresPage.compare.summaryTitle": "Em resumo",
-  "featuresPage.compare.theyWinTitle": "Onde eles ganham"
+  "featuresPage.compare.theyWinTitle": "Onde eles ganham",
+  "what.is.title": "O que é",
+  "what.is.lead": "Ler um roteiro diante da câmera costuma significar uma rolagem rápida ou lenta demais, uma pausa esquecida e uma segunda tela uma linha atrás.",
+  "what.is.body": "O Freally Teleprompt é um teleprompter para o seu computador. Abra o roteiro que você recebeu, ajuste o ritmo em caracteres por segundo ou no BPM da sua faixa, e ele corre numa velocidade humana de verdade — cada pausa que você escreveu marcada no roteiro, e cada tela na mesma palavra."
 }

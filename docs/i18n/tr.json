@@ -152,7 +152,6 @@
   "featuresPage.why.keyboard.body": "Her denetimin bir odak halkası vardır, iletişim kutuları odağı içinde tutar, ilerleme çubuğu gerçek bir kaydırıcıdır ve azaltılmış hareket ile azaltılmış saydamlık tercihlerine uyulur.",
   "featuresPage.coming.title": "Hâlâ gelecek olanlar",
   "featuresPage.coming.intro": "Açıkça söylüyoruz, çünkü eksiklerini gizleyen bir özellik listesi okunmaya değmez. Bu sayfadaki her şey 1.5.0'da var; sonraki adımlar 2.0 yolundadır ve her biri durumuyla işaretlidir.",
-  "featuresPage.coming.ladder": "2.0 yolundaki tüm adımları görün",
   "featuresPage.limits.title": "1.5.0'ın yapmadıkları",
   "featuresPage.limits.voice": "Sesinizi izleyerek kaydırmaz: hızı siz ayarlarsınız, okuma değiştiğinde kontrolü bir tuş ya da pedal alır.",
   "featuresPage.limits.dictation": "Dikte yalnızca İngilizce anlar; otomatik tamamlama ve arayüz 18 dilin hepsini kapsar.",
@@ -249,5 +248,8 @@
   "hero.headline": "<span class=\"hl-muted\">Kendinden emin görünün.</span> <span class=\"hl-bright\">Metinden çıkmayın.</span>",
   "hero.badge": "Güncel sürüm 1.5.0'dır",
   "featuresPage.compare.summaryTitle": "Kısacası",
-  "featuresPage.compare.theyWinTitle": "Onların üstün olduğu yerler"
+  "featuresPage.compare.theyWinTitle": "Onların üstün olduğu yerler",
+  "what.is.title": "Nedir",
+  "what.is.lead": "Kamera karşısında metin okumak genellikle fazla hızlı ya da fazla yavaş bir kaydırma, unutulmuş bir duraklama ve bir satır geride kalan ikinci bir ekran demektir.",
+  "what.is.body": "Freally Teleprompt bilgisayarınız için bir teleprompter. Size gönderilen metni açın, hızı saniyedeki karakter sayısıyla ya da parçanızın BPM’iyle ayarlayın; gerçek bir insan hızında akar — yazdığınız her duraklama metinde işaretli, her ekran aynı kelimede."
 }

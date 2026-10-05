@@ -152,7 +152,6 @@
   "featuresPage.why.keyboard.body": "모든 컨트롤에 포커스 링이 있고, 대화 상자는 포커스를 안에 붙잡아 두며, 탐색 막대는 진짜 슬라이더이고, 동작 줄이기와 투명도 줄이기 설정을 존중합니다.",
   "featuresPage.coming.title": "아직 오고 있는 것",
   "featuresPage.coming.intro": "솔직하게 밝힙니다. 빈틈을 감추는 기능 목록은 읽을 가치가 없으니까요. 이 페이지의 모든 것은 1.5.0에 들어 있으며, 그다음 단계들은 2.0으로 가는 길에 있고 각각 상태가 표시되어 있습니다.",
-  "featuresPage.coming.ladder": "2.0으로 가는 길의 모든 단계 보기",
   "featuresPage.limits.title": "1.5.0이 하지 않는 것",
   "featuresPage.limits.voice": "목소리를 따라 스크롤하지 않습니다. 속도는 사용자가 정하고, 읽기가 달라지면 키나 페달이 넘겨받습니다.",
   "featuresPage.limits.dictation": "받아쓰기는 영어만 알아듣습니다. 자동 완성과 인터페이스는 18개 언어를 모두 지원합니다.",
@@ -249,5 +248,8 @@
   "hero.headline": "<span class=\"hl-muted\">자신 있게 보이세요.</span> <span class=\"hl-bright\">대본을 놓치지 마세요.</span>",
   "hero.badge": "현재 릴리스는 버전 1.5.0입니다",
   "featuresPage.compare.summaryTitle": "한마디로",
-  "featuresPage.compare.theyWinTitle": "그들이 앞서는 점"
+  "featuresPage.compare.theyWinTitle": "그들이 앞서는 점",
+  "what.is.title": "무엇인가",
+  "what.is.lead": "카메라 앞에서 원고를 읽다 보면 대개 스크롤이 너무 빠르거나 느리고, 쉼을 잊고, 두 번째 화면은 한 줄 늦습니다.",
+  "what.is.body": "Freally Teleprompt는 컴퓨터용 프롬프터입니다. 받은 원고를 열고 속도를 초당 글자 수나 트랙의 BPM으로 정하면 실제 사람이 읽는 속도로 흘러갑니다. 써 둔 쉼은 모두 원고에 표시되고, 모든 화면이 같은 단어에 있습니다."
 }

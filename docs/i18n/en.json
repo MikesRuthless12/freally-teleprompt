@@ -133,7 +133,6 @@
   "featuresPage.cards.writing.title": "Autocomplete, dictation and read-aloud",
   "featuresPage.coming.downloads": "There are no downloads on this site, and none on this page.",
   "featuresPage.coming.intro": "Stated plainly, because a feature list that hides its gaps is not worth reading. Everything on this page is in 1.5.0; the steps after it are on the road to 2.0, each marked with its state.",
-  "featuresPage.coming.ladder": "See every step on the road to 2.0",
   "featuresPage.coming.title": "What is still coming",
   "featuresPage.compare.asOf": "Freally Teleprompt's column is version 1.5.0, which is released, so the table compares what you can use today. Its price is today's: Freally Teleprompt is free today, and future versions may be sold. The other products change too; this table is as of 2 October 2026.",
   "featuresPage.compare.feature": "Feature",
@@ -249,5 +248,8 @@
   "ladder.rung.writing": "Help with the writing: a rhyme finder, syllable counts for each line, a tongue-twister check and suggested pauses — from dictionaries, with no model.",
   "ladder.title": "The road to 2.0",
   "site.tagline": "Look confident. Stay on script.",
+  "what.is.body": "Freally Teleprompt is a teleprompter for your computer. Open the script you were sent, set the pace in characters per second or to the BPM of your track, and it reads at a real human speed — every pause you wrote marked in the script, and every screen on the same word.",
+  "what.is.lead": "Reading a script on camera usually means a scroll that is too fast or too slow, a pause you forgot, and a second screen a line behind.",
+  "what.is.title": "What it is",
   "what.title": "What it does"
 }

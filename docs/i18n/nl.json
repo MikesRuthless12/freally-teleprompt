@@ -152,7 +152,6 @@
   "featuresPage.why.keyboard.body": "Elk bedieningselement heeft een focusring, dialoogvensters houden de focus binnen, de voortgangsbalk is een echte schuifregelaar, en minder beweging en minder transparantie worden gerespecteerd.",
   "featuresPage.coming.title": "Wat er nog komt",
   "featuresPage.coming.intro": "Ronduit gezegd, want een functielijst die zijn gaten verbergt is het lezen niet waard. Alles op deze pagina zit in 1.5.0; de stappen daarna staan op de weg naar 2.0, elk met zijn status.",
-  "featuresPage.coming.ladder": "Bekijk elke stap op de weg naar 2.0",
   "featuresPage.limits.title": "Wat 1.5.0 niet doet",
   "featuresPage.limits.voice": "Hij scrolt niet door je stem te volgen: jij stelt het tempo in, en een toets of een pedaal neemt het over als het lezen verandert.",
   "featuresPage.limits.dictation": "Dicteren begrijpt alleen Engels; automatisch aanvullen en de interface dekken alle 18 talen.",
@@ -249,5 +248,8 @@
   "hero.headline": "<span class=\"hl-muted\">Kom zelfverzekerd over.</span> <span class=\"hl-bright\">Blijf bij je script.</span>",
   "hero.badge": "Versie 1.5.0 is de huidige versie",
   "featuresPage.compare.summaryTitle": "Kort gezegd",
-  "featuresPage.compare.theyWinTitle": "Waar zij winnen"
+  "featuresPage.compare.theyWinTitle": "Waar zij winnen",
+  "what.is.title": "Wat het is",
+  "what.is.lead": "Een script voor de camera lezen betekent meestal: een scroll die te snel of te traag gaat, een vergeten pauze en een tweede scherm dat een regel achterloopt.",
+  "what.is.body": "Freally Teleprompt is een teleprompter voor je computer. Open het script dat je kreeg, zet het tempo in tekens per seconde of op de BPM van je track, en hij loopt op een echt menselijk tempo — elke pauze die je schreef staat in het script, en elk scherm staat op hetzelfde woord."
 }

@@ -152,7 +152,6 @@
   "featuresPage.why.keyboard.body": "Chaque commande a un anneau de focus, les boîtes de dialogue gardent le focus à l'intérieur, la barre de progression est un vrai curseur, et les préférences de réduction des animations et de la transparence sont respectées.",
   "featuresPage.coming.title": "Ce qui arrive encore",
   "featuresPage.coming.intro": "Dit franchement, car une liste de fonctionnalités qui cache ses lacunes ne vaut pas la peine d'être lue. Tout ce qui figure sur cette page est dans la 1.5.0 ; les étapes suivantes jalonnent la route vers la 2.0, chacune marquée de son état.",
-  "featuresPage.coming.ladder": "Voir toutes les étapes de la route vers la 2.0",
   "featuresPage.limits.title": "Ce que la 1.5.0 ne fait pas",
   "featuresPage.limits.voice": "Il ne défile pas en suivant votre voix : vous réglez le rythme, et une touche ou une pédale prend le relais quand la lecture change.",
   "featuresPage.limits.dictation": "La dictée ne comprend que l'anglais ; la saisie automatique et l'interface couvrent les 18 langues.",
@@ -249,5 +248,8 @@
   "hero.headline": "<span class=\"hl-muted\">Ayez l'air sûr de vous.</span> <span class=\"hl-bright\">Tenez-vous-en au script.</span>",
   "hero.badge": "La version 1.5.0 est la version actuelle",
   "featuresPage.compare.summaryTitle": "En bref",
-  "featuresPage.compare.theyWinTitle": "Là où ils gagnent"
+  "featuresPage.compare.theyWinTitle": "Là où ils gagnent",
+  "what.is.title": "Ce que c’est",
+  "what.is.lead": "Lire un texte face caméra, c’est souvent un défilement trop rapide ou trop lent, une pause oubliée et un second écran en retard d’une ligne.",
+  "what.is.body": "Freally Teleprompt est un prompteur pour votre ordinateur. Ouvrez le texte qu’on vous a envoyé, réglez le rythme en caractères par seconde ou sur le BPM de votre morceau, et il défile à une vraie vitesse humaine — chaque pause que vous avez écrite marquée dans le texte, et chaque écran sur le même mot."
 }

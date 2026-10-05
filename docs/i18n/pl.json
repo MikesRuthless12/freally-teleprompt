@@ -152,7 +152,6 @@
   "featuresPage.why.keyboard.body": "Każda kontrolka ma obwódkę fokusu, okna dialogowe zatrzymują fokus w sobie, pasek postępu to prawdziwy suwak, a ustawienia ograniczonego ruchu i ograniczonej przezroczystości są respektowane.",
   "featuresPage.coming.title": "Co jeszcze nadchodzi",
   "featuresPage.coming.intro": "Mówiąc wprost, bo lista funkcji, która ukrywa swoje braki, nie jest warta czytania. Wszystko na tej stronie jest w 1.5.0; kolejne kroki są na drodze do 2.0, każdy oznaczony swoim stanem.",
-  "featuresPage.coming.ladder": "Zobacz każdy krok na drodze do 2.0",
   "featuresPage.limits.title": "Czego 1.5.0 nie robi",
   "featuresPage.limits.voice": "Nie przewija, podążając za twoim głosem: to ty ustawiasz tempo, a gdy czytanie się zmienia, przejmuje klawisz albo pedał.",
   "featuresPage.limits.dictation": "Dyktowanie rozumie tylko angielski; autouzupełnianie i interfejs obejmują wszystkie 18 języków.",
@@ -249,5 +248,8 @@
   "hero.headline": "<span class=\"hl-muted\">Wyglądaj pewnie.</span> <span class=\"hl-bright\">Trzymaj się scenariusza.</span>",
   "hero.badge": "Wersja 1.5.0 to wersja bieżąca",
   "featuresPage.compare.summaryTitle": "W skrócie",
-  "featuresPage.compare.theyWinTitle": "Gdzie wygrywają"
+  "featuresPage.compare.theyWinTitle": "Gdzie wygrywają",
+  "what.is.title": "Czym jest",
+  "what.is.lead": "Czytanie scenariusza przed kamerą zwykle oznacza przewijanie za szybkie albo za wolne, zapomnianą pauzę i drugi ekran spóźniony o linijkę.",
+  "what.is.body": "Freally Teleprompt to prompter na twój komputer. Otwórz scenariusz, który dostałeś, ustaw tempo w znakach na sekundę albo na BPM swojego utworu, a on przewija w prawdziwie ludzkim tempie — każda pauza, którą wpisałeś, zaznaczona w tekście, a każdy ekran na tym samym słowie."
 }

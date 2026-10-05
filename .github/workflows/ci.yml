@@ -90,8 +90,9 @@ jobs:
       # `npm run build` runs `tsc --noEmit` first, so no separate typecheck.
       - run: npm run test:ui
       - run: npm run build
-      # The docs site: its generated parts are current, it offers no download,
-      # and its 18 languages, palette and wording rules hold.
+      # The docs site (the Freally site kit): its build is current and its kit
+      # intact, it offers no download, and its 18 languages, palette and
+      # wording rules hold.
       - run: npm run site:check
       - run: npm run site:no-downloads
       - run: npm run site:test

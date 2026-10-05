@@ -5,8 +5,8 @@ All notable changes to **Freally Teleprompt** are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). The
 pre-1.0 releases used a phase-based ladder (`0.100.0` → `0.200.0` → `0.300.0` →
 `1.0.0`); from 1.0.0 on it is ordinary semver. The website's changelog page is
-rendered from this file by `scripts/build-docs-site.mjs` — one history, never a
-second copy kept by hand.
+rendered from this file by the Freally site kit (`docs/kit/build.mjs`) — one
+history, never a second copy kept by hand.
 
 ## [Unreleased]
 

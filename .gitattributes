@@ -42,3 +42,8 @@ NOTICE      text eol=lf
 
 # Treat the docs site as web content
 docs/**     linguist-documentation
+
+# The Freally site kit is copied whole, byte for byte, from Freally Bugs/site-kit/kit
+# and sealed by hash (docs/kit/manifest.json): its builder and publish.py refuse a kit
+# whose bytes differ from the seal. So git stores and checks it out exactly as copied.
+docs/kit/** -text

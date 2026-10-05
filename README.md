@@ -47,22 +47,27 @@ Useful flags: `--no-e2e`, `--no-tauri-build`, `--rust-only`, `--ui-only`.
 src-tauri/     Rust: the scroll engine, settings, EULA gate, problem reporter
 ui/            React + TypeScript: panels, 18-locale Fluent i18n, Playwright gallery
 docs/          the docs site: static HTML in 18 languages, published as-is (see below)
-scripts/       ci-local.mjs (the gate) · make-icons.py (the app icons) · build-docs-site.mjs (the site)
+scripts/       ci-local.mjs (the gate) · make-icons.py (the app icons) · site.test.mjs (the site's rules)
 ```
 
 ### The docs site
 
 `docs/` is the whole public site — Home, Features, Documentation and Changelog —
-in Freally Flipcopy's design, dark only, in all 18 languages. Four parts are
-generated and never edited by hand: the version ladder (from `docs/ladder.json`),
-the changelog page (from this repository's `CHANGELOG.md`), one catalogue script
-per language (from `docs/i18n/*.json` and `docs/i18n/changelog/*.json`) and the
-search index. A changed changelog block needs its translation in every language
-before the site builds.
+built by the **Freally site kit**, the same format as every Freally site: dark
+only, the Freally lime, in all 18 languages. `docs/kit/` is the kit itself,
+copied whole and byte-identical from `Freally Bugs/site-kit` (never edit it
+here: `site:check` refuses a kit that differs from its manifest). This site
+supplies only its words: `docs/site.json`, `docs/src/*.html` (each page's
+sections), `docs/ladder.json` (the road to 2.0), `docs/i18n/<code>.json` and
+`docs/i18n/changelog/<code>.json` (the translations). The pages,
+`docs/i18n/en.json`, one catalogue script per language and the search index are
+generated from them and from this repository's `CHANGELOG.md`, never edited by
+hand. A new or changed string — or changelog block — needs its translation in
+every language before the site builds.
 
 ```bash
-npm run site:build         # regenerate the generated parts
-npm run site:check         # fail if they are out of date
+npm run site:build         # node docs/kit/build.mjs: write the pages and catalogues
+npm run site:check         # the same, writing nothing: fail on drift or a gap
 npm run site:no-downloads  # the site offers no download, link or button
 npm run site:test          # links, no third party, dark only, 18 languages, wording
 ```

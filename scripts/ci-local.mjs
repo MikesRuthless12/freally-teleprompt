@@ -8,7 +8,7 @@
 //         cargo-audit when installed)
 //   UI:   prettier (format:check) · eslint · i18n:lint · theme:lint · vitest
 //         (test:ui) · build (tsc --noEmit && vite build) · Playwright e2e
-//   Site: site:check (the docs site's generated parts are current) ·
+//   Site: site:check (the site kit's build is current: docs/kit/build.mjs --check) ·
 //         site:no-downloads · site:test (node --test, no dependency)
 //   Tauri: debug compile smoke  (npm run tauri -- build --debug --no-bundle)
 //          + launch the built app and screenshot it (scripts/app-screenshot.mjs)

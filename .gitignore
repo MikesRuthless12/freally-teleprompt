@@ -82,3 +82,5 @@ ui/test-results/
 # The per-OS "app actually running" screenshots (scripts/app-screenshot.mjs).
 # CI uploads them as build artifacts; locally they are just a look-and-see.
 artifacts/
+# A downloaded design skill with no licence: kept on this PC, never published (owner, 2026-11-30)
+.claude/skills/dark-luxury-design/

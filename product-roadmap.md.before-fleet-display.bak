@@ -2,7 +2,7 @@
 ⟦RECOVERY: 159744 bytes of this file could not be recovered here⟧
  guided mode in the release app behind a launch flag; `e2e/guided/steps.json` (each step: the row it proves, the control it points at, what to do, what is right, its setup); a results file kept out of the repository
   Verify: every row the CDP run proves ticked, naming its spec; every row that needs him labelled and at the top; a test that the step list covers every open row once and no row twice; the app leg's spec for the guided mode (each step's loop runs in watch mode without him and stops on OK; OK, Something's wrong, Back, Let me try and Watch again driven; the results file read back; `Live-To-Do.md`'s counts equal the ones recomputed from it)
-  Notes: ⛔ *THE OWNER'S GUIDED PASS* under *THE RC MARK* above, the owner's words. At the `v1.0.0-rc` closeout, after the RC mark's part 5, on the release build. Port Freally Oscillate's TASK-533A.
+  Notes: ⛔ *THE OWNER'S GUIDED PASS* under *THE RC MARK* above, the owner's words. At the `v1.0.0-rc` closeout, after the RC mark's part 5, on the release build. Port Freally Wavelyne's TASK-533A.
 - [ ] **TASK-089** — THE PHASE CLOSEOUT for Phase 10 (Version 2.0): all eleven steps, then tag `v2.0.0`
   Files: `product-roadmap.md`, `CHANGELOG.md`, `README.md`, `SECURITY.md`, `Live-To-Do.md`, `docs/ladder.json`, `docs/i18n/*.json`, `docs/i18n/changelog/*.json`, `ui/src/i18n/locales/*.ftl`
   Notes: All eleven steps. Commit `Phase 10: Version 2.0 — v2.0.0 [skip ci]`; tag `v2.0.0`; nothing released unless the owner says so; publish. Never claim a step you did not run.

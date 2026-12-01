@@ -1,7 +1,7 @@
 
 ⟦RECOVERY: 167936 bytes of this file could not be recovered here⟧
 mething's wrong, Back, Let me try and Watch again driven; the results file read back; `Live-To-Do.md`'s counts equal the ones recomputed from it)
-  Notes: ⛔ *THE OWNER'S GUIDED PASS* under *THE RC MARK* above, the owner's words. At the `v1.0.0-rc` closeout, after the RC mark's part 5, on the release build. Port Freally Oscillate's TASK-533A.
+  Notes: ⛔ *THE OWNER'S GUIDED PASS* under *THE RC MARK* above, the owner's words. At the `v1.0.0-rc` closeout, after the RC mark's part 5, on the release build. Port Freally Wavelyne's TASK-533A.
 - [ ] **TASK-089** — THE PHASE CLOSEOUT for Phase 10 (Version 2.0): all eleven steps, then tag `v2.0.0`
   Files: `product-roadmap.md`, `CHANGELOG.md`, `README.md`, `SECURITY.md`, `Live-To-Do.md`, `docs/ladder.json`, `docs/i18n/*.json`, `docs/i18n/changelog/*.json`, `ui/src/i18n/locales/*.ftl`
   Notes: All eleven steps. Commit `Phase 10: Version 2.0 — v2.0.0 [skip ci]`; tag `v2.0.0`; nothing released unless the owner says so; publish. Never claim a step you did not run.

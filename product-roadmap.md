@@ -1,3 +1,12 @@
+## ▶▶▶ NEXT SESSION, FIRST — 2026-12-01 (from the Havoc Software session)
+
+Read **`Havoc Software\HANDOFF.md` › *HANDOFF 2026-12-01*** first: the fleet-wide part (the intros, free forever, what was published and pushed). This app's part:
+
+- **Free forever on this app's pages:** its own pages still say *free today* / *future versions may be sold* (18 lines over 18 languages). Change them to free forever, with the licence facts kept true, then rebuild (site kit `c614a57bcfa3` is already synced and published).
+- **Free to make:** `release.yml` still uses Apple signing secrets (the paid programme). Move it to ad-hoc signing.
+
+---
+
 
 ⟦RECOVERY: 167936 bytes of this file could not be recovered here⟧
 mething's wrong, Back, Let me try and Watch again driven; the results file read back; `Live-To-Do.md`'s counts equal the ones recomputed from it)

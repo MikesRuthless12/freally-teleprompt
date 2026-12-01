@@ -99,3 +99,8 @@ Copyright (C) 2026 Mike Weaver. Freally Teleprompt is free software: you can red
 and/or modify it under the terms of the GNU General Public License, version 3 only (`LICENSE`).
 It comes with no warranty. Third-party parts keep their own licences (`NOTICE`, `THIRD-PARTY.md`),
 and the Freally name and icons are not covered by the GPL (`TRADEMARKS.md`).
+
+**Every version is GPL-3.0-only,** including the ones tagged before 2026-11-30, whose files still
+say "proprietary": the author relicensed them all on that date. The installers of those versions
+are held as drafts until their third-party notices are checked, then published on this
+repository's Releases.

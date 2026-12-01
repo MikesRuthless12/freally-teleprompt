@@ -7,9 +7,9 @@
 //! which shell out to the user's own Speech Dispatcher (`spd-say`) or
 //! `espeak-ng`.
 //!
-//! We deliberately do **not** bundle those engines: they are GPL, and this app
-//! is proprietary. Calling the daemon the user already installed keeps the
-//! licence boundary at the process edge, where it belongs.
+//! We deliberately do **not** bundle those engines: the user's own installed
+//! daemon is used, so nothing is downloaded or carried in the installer. (The
+//! app is GPL-3.0 too since 2026-11-30, so their licence is no longer the reason.)
 
 /// Speak `text` at `rate` (a Web-Speech-style multiplier, 1.0 = normal pace).
 ///

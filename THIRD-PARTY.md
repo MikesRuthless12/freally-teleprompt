@@ -1,6 +1,6 @@
 # Third-party notices — Freally Teleprompt
 
-Freally Teleprompt is proprietary and All Rights Reserved (see `LICENSE`). It
+Freally Teleprompt is free software under the GNU GPL, version 3 only (see `LICENSE`). It
 bundles the third-party components below, which keep their own licences.
 
 **This file ships with the application.** The SIL Open Font License requires the

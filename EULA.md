@@ -1,30 +1,31 @@
 # Freally Teleprompt — End User License Agreement (EULA)
 
 **Software:** Freally Teleprompt ("the Software")
-**Licensor:** Mike Weaver <freallyproducts@gmail.com> ("the Licensor")
-**Effective date:** ______ *(to be set on release)*
+**Author:** Mike Weaver ("the Author") — freallyproducts@gmail.com
+**Effective date:** 2026-11-30
 
-By installing, copying, or using the Software, you ("the User") agree to this
-Agreement. If you do not agree, do not install or use the Software.
+Freally Teleprompt is free and open-source software. This agreement is shown
+before first use so you know what the Software is, what it does with your
+scripts, and that it comes with no warranty. It takes no right away from you:
+your rights to use, copy, change and share the Software come from its licence,
+below.
 
-## 1. License grant
-The Software is **proprietary** and **All Rights Reserved**. Subject to this
-Agreement, the Licensor grants you a personal, non-exclusive, non-transferable,
-revocable license to install and use the Software for your own lawful purposes.
-No ownership rights are transferred. You may not sell, sublicense, rent, lease, or
-redistribute the Software.
+## 1. Licence: the GNU General Public License, version 3
+The Software is free software: you can redistribute it and/or modify it under
+the terms of the **GNU General Public License, version 3 only**, as published by
+the Free Software Foundation. You may run it for any purpose, study and change
+its source, and share or sell copies, changed or not, as long as you pass on the
+same freedoms and the source code with them. The full licence is in `LICENSE`,
+beside this file and in the installer.
 
 The Software is provided **free of charge, in full** — every feature, for
 everyone. There is no paid tier, no license key, no in-app purchase, and no
-advertising.
+advertising, and there never will be.
 
-## 2. Restrictions
-Except to the extent applicable law expressly permits, you may not: (a) reverse
-engineer, decompile, or disassemble the Software; (b) remove or alter any
-proprietary notices; (c) copy the Software to develop a competing product;
-or (d) use the Software in violation of any law.
+The name **Freally**, the Freally logo and the product names are not covered by
+the GPL: a changed version you share must use another name (see `TRADEMARKS.md`).
 
-## 3. Your scripts, your performance, and your responsibility
+## 2. Your scripts, your performance, and your responsibility
 The Software is a general-purpose tool for writing, storing, pacing, and
 displaying script text for reading aloud ("User Content").
 **You are solely responsible for your User Content and for how you use the
@@ -38,21 +39,15 @@ limitation:
 - **Publicity, defamation, and anti-harassment** laws.
 - **The terms of service** of any platform you perform, stream, or publish to.
 
-The Licensor does **not** monitor, host, receive, store, transmit, or relay your
+The Author does **not** monitor, host, receive, store, transmit, or relay your
 User Content. The Software runs entirely on your device: your scripts are saved
 as ordinary files where you put them, and the projector and LAN mirror serve only
 to displays and devices on your own network. The Software is a neutral tool, like
-a music stand. **The Licensor is not responsible for, and assumes no liability
+a music stand. **The Author is not responsible for, and assumes no liability
 for, any User Content you create, store, display, perform, or distribute, or for
 any use you make of the Software.**
 
-## 4. Indemnification
-You agree to indemnify, defend, and hold harmless the Licensor from and against
-any claims, damages, liabilities, losses, and expenses (including reasonable legal
-fees) arising out of or related to your User Content, your use of the Software, or
-your breach of this Agreement.
-
-## 5. No artificial intelligence; system components
+## 3. No artificial intelligence; system components
 The Software contains **no artificial-intelligence or machine-learning
 components**, downloads no models, and sends no text to any external service for
 processing. Its writing aids are offline dictionary lookups against tables
@@ -61,38 +56,33 @@ bundled in the installer.
 The read-aloud feature uses **speech engines provided by your operating system**
 (Windows OneCore/SAPI, macOS AVSpeechSynthesis, or, on Linux, a Speech Dispatcher
 or `espeak-ng` daemon you have installed). Those components are supplied by your
-OS or distribution under their own terms and are not licensed to you by the
-Licensor. Third-party libraries and data sources are listed in `NOTICE`.
+OS or distribution under their own terms and are not part of the Software.
+Third-party libraries and data sources are listed in `NOTICE` and
+`THIRD-PARTY.md`.
 
 The Software checks for updates over the network. It sends no User Content when
 it does so.
 
-## 6. No warranty
+## 4. No warranty
 THE SOFTWARE IS PROVIDED "AS IS" AND "AS AVAILABLE", WITHOUT WARRANTY OF ANY KIND,
 EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE IMPLIED WARRANTIES OF
-MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE, AND NON-INFRINGEMENT. THE
-LICENSOR DOES NOT WARRANT THAT THE SOFTWARE WILL BE ERROR-FREE OR UNINTERRUPTED,
-OR THAT ANY SCRIPT WILL DISPLAY, SCROLL, OR BE SPOKEN WITHOUT DEFECT, WHICH MAY
-DEPEND ON YOUR HARDWARE, DISPLAYS, DRIVERS, NETWORK, AND OPERATING SYSTEM.
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE, AND NON-INFRINGEMENT, AS
+SECTIONS 15 AND 16 OF THE GNU GENERAL PUBLIC LICENSE ALSO STATE. THE AUTHOR DOES
+NOT WARRANT THAT THE SOFTWARE WILL BE ERROR-FREE OR UNINTERRUPTED, OR THAT ANY
+SCRIPT WILL DISPLAY, SCROLL, OR BE SPOKEN WITHOUT DEFECT, WHICH MAY DEPEND ON YOUR
+HARDWARE, DISPLAYS, DRIVERS, NETWORK, AND OPERATING SYSTEM.
 
-## 7. Limitation of liability
-TO THE MAXIMUM EXTENT PERMITTED BY LAW, THE LICENSOR WILL NOT BE LIABLE FOR ANY
+## 5. Limitation of liability
+TO THE MAXIMUM EXTENT PERMITTED BY LAW, THE AUTHOR WILL NOT BE LIABLE FOR ANY
 INDIRECT, INCIDENTAL, SPECIAL, CONSEQUENTIAL, OR PUNITIVE DAMAGES, OR FOR ANY LOSS
-OF DATA, SCRIPTS, PROFITS, OR GOODWILL, ARISING OUT OF OR RELATED TO THE SOFTWARE
-OR THIS AGREEMENT, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGES. THE
-LICENSOR'S TOTAL LIABILITY WILL NOT EXCEED THE AMOUNT YOU PAID FOR THE SOFTWARE
-(WHICH IS ZERO — THE SOFTWARE IS FREE OF CHARGE).
+OF DATA, SCRIPTS, PROFITS, OR GOODWILL, ARISING OUT OF OR RELATED TO THE SOFTWARE,
+EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGES.
 
-## 8. Termination
-This license terminates automatically if you breach it. On termination you must
-stop using and delete the Software. Sections 3–7 survive termination.
+## 6. The whole of it
+This agreement, `LICENSE` (the GNU General Public License, version 3), `NOTICE`,
+`THIRD-PARTY.md` and `TRADEMARKS.md` together describe the Software's terms.
+Where they differ, the GNU General Public License governs your rights in the
+Software.
 
-## 9. Governing law
-This Agreement is governed by the laws of ______ *(the Licensor's jurisdiction,
-to be completed on legal review)*, without regard to conflict-of-laws rules.
-
-## 10. Entire agreement
-This Agreement, together with `LICENSE` and `NOTICE`, is the entire agreement
-between you and the Licensor regarding the Software.
-
-© Mike Weaver <freallyproducts@gmail.com> — All Rights Reserved.
+Copyright (C) 2026 Mike Weaver. Free software under the GNU General Public
+License, version 3 only.

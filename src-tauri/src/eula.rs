@@ -20,7 +20,7 @@ pub const EULA_TEXT: &str = include_str!("../../EULA.md");
 
 /// The current EULA version. Bump on any material `EULA.md` change so users are
 /// asked to accept the new terms. (Date-stamped for a human-readable audit.)
-pub const EULA_VERSION: &str = "2026-07-21";
+pub const EULA_VERSION: &str = "2026-11-30";
 
 /// What the UI needs to render + gate on the EULA.
 #[derive(Debug, Clone, Serialize)]

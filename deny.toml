@@ -50,7 +50,7 @@ ignore = [
 ]
 
 [licenses]
-# The workspace's own crates are proprietary (publish = false) — license
+# The workspace's own crates are not published (publish = false) — license
 # checks apply to third-party dependencies only.
 private = { ignore = true }
 confidence-threshold = 0.8

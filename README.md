@@ -90,7 +90,12 @@ npm run site:test          # links, no third party, dark only, 18 languages, wor
    answer back. A sixth format goes **behind the same child**; calling a parser straight from a
    `#[tauri::command]` re-opens the hole.
 
-> The product-planning documents (roadmap, build-prompts guide, to-do list) are maintained
-> privately and are not published in this repository.
+> The product-planning documents (roadmap, build-prompts guide, to-do list) live in this
+> repository too, since 2026-11-30.
 
-© 2026 Mike Weaver — All Rights Reserved.
+## Licence
+
+Copyright (C) 2026 Mike Weaver. Freally Teleprompt is free software: you can redistribute it
+and/or modify it under the terms of the GNU General Public License, version 3 only (`LICENSE`).
+It comes with no warranty. Third-party parts keep their own licences (`NOTICE`, `THIRD-PARTY.md`),
+and the Freally name and icons are not covered by the GPL (`TRADEMARKS.md`).

@@ -3,7 +3,7 @@
 // was checked), and an interrupted download stayed in the cache as if it
 // were whole, so every later build reused it.
 //
-// Run: node --test scripts/dict-io.test.mjs  (npm run dict:test)
+// Run: node --test scripts/dict-io.test.mjs  (npm run scripts:test)
 
 import { test } from "node:test";
 import assert from "node:assert/strict";

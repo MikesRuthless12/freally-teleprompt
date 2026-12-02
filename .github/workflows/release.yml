@@ -54,7 +54,12 @@ jobs:
     name: Preflight (version + updater key)
     runs-on: ubuntu-latest
     steps:
+      # The tag being released, as the build checks out: a manual release
+      # checked out the default branch here and vetted ITS version files, not
+      # the tag's (Gemini's review, B-18).
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: ${{ github.event.inputs.tag || github.ref }}
       # The version lives in FOUR files, not two: the workspace `Cargo.toml`
       # (which `src-tauri/Cargo.toml` inherits) and `ui/package.json` carry it
       # as well. Checking a sample of them is worse than not checking, because
@@ -399,13 +404,20 @@ jobs:
           gh release upload "$TAG" latest.json --clobber
 
       - name: Every platform is present, and latest.json points at the right ones
+        # Only tested for emptiness, as in preflight. With a key configured the
+        # release is meant to update itself, so an unsigned entry is an error;
+        # without one it is the known no-keypair state, and only warned.
+        env:
+          HAVE_SIGNING_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY != '' }}
         run: |
           # `jq` is deliberately not used — it is not installed everywhere this
           # repo's tooling runs, so `gh --jq` does the filtering server-side.
           names=$(gh release view "$TAG" --json assets --jq '.assets[].name')
           echo "$names"
           fail=0
-          for want in '\.exe$' '\.msi$' '\.dmg$' '\.AppImage$' '\.deb$' '^latest\.json$'; do
+          # `.app.tar.gz` is the macOS updater's archive: without it macOS
+          # users are never updated, whatever latest.json says (B-19).
+          for want in '\.exe$' '\.msi$' '\.dmg$' '\.app\.tar\.gz$' '\.AppImage$' '\.deb$' '^latest\.json$'; do
             echo "$names" | grep -qE "$want" || { echo "::error::no asset matching $want"; fail=1; }
           done
           # The updater must be pointed at the in-place-installable targets. An
@@ -416,7 +428,16 @@ jobs:
             const j = require("./latest.json");
             const bad = Object.entries(j.platforms || {}).filter(([, p]) => /\.(msi|deb|rpm)$/.test(p.url));
             if (bad.length) { console.error("::error::latest.json names a non-updatable target: " + bad.map(b => b[0]).join(", ")); process.exit(1); }
+            // The keys the updater reads. The repointing step above drops a
+            // bare key it has nothing to repoint at, so a failed or misnamed
+            // NSIS, AppImage or .app build published a release that never
+            // updated that OS (B-19). The macOS build is universal, so both
+            // darwin keys are expected.
+            const want = ["windows-x86_64", "linux-x86_64", "darwin-aarch64", "darwin-x86_64"];
+            const missing = want.filter((k) => !(j.platforms || {})[k]);
+            if (missing.length) { console.error("::error::latest.json has no entry for: " + missing.join(", ")); process.exit(1); }
             const unsigned = Object.entries(j.platforms || {}).filter(([, p]) => !p.signature);
+            if (unsigned.length && process.env.HAVE_SIGNING_KEY === "true") { console.error("::error::latest.json has no signature for: " + unsigned.map(b => b[0]).join(", ") + " — a signing key is configured, so the updater would refuse these."); process.exit(1); }
             if (unsigned.length) console.error("::warning::latest.json has no signature for: " + unsigned.map(b => b[0]).join(", ") + " — the updater will refuse these.");
           '
           [ "$fail" = 0 ]

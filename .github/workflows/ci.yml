@@ -96,7 +96,7 @@ jobs:
       - run: npm run site:check
       - run: npm run site:no-downloads
       - run: npm run site:test
-      - run: npm run dict:test
+      - run: npm run scripts:test
 
   # Runs on all three OSes, not just Linux. The suite screenshots the Settings
   # dialog in each of the 18 languages, and the three things most likely to

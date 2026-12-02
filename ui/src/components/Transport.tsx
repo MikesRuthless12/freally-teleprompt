@@ -60,6 +60,9 @@ export function Transport({
     }
   };
   const startHold = (step: (by?: number) => void) => {
+    // One hold at a time: a second button pressed mid-hold left the first
+    // hold's timer stepping forever (Gemini's review, B-9).
+    stopHold();
     step();
     let by = 0.5;
     holdTimer.current = window.setInterval(() => {
@@ -91,6 +94,17 @@ export function Transport({
     onPointerUp: stopHold,
     onPointerLeave: stopHold,
     onPointerCancel: stopHold,
+    // Focus leaving mid-hold (Alt+Tab, a dialog) sends no pointerup.
+    onBlur: stopHold,
+    // The buttons have no click handler (the press steps at once), so the
+    // keyboard steps here: one step per keypress, and the key's own repeat
+    // keeps stepping while it is held (B-9).
+    onKeyDown: (e: React.KeyboardEvent) => {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        step();
+      }
+    },
   });
 
   return (

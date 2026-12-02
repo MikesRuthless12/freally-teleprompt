@@ -35,6 +35,7 @@ import {
   resolveBindings,
 } from "./lib/bindings";
 import { timeAtOffset, timedRegions, visibleChars } from "./lib/caesura";
+import { steppedOffset } from "./lib/step";
 import { type Match, findMatches, replaceAll } from "./lib/find";
 import { adjacentMarker, markers as findMarkers } from "./lib/markers";
 import { Metronome } from "./lib/metronome";
@@ -639,6 +640,14 @@ export default function App() {
       case "top":
         if (readAloudMode) return raSeek(0);
         break;
+      case "stepBack":
+      case "stepForward":
+        // As the on-screen step buttons: read-aloud's own offset (B-9).
+        if (readAloudMode) {
+          const direction = command === "stepForward" ? 1 : -1;
+          return raSeek(steppedOffset(raOffsetRef.current, undefined, totalChars, direction));
+        }
+        break;
       case "nextMarker":
       case "prevMarker": {
         // ⚠️ The SAME offset the on-screen ◀ / ▶ buttons use. `seek` routes to
@@ -953,8 +962,18 @@ export default function App() {
           <Transport
             playing={playing}
             onTop={() => (readAloudMode ? raSeek(0) : control("top"))}
-            onStepBack={(step) => control("stepBack", step)}
-            onStepForward={(step) => control("stepForward", step)}
+            // Read Aloud steps its own offset: the shared scroll moved while
+            // the speech stayed where it was (Gemini's review, B-9).
+            onStepBack={(step) =>
+              readAloudMode
+                ? raSeek(steppedOffset(raOffsetRef.current, step, totalChars, -1))
+                : control("stepBack", step)
+            }
+            onStepForward={(step) =>
+              readAloudMode
+                ? raSeek(steppedOffset(raOffsetRef.current, step, totalChars, 1))
+                : control("stepForward", step)
+            }
             onSlower={() => control("slower")}
             onFaster={() => control("faster")}
             onPlayPause={() => (readAloudMode ? raPlayPause() : control("toggle"))}

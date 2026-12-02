@@ -11,9 +11,18 @@
 # know Linux rendering is fine and the runner was the outlier. CI now runs the
 # built binary inside this image for that reason.
 #
-# Local use:  scripts/docker/linux-render.sh
+# Local use (from the repo root; the default stage builds the app inside):
+#   docker build -t ft-linux-render -f scripts/docker/Dockerfile scripts/docker
+#   docker run --rm -v "$PWD:/work" ft-linux-render bash /work/scripts/docker/run.sh
+# (This said scripts/docker/linux-render.sh, which no longer exists.)
 #
-FROM ubuntu:24.04
+# Two stages. `runtime` can RUN a binary built elsewhere, which is all CI's
+# SKIP_BUILD=1 run needs, and CI builds only it (`--target runtime`). The
+# default, last stage adds what BUILDING the app takes (the Tauri CLI and
+# Rust), so the local flow builds exactly the image it always did. CI used to
+# install Rust and the Tauri CLI on every run for nothing (Gemini's review,
+# O-9).
+FROM ubuntu:24.04 AS runtime
 ENV DEBIAN_FRONTEND=noninteractive
 
 # Tauri v2's Linux stack, plus the tray's appindicator and the ALSA runtime the
@@ -39,6 +48,12 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 RUN curl -fsSL https://deb.nodesource.com/setup_22.x | bash - \
   && apt-get install -y --no-install-recommends nodejs \
   && rm -rf /var/lib/apt/lists/*
+
+WORKDIR /work
+
+# ---------------------------------------------------------------------------
+# The build stage, the default: everything above, plus what building takes.
+FROM runtime AS build
 
 # The Tauri CLI for LINUX. The repo's own node_modules is bind-mounted from a
 # Windows host, so its copy ships the win32 native binding and cannot run here

@@ -118,6 +118,14 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      # The browser itself is cached per OS and lockfile; `install` below
+      # then finds it and only checks the system packages. It was downloaded
+      # afresh on all three OSes on every run (O-9).
+      - name: Cache Playwright's browser
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        with:
+          path: ${{ runner.os == 'Windows' && '~\AppData\Local\ms-playwright' || runner.os == 'macOS' && '~/Library/Caches/ms-playwright' || '~/.cache/ms-playwright' }}
+          key: playwright-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
       - name: Install Playwright Chromium
         run: npx playwright install --with-deps chromium
         working-directory: ui
@@ -219,7 +227,10 @@ jobs:
       - name: Launch the app and screenshot it running (Linux, in a container)
         if: matrix.os == 'ubuntu-latest'
         run: |
-          docker build -t ft-linux-render -f scripts/docker/Dockerfile scripts/docker
+          # Only the runtime stage: SKIP_BUILD=1 never compiles in here, so
+          # the build stage's Rust and Tauri CLI were installed for nothing
+          # on every run (O-9).
+          docker build --target runtime -t ft-linux-render -f scripts/docker/Dockerfile scripts/docker
           docker run --rm -v "$PWD:/work" -e SKIP_BUILD=1 ft-linux-render bash /work/scripts/docker/run.sh
 
       - name: Launch the app and screenshot it running

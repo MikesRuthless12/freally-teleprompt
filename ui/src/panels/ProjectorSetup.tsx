@@ -55,7 +55,15 @@ export function ProjectorSetup({
   useEffect(() => {
     if (!open) return;
     listDisplays()
-      .then(setDisplays)
+      .then((next) => {
+        setDisplays(next);
+        // A display chosen before and unplugged since goes back to Windowed:
+        // the list showed "Windowed" while Open sent the projector to the
+        // display that was gone (Gemini's review, B-12).
+        setDisplay((chosen) =>
+          chosen === WINDOWED || next.some((d) => String(d.index) === chosen) ? chosen : WINDOWED,
+        );
+      })
       .catch((err) => setError(String(err)));
   }, [open]);
 

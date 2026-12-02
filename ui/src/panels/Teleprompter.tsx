@@ -136,18 +136,25 @@ export function TeleprompterScroller({
   // depend on the mode without depending on the value.
   const overriding = overrideOffset !== undefined;
 
+  // The character spans, found once per script (and skip list) by the effect
+  // below, and lit and unlit by the frame writer after it.
+  const charsRef = useRef<NodeListOf<HTMLElement> | null>(null);
+
+  // Find the spans and start them from a clean, unlit slate: only when the
+  // script or its skipped labels change. This ran on every engine broadcast
+  // (each keystroke, each step of a scrub), walking up to 200,000 spans to
+  // clear and re-light them all, where the frame writer's delta needs only
+  // the characters that changed (Gemini's review, O-3). Declared before the
+  // frame effect, so in a commit that changes both it runs first.
   useEffect(() => {
     const track = trackRef.current;
     if (!track) return;
-    // Cache the character spans + content height for this script/font (the effect
-    // re-runs when they change); start from a clean unlit slate.
     const chars = track.querySelectorAll<HTMLElement>("[data-ch]");
+    charsRef.current = chars;
     const total = chars.length;
     // One pass, three properties. The colour is the frame loop's; the other two
-    // mark skipped labels (FT-M02) and are set once per layout rather than per
-    // frame. Walking the spans a second time for them cost a full extra pass on
-    // every broadcast — i.e. per keystroke and per pointermove while scrubbing —
-    // to clear two properties that, with no keywords configured, were never set.
+    // mark skipped labels (FT-M02). React may keep a span across an edit, with
+    // whatever colour the frame loop gave it, hence the clear.
     for (let i = 0; i < total; i++) {
       const style = chars[i].style;
       style.color = "";
@@ -169,6 +176,13 @@ export function TeleprompterScroller({
         chars[i].style.fontStyle = "italic";
       }
     }
+  }, [state.script, skips]);
+
+  useEffect(() => {
+    const track = trackRef.current;
+    const chars = charsRef.current;
+    if (!track || !chars) return;
+    const total = chars.length;
     // The reading guide sits `look.guidePct` down the viewport (FT-15), expressed
     // in the stage's own coordinate system — the stage transform then scales it
     // to the window, so preview and projector place it identically.

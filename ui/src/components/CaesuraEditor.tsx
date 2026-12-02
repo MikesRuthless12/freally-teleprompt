@@ -1,6 +1,7 @@
 import { useEffect, useImperativeHandle, useLayoutEffect, useRef } from "react";
 
 import { chipLabel, isChip, normalizePaste, tokenize } from "../lib/caesuraChips";
+import { secondDash } from "../lib/dash";
 import { complete, loadDict } from "../lib/suggest";
 
 // The caesura CHIP editor (FT-11): a contenteditable script editor where every
@@ -629,13 +630,10 @@ export function CaesuraEditor({
     // Typing the second dash of ` -- ` expands to a fenced caesura chip, caret
     // kept after it — so a pause is two keystrokes, not five.
     if (e.key === "-" && start === end) {
-      const chars = Array.from(raw);
-      if (start > 0 && chars[start - 1] === "-" && chars[start - 2] !== "-") {
+      const dashed = secondDash(raw, start);
+      if (dashed) {
         e.preventDefault();
-        const before = chars.slice(0, start - 1).join("");
-        const after = chars.slice(start).join("");
-        const insert = `${before.length > 0 && !/\s$/.test(before) ? " " : ""}-- `;
-        apply(root, before + insert + after, before.length + insert.length);
+        apply(root, dashed.text, dashed.caret);
         return;
       }
     }

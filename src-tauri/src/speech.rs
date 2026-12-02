@@ -196,8 +196,6 @@ pub async fn dictation_stop(app: AppHandle) -> Result<(), String> {
 /// The dictation loop — recognise freely and emit the text.
 #[cfg(feature = "vosk")]
 fn run_dictation(app: AppHandle, model: PathBuf, stop: Arc<AtomicBool>) {
-    use std::sync::atomic::Ordering;
-
     use freally_speech::{SpeechRecognizer, VoskRecognizer};
     use freally_voice::{AudioSource, CpalSource, Resampler, CANONICAL_SAMPLE_RATE};
     use tauri::Emitter;
@@ -225,6 +223,38 @@ fn run_dictation(app: AppHandle, model: PathBuf, stop: Arc<AtomicBool>) {
     recognizer.set_grammar(&[]);
 
     let _ = app.emit("voice:dictating", true);
+    dictate(
+        &mut recognizer,
+        &mut source,
+        &mut resampler,
+        &stop,
+        |text| {
+            let _ = app.emit("voice:dictation", text);
+        },
+    );
+    let _ = app.emit("voice:dictating", false);
+}
+
+/// Read, resample and recognise until `stop` is set or the source ends,
+/// handing each recognised phrase to `emit`.
+#[cfg_attr(not(feature = "vosk"), allow(dead_code))]
+fn dictate(
+    recognizer: &mut impl freally_speech::SpeechRecognizer,
+    source: &mut impl freally_voice::AudioSource,
+    resampler: &mut freally_voice::Resampler,
+    stop: &AtomicBool,
+    mut emit: impl FnMut(String),
+) {
+    use std::sync::atomic::Ordering;
+
+    // Silence endpoints as an empty result; emitting it would insert stray
+    // spaces into the operator's script.
+    let mut say = |hypothesis: freally_speech::Hypothesis| {
+        let text = hypothesis.text.trim();
+        if !text.is_empty() {
+            emit(text.to_string());
+        }
+    };
     let mut block = Vec::new();
     while !stop.load(Ordering::Relaxed) {
         block.clear();
@@ -233,15 +263,15 @@ fn run_dictation(app: AppHandle, model: PathBuf, stop: Arc<AtomicBool>) {
         }
         let resampled = resampler.process(&block);
         if let Some(hypothesis) = recognizer.accept(&resampled) {
-            // Silence endpoints as an empty result; emitting it would insert
-            // stray spaces into the operator's script.
-            let text = hypothesis.text.trim();
-            if !text.is_empty() {
-                let _ = app.emit("voice:dictation", text.to_string());
-            }
+            say(hypothesis);
         }
     }
-    let _ = app.emit("voice:dictating", false);
+    // The phrase still in progress when dictation stopped (or the microphone
+    // went), finalised: it was dropped, and with it the last words spoken
+    // (Gemini's review, B-15).
+    if let Some(hypothesis) = recognizer.finish() {
+        say(hypothesis);
+    }
 }
 
 /// Without the `vosk` feature there is no recogniser — `dictation_start` already
@@ -252,6 +282,42 @@ fn run_dictation(_app: AppHandle, _model: PathBuf, _stop: Arc<AtomicBool>) {}
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// A recogniser that never reaches a silence endpoint: everything it
+    /// heard is still pending when the audio ends.
+    struct MidPhrase;
+
+    impl freally_speech::SpeechRecognizer for MidPhrase {
+        fn set_grammar(&mut self, _window: &[String]) {}
+        fn accept(&mut self, _samples: &[f32]) -> Option<freally_speech::Hypothesis> {
+            None
+        }
+        fn finish(&mut self) -> Option<freally_speech::Hypothesis> {
+            Some(freally_speech::Hypothesis {
+                text: " and that is all ".into(),
+                words: Vec::new(),
+            })
+        }
+    }
+
+    /// B-15 (Gemini, 2026-12-01): stopping dictation dropped the phrase the
+    /// recogniser had not finalised yet: the last words spoken never reached
+    /// the script.
+    #[test]
+    fn the_phrase_in_progress_when_dictation_stops_is_kept() {
+        let audio = vec![0.1f32; 4_096];
+        let mut source = freally_voice::SliceSource::new(&audio, 16_000);
+        let mut resampler = freally_voice::Resampler::new(16_000, 16_000);
+        let mut said = Vec::new();
+        dictate(
+            &mut MidPhrase,
+            &mut source,
+            &mut resampler,
+            &AtomicBool::new(false),
+            |text| said.push(text),
+        );
+        assert_eq!(said, vec!["and that is all".to_string()]);
+    }
 
     /// The `\\?\` prefix must not reach libvosk. This shipped once: the
     /// capability check passed (Rust's `exists()` accepts the prefix), the

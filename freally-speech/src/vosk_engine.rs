@@ -86,6 +86,14 @@ impl SpeechRecognizer for VoskRecognizer {
             _ => None, // still mid-utterance, or a dropped frame — hold
         }
     }
+
+    fn finish(&mut self) -> Option<Hypothesis> {
+        // `final_result` finalises what has not reached a silence endpoint
+        // yet. Without it the phrase in progress when dictation stopped was
+        // dropped (Gemini's review, B-15).
+        let hypothesis = to_hypothesis(self.recognizer.final_result());
+        (!hypothesis.text.trim().is_empty()).then_some(hypothesis)
+    }
 }
 
 /// Copy a Vosk result (whose strings borrow the recogniser's internal buffer)

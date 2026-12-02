@@ -142,6 +142,13 @@ pub trait SpeechRecognizer {
     /// [`Hypothesis`] when the block completed an utterance, otherwise `None`
     /// (still mid-utterance).
     fn accept(&mut self, samples: &[f32]) -> Option<Hypothesis>;
+
+    /// The utterance still in progress when the audio ends, finalised: call
+    /// once when the caller stops listening, so the last words spoken are not
+    /// thrown away (Gemini's review, B-15). `None` when nothing was pending.
+    fn finish(&mut self) -> Option<Hypothesis> {
+        None
+    }
 }
 
 #[cfg(test)]

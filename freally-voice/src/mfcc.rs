@@ -134,7 +134,14 @@ fn dct2(input: &[f32], n_coeffs: usize) -> Vec<f32> {
 /// Output length is `(samples.len() - frame_len) / hop_len + 1` frames, each of
 /// `cfg.n_coeffs` coefficients.
 pub fn mfcc(samples: &[f32], cfg: &MfccConfig) -> Vec<Vec<f32>> {
-    if samples.len() < cfg.frame_len || cfg.frame_len == 0 {
+    // A configuration it cannot use gives no frames: a hop of zero divided by
+    // zero, and an FFT length of zero, not a power of two, or shorter than the
+    // frame broke the transform (Gemini's review, B-17).
+    let usable = cfg.frame_len > 0
+        && cfg.hop_len > 0
+        && cfg.n_fft >= cfg.frame_len
+        && cfg.n_fft.is_power_of_two();
+    if !usable || samples.len() < cfg.frame_len {
         return Vec::new();
     }
     let emphasized = pre_emphasis(samples, cfg.pre_emphasis);
@@ -168,6 +175,36 @@ pub fn mfcc(samples: &[f32], cfg: &MfccConfig) -> Vec<Vec<f32>> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// B-17 (Gemini, 2026-12-01): a hop of zero divided by zero, and an FFT
+    /// length of zero, not a power of two, or shorter than the frame broke
+    /// the transform. Such a configuration gives no frames.
+    #[test]
+    fn a_configuration_it_cannot_use_gives_no_frames() {
+        let samples = vec![0.25f32; 4_000];
+        let good = MfccConfig::new(16_000);
+        assert!(!mfcc(&samples, &good).is_empty());
+        for bad in [
+            MfccConfig {
+                hop_len: 0,
+                ..good.clone()
+            },
+            MfccConfig {
+                n_fft: 0,
+                ..good.clone()
+            },
+            MfccConfig {
+                n_fft: 500,
+                ..good.clone()
+            },
+            MfccConfig {
+                n_fft: good.frame_len.next_power_of_two() / 2,
+                ..good.clone()
+            },
+        ] {
+            assert!(mfcc(&samples, &bad).is_empty());
+        }
+    }
 
     fn tone(freqs: &[f32], sample_rate: u32, dur_s: f32) -> Vec<f32> {
         let n = (sample_rate as f32 * dur_s) as usize;

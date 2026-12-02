@@ -35,9 +35,12 @@ impl UtteranceSegmenter {
     ///   The live path calibrates this from the ambient level; see
     ///   [`UtteranceSegmenter::with_default_threshold`] for a starting value.
     pub fn new(vad: &VadConfig, threshold: f32) -> Self {
+        let frame_len = vad.frame_len.max(1);
         Self {
-            frame_len: vad.frame_len.max(1),
-            hop_len: vad.hop_len.max(1),
+            frame_len,
+            // No longer than the frame: a longer hop sliced past the samples
+            // buffered so far (Gemini's review, B-17).
+            hop_len: vad.hop_len.clamp(1, frame_len),
             endpointer: Endpointer::new(threshold, vad.hangover_frames, vad.min_speech_frames),
             acc: Vec::new(),
             utterance: Vec::new(),
@@ -128,6 +131,19 @@ mod tests {
 
     fn silence(ms: usize) -> Vec<f32> {
         vec![0.0; SR as usize * ms / 1000]
+    }
+
+    /// B-17 (Gemini, 2026-12-01): a hop longer than the frame sliced past
+    /// the samples buffered so far: a panic in the capture thread.
+    #[test]
+    fn a_hop_longer_than_the_frame_never_panics() {
+        let vad = VadConfig {
+            frame_len: 160,
+            hop_len: 1_000,
+            ..VadConfig::new(SR)
+        };
+        let mut seg = UtteranceSegmenter::with_default_threshold(&vad);
+        let _ = seg.push(&vec![0.5; 400]);
     }
 
     fn tone(ms: usize) -> Vec<f32> {

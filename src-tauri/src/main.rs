@@ -74,6 +74,7 @@ fn main() {
         // Dictation — no microphone is opened until the operator presses record,
         // and nothing runs at all unless the Vosk model is present.
         .manage(speech::DictationState::default())
+        .manage(tts::NativeSpeech::default())
         // Seed the engine from the persisted preferences, so the app opens at
         // the user's own speed, font, and pause length rather than the built-in
         // defaults, and start the LAN mirror if it was left on. `settings_set`

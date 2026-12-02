@@ -6,6 +6,7 @@ import { Transport } from "../components/Transport";
 import { useT } from "../i18n/t";
 import { ENGINE_COMMANDS, commandFor, commandSpec, resolveBindings } from "../lib/bindings";
 import { timedRegions } from "../lib/caesura";
+import { useSettingsLocale } from "../lib/useSettingsLocale";
 import { useTeleprompter } from "../lib/useTeleprompter";
 import { TeleprompterScroller, TeleprompterSeekBar } from "./Teleprompter";
 
@@ -24,6 +25,9 @@ import { TeleprompterScroller, TeleprompterSeekBar } from "./Teleprompter";
  */
 export function Projector() {
   const t = useT();
+  // This window's language and text direction: the operator window
+  // sets its own, and nothing set the projector's (B-7).
+  useSettingsLocale();
   const state = useTeleprompter();
   const [chromeVisible, setChromeVisible] = useState(true);
   const hideTimer = useRef<number | null>(null);

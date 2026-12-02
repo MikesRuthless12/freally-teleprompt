@@ -667,6 +667,13 @@ pub fn settings_set(
     // Global hotkeys (FT-M13), for the same reason again: rebinding one in the
     // map has to reach the OS now, not on the next launch.
     crate::shortcuts::apply(&app, &applied);
+    // Every window learns of the save: the projector reads its language
+    // and text direction from it, and had no other way to (Gemini's review,
+    // B-7). The operator window adopts the return value instead.
+    {
+        use tauri::Emitter;
+        let _ = app.emit("settings:changed", &applied);
+    }
     Ok(applied)
 }
 

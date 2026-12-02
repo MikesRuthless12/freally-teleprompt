@@ -1,5 +1,7 @@
 import { listen, type UnlistenFn } from "@tauri-apps/api/event";
 
+import type { Settings } from "./types";
+
 /**
  * Backend → UI events (FT-33). The recogniser runs on a background thread and
  * pushes results here rather than being polled.
@@ -46,3 +48,11 @@ export const onVoiceError = (handler: (message: string) => void): Promise<Unlist
  */
 export const onHotkey = (handler: (command: string) => void): Promise<UnlistenFn> =>
   listenSafe("hotkey", handler);
+
+/**
+ * Settings were saved: the stored settings, as `settings_set` returns them.
+ * For the windows that are not the operator's (the projector), which have no
+ * other way to learn the language changed (B-7).
+ */
+export const onSettingsChanged = (handler: (settings: Settings) => void): Promise<UnlistenFn> =>
+  listenSafe("settings:changed", handler);

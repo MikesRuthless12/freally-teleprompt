@@ -112,6 +112,11 @@ export class Metronome {
       this.stop();
       return;
     }
+    // Started without a click in the page (a global hotkey, a remote), the
+    // context is `suspended` under the autoplay policy, and nothing else
+    // resumed it: the click stayed silent for the whole read (Gemini's
+    // review, B-16). A refused resume leaves the read running, silently.
+    if (ctx.state === "suspended") void ctx.resume().catch(() => undefined);
     this.anchor = { clock, atAudioSec: ctx.currentTime };
     // The first beat still ahead of the anchor. `ceil`, not `floor`: a beat
     // already behind the read position has been played or missed, and firing it

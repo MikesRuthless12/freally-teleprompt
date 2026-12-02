@@ -56,6 +56,80 @@ impl AudioSource for SliceSource<'_> {
 #[cfg(feature = "capture-cpal")]
 pub use cpal_backend::CpalSource;
 
+/// One read from a live capture feed: wait up to `wait` for a block, then take
+/// whatever else is queued. False once the stream has closed, or once the
+/// device is `gone` and everything it captured has been handed over.
+///
+/// `gone` is set by the stream's error callback. Where the backend keeps the
+/// stream's callback alive after the device goes (CoreAudio, ALSA), the
+/// channel never closes, and the read waited forever with the device gone
+/// (Gemini's review, B-14). WASAPI ends its capture thread, which closes the
+/// channel, so Windows already ended.
+#[cfg_attr(not(feature = "capture-cpal"), allow(dead_code))]
+fn read_feed(
+    rx: &std::sync::mpsc::Receiver<Vec<f32>>,
+    gone: &std::sync::atomic::AtomicBool,
+    wait: std::time::Duration,
+    out: &mut Vec<f32>,
+) -> bool {
+    use std::sync::mpsc::RecvTimeoutError;
+    let before = out.len();
+    match rx.recv_timeout(wait) {
+        Ok(block) => out.extend_from_slice(&block),
+        Err(RecvTimeoutError::Timeout) => {}
+        Err(RecvTimeoutError::Disconnected) => return false,
+    }
+    while let Ok(block) = rx.try_recv() {
+        out.extend_from_slice(&block);
+    }
+    !(out.len() == before && gone.load(std::sync::atomic::Ordering::Acquire))
+}
+
+#[cfg(test)]
+mod feed_tests {
+    use super::read_feed;
+    use std::sync::atomic::AtomicBool;
+    use std::sync::mpsc::channel;
+    use std::time::Duration;
+
+    const WAIT: Duration = Duration::from_millis(5);
+
+    /// B-14 (Gemini, 2026-12-01): a device unplugged mid-read. Where the
+    /// backend keeps the stream's callback alive (CoreAudio, ALSA), the
+    /// channel never closes, and the read waited forever with the device gone.
+    #[test]
+    fn a_device_gone_ends_the_feed_once_its_audio_is_handed_over() {
+        let (tx, rx) = channel::<Vec<f32>>();
+        let gone = AtomicBool::new(false);
+        let mut out = Vec::new();
+
+        // Live, nothing yet: keep waiting.
+        assert!(read_feed(&rx, &gone, WAIT, &mut out));
+
+        // The last block captured, then the device goes: the block first.
+        tx.send(vec![0.5; 4]).unwrap();
+        gone.store(true, std::sync::atomic::Ordering::Release);
+        assert!(read_feed(&rx, &gone, WAIT, &mut out));
+        assert_eq!(out, vec![0.5; 4]);
+
+        // Nothing more will come: the feed has ended, sender alive or not.
+        assert!(!read_feed(&rx, &gone, WAIT, &mut out));
+        drop(tx);
+    }
+
+    #[test]
+    fn a_closed_stream_ends_the_feed() {
+        let (tx, rx) = channel::<Vec<f32>>();
+        drop(tx);
+        assert!(!read_feed(
+            &rx,
+            &AtomicBool::new(false),
+            WAIT,
+            &mut Vec::new()
+        ));
+    }
+}
+
 /// The live-microphone [`AudioSource`], behind the `capture-cpal` feature.
 ///
 /// It opens the default input device through cpal — which is a thin binding over
@@ -66,7 +140,9 @@ pub use cpal_backend::CpalSource;
 mod cpal_backend {
     use super::AudioSource;
     use cpal::traits::{DeviceTrait, HostTrait, StreamTrait};
-    use std::sync::mpsc::{Receiver, RecvTimeoutError};
+    use std::sync::atomic::{AtomicBool, Ordering};
+    use std::sync::mpsc::Receiver;
+    use std::sync::Arc;
     use std::time::Duration;
 
     /// A live capture stream. Not `Send` (a cpal `Stream` is not, on Windows), so
@@ -75,6 +151,8 @@ mod cpal_backend {
         // Held only to keep the stream alive; dropping it stops capture.
         _stream: cpal::Stream,
         rx: Receiver<Vec<f32>>,
+        /// Set when the stream reports its device gone (unplugged).
+        gone: Arc<AtomicBool>,
         sample_rate: u32,
     }
 
@@ -94,7 +172,16 @@ mod cpal_backend {
             let config: cpal::StreamConfig = supported.into();
 
             let (tx, rx) = std::sync::mpsc::channel::<Vec<f32>>();
-            let err_fn = |e| eprintln!("voice: input stream error: {e}");
+            let gone = Arc::new(AtomicBool::new(false));
+            let err_fn = {
+                let gone = Arc::clone(&gone);
+                move |e: cpal::StreamError| {
+                    if matches!(e, cpal::StreamError::DeviceNotAvailable) {
+                        gone.store(true, Ordering::Release);
+                    }
+                    eprintln!("voice: input stream error: {e}");
+                }
+            };
 
             let stream = match sample_format {
                 cpal::SampleFormat::F32 => device.build_input_stream(
@@ -132,6 +219,7 @@ mod cpal_backend {
             Ok(Self {
                 _stream: stream,
                 rx,
+                gone,
                 sample_rate,
             })
         }
@@ -155,15 +243,7 @@ mod cpal_backend {
         fn read(&mut self, out: &mut Vec<f32>) -> bool {
             // Block briefly so the listen loop can poll its stop flag ~10×/sec,
             // then drain whatever else is already queued.
-            match self.rx.recv_timeout(Duration::from_millis(100)) {
-                Ok(block) => out.extend_from_slice(&block),
-                Err(RecvTimeoutError::Timeout) => {}
-                Err(RecvTimeoutError::Disconnected) => return false,
-            }
-            while let Ok(block) = self.rx.try_recv() {
-                out.extend_from_slice(&block);
-            }
-            true
+            super::read_feed(&self.rx, &self.gone, Duration::from_millis(100), out)
         }
     }
 }

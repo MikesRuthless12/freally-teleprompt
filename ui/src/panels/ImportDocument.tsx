@@ -105,6 +105,10 @@ export function ImportDocument({
 
   const choose = () => {
     setError(null);
+    // Taken before the picker opens: the dialog closed while it was open
+    // started an import nobody had a dialog for (B-11).
+    const token = (request.current += 1);
+    const live = () => request.current === token;
     void pickFile({
       multiple: false,
       directory: false,
@@ -113,9 +117,7 @@ export function ImportDocument({
       .then((picked) => {
         // Cancelled: null on every platform. Not an error, and not a state
         // change — the dialog stays exactly as the operator left it.
-        if (typeof picked !== "string") return;
-        const token = (request.current += 1);
-        const live = () => request.current === token;
+        if (typeof picked !== "string" || !live()) return;
         setBusy(true);
         setResult(null);
         return importDocument(picked)
@@ -132,14 +134,26 @@ export function ImportDocument({
           });
       })
       .catch((err) => {
+        if (!live()) return;
         setBusy(false);
         setError(String(err));
       });
   };
 
+  /** An import being written. A ref, not `busy`: two Enters in one frame
+   *  both read `busy` before it changes, and the second made another
+   *  `scriptsCreate`, which failed with "already exists" over the script the
+   *  first had made (Gemini's review, B-11). */
+  const writing = useRef(false);
+
   const confirm = () => {
     const trimmed = name.trim();
-    if (!result || !trimmed) return;
+    if (writing.current || !result || !trimmed) return;
+    writing.current = true;
+    // Closed (or opened again) while writing: the script is still made, but
+    // this dialog no longer reports it or opens it.
+    const token = (request.current += 1);
+    const live = () => request.current === token;
     setBusy(true);
     setError(null);
     // Create, write, open — in that order, and through the library's own
@@ -175,11 +189,15 @@ export function ImportDocument({
           .then(() => scriptsOpen(trimmed)),
       )
       .then(() => {
+        writing.current = false;
+        if (!live()) return;
         setBusy(false);
         onImported(trimmed);
         onClose();
       })
       .catch((err) => {
+        writing.current = false;
+        if (!live()) return;
         setBusy(false);
         setError(String(err));
       });

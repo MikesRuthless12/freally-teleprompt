@@ -128,7 +128,15 @@ export function Projector() {
           chromeVisible ? "opacity-100" : "pointer-events-none opacity-0"
         }`}
       >
-        <TeleprompterSeekBar state={state} caesuras={caesuras} onSeek={seek} onDark />
+        {/* Faded out, it is out of sight, and draws nothing until it returns:
+            an invisible bar went on animating (Gemini's review, O-2). */}
+        <TeleprompterSeekBar
+          state={state}
+          caesuras={caesuras}
+          onSeek={seek}
+          onDark
+          hidden={!chromeVisible}
+        />
         <div className="flex items-center justify-center gap-2">
           <Transport
             onDark

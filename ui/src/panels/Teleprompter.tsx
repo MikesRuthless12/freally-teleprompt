@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 
 import type { TeleprompterState } from "../api/types";
 import { useT } from "../i18n/t";
@@ -385,6 +385,7 @@ export function TeleprompterSeekBar({
   onDark = false,
   bars,
   markers = [],
+  hidden = false,
 }: {
   state: TeleprompterState;
   caesuras: Caesura[];
@@ -400,10 +401,13 @@ export function TeleprompterSeekBar({
   bars?: { bpm: number; beatsPerBar: number };
   /** Section markers to mark on the track (FT-M05). */
   markers?: readonly Marker[];
+  /** Not shown (the projector's faded-out controls): nothing is drawn, and no
+   *  frame is asked for, until it is shown again (O-2). */
+  hidden?: boolean;
 }) {
   const t = useT();
-  // Memoised: the component re-renders every animation frame while playing, and
-  // both of these are O(script) scans over a value that only changes on an edit.
+  // Memoised: these are O(script) scans over a value that only changes on an
+  // edit, and the bar re-renders with every character the read moves.
   const total = useMemo(() => Math.max(1, visibleChars(state.script)), [state.script]);
   const speed = state.speed > 0 ? state.speed : 1;
   const totalSec = useMemo(() => timeAtOffset(total, speed, caesuras), [total, speed, caesuras]);
@@ -426,6 +430,8 @@ export function TeleprompterSeekBar({
     [state.script],
   );
   const trackRef = useRef<HTMLDivElement>(null);
+  const fillRef = useRef<HTMLDivElement>(null);
+  const thumbRef = useRef<HTMLDivElement>(null);
   const anchor = useRef({
     offset: state.offset,
     t: 0,
@@ -433,7 +439,9 @@ export function TeleprompterSeekBar({
     speed: state.speed,
     countdown: state.countdownRemaining,
   });
-  const [live, setLive] = useState(state.offset);
+  // Whole characters: the time, the slider's value and its keyboard steps.
+  // The fill is painted from the exact offset, straight to the DOM.
+  const [live, setLive] = useState(Math.round(state.offset));
   const [hoverFrac, setHoverFrac] = useState<number | null>(null);
   const dragging = useRef(false);
 
@@ -449,22 +457,39 @@ export function TeleprompterSeekBar({
 
   // Advance the scrubber smoothly while playing; a single write while paused.
   // In read-aloud mode the scrubber just follows the reading offset (no anim).
-  useEffect(() => {
-    let raf = 0;
-    if (overrideOffset !== undefined) {
-      raf = requestAnimationFrame(() => setLive(overrideOffset));
-      return () => cancelAnimationFrame(raf);
-    }
-    // Drive the scrubber from the animation frame (never a synchronous setState in
-    // the effect body): one write when paused, a loop while playing.
-    const run = () => {
+  //
+  // Each frame paints the fill straight to the DOM and sets React state only
+  // to the whole character, which React skips when it has not changed. It set
+  // the exact offset every frame, re-rendering the bar 60 times a second;
+  // and in the projector it went on while its controls were faded out of
+  // sight (Gemini's review, O-2). Hidden, it draws nothing.
+  //
+  // A layout effect, so the first fill is painted before the first frame.
+  useLayoutEffect(() => {
+    if (hidden) return;
+    const show = (offset: number) => {
+      const at = `${Math.max(0, Math.min(1, offset / total)) * 100}%`;
+      if (fillRef.current) fillRef.current.style.width = at;
+      if (thumbRef.current) thumbRef.current.style.left = at;
+    };
+    const now = () => {
+      if (overrideOffset !== undefined) return overrideOffset;
       const a = anchor.current;
       // Honour the start-countdown pre-roll: the scrubber holds until it elapses.
       const elapsed = Math.max(0, (a.playing ? (performance.now() - a.t) / 1000 : 0) - a.countdown);
       // Clamp at the end (liveOffset itself is unbounded) so the elapsed read-time
       // never climbs past the total once the scroll has reached the last line.
-      setLive(Math.min(total, liveOffset(a.offset, elapsed, a.speed, caesuras)));
-      if (state.playing) raf = requestAnimationFrame(run);
+      return Math.min(total, liveOffset(a.offset, elapsed, a.speed, caesuras));
+    };
+    show(now());
+    // State only from the animation frame, never synchronously in the effect
+    // body: one write when paused, a loop while playing.
+    let raf = 0;
+    const run = () => {
+      const offset = now();
+      show(offset);
+      setLive(Math.round(offset));
+      if (state.playing && overrideOffset === undefined) raf = requestAnimationFrame(run);
     };
     raf = requestAnimationFrame(run);
     return () => cancelAnimationFrame(raf);
@@ -476,6 +501,7 @@ export function TeleprompterSeekBar({
     caesuras,
     overrideOffset,
     total,
+    hidden,
   ]);
 
   const fracFromX = (clientX: number) => {
@@ -485,7 +511,6 @@ export function TeleprompterSeekBar({
   };
   const seekFrac = (frac: number) => onSeek(frac * total);
 
-  const progress = Math.max(0, Math.min(1, live / total));
   // At the hovered seek time, show ~80 characters around that point with the
   // highlight up to it (a "what would be lit here at this time" preview).
   const hoverChar = hoverFrac === null ? 0 : Math.floor(hoverFrac * total);
@@ -566,9 +591,11 @@ export function TeleprompterSeekBar({
             }
           }}
         >
+          {/* Its width is painted by the frame loop above, never by a render. */}
           <div
+            ref={fillRef}
+            data-testid="seek-fill"
             className="bg-havoc-accent absolute inset-y-0 left-0 rounded-full"
-            style={{ width: `${progress * 100}%` }}
           />
           {/* Bar lines (FT-N04). Under the thumb and over the fill, so a bar
               stays visible in the part of the read already played. */}
@@ -601,9 +628,10 @@ export function TeleprompterSeekBar({
               style={{ left: `${Math.min(1, marker.offset / total) * 100}%` }}
             />
           ))}
+          {/* Placed by the frame loop above, as the fill is. */}
           <div
+            ref={thumbRef}
             className="bg-havoc-accent absolute top-1/2 h-4 w-4 -translate-x-1/2 -translate-y-1/2 rounded-full shadow"
-            style={{ left: `${progress * 100}%` }}
           />
         </div>
       </div>

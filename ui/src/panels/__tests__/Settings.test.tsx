@@ -247,4 +247,19 @@ describe("SettingsDialog — the skip-words box", () => {
     fireEvent.click(screen.getByRole("button", { name: "Apply" }));
     expect(settingsSet.mock.calls[0][0].skipWords).toEqual(["Chorus", "stage note"]);
   });
+
+  it("shows the stored list again after Cancel, not what was typed", () => {
+    const props = { onClose: vi.fn(), onApplied: vi.fn(), onReplayTour: vi.fn() };
+    const stored = { ...BASE, skipWords: ["Chorus"] };
+    const { rerender } = render(<SettingsDialog open settings={stored} {...props} />);
+    fireEvent.click(screen.getByRole("tab", { name: "Timing" }));
+    const box = () => screen.getByTestId("settings-skip-words") as HTMLTextAreaElement;
+    fireEvent.change(box(), { target: { value: "Chorus\nnot kept" } });
+
+    // Cancel, then open again: the draft is the stored settings once more.
+    rerender(<SettingsDialog open={false} settings={stored} {...props} />);
+    rerender(<SettingsDialog open settings={stored} {...props} />);
+    fireEvent.click(screen.getByRole("tab", { name: "Timing" }));
+    expect(box().value).toBe("Chorus");
+  });
 });

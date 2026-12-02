@@ -273,12 +273,18 @@ export function SettingsDialog({
   // Enter and a space at the end of a line (Gemini's review, B-2). Made
   // again from the list when the list changes another way (Restore
   // Defaults, Cancel, opening again).
+  //
+  // Adjusted during render when the list changes, as `wasOpen` above is, not
+  // in an effect: a state update inside an effect renders twice, and this
+  // project's lint refuses it (react-hooks/set-state-in-effect).
   const [skipText, setSkipText] = useState(() => draft.skipWords.join("\n"));
-  useEffect(() => {
-    setSkipText((text) =>
-      sameWords(skipWordsOf(text), draft.skipWords) ? text : draft.skipWords.join("\n"),
-    );
-  }, [draft.skipWords]);
+  const [skipList, setSkipList] = useState(draft.skipWords);
+  if (skipList !== draft.skipWords) {
+    setSkipList(draft.skipWords);
+    if (!sameWords(skipWordsOf(skipText), draft.skipWords)) {
+      setSkipText(draft.skipWords.join("\n"));
+    }
+  }
 
   const patchLook = (fields: Partial<Look>) =>
     setDraft((d) => ({ ...d, look: { ...d.look, ...fields } }));

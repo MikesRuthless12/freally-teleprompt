@@ -651,6 +651,7 @@ pub fn settings_set(
     store: tauri::State<'_, SettingsStore>,
     next: Settings,
 ) -> Result<Settings, String> {
+    let before = store.get();
     store
         .set(next)
         .map_err(|err| format!("could not save settings: {err}"))?;
@@ -658,7 +659,7 @@ pub fn settings_set(
     // Read back through the store, so the engine adopts the *validated* values
     // rather than whatever the UI happened to send.
     let applied = store.get();
-    crate::teleprompter::apply_settings(&app, &applied);
+    crate::teleprompter::apply_settings_change(&app, &before, &applied);
     // The LAN mirror is settings-driven too (on/off, interface, port), and it
     // is reconciled from the same one place for the same reason: a panel that
     // had to remember to restart it would eventually forget.

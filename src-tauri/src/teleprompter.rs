@@ -699,7 +699,31 @@ impl TeleprompterState {
     /// Every value is re-clamped by the setters below, so a hand-edited
     /// settings file cannot push the engine out of range.
     pub fn adopt_settings(&self, settings: &crate::settings::Settings) {
-        self.set_speed(settings.speed);
+        self.adopt(settings, true, true);
+    }
+
+    /// Adopt a saved change of settings, `before` → `after`: as
+    /// [`Self::adopt_settings`], except the speed and the mirror, which the
+    /// operator also changes live without saving (the transport, hotkeys and
+    /// speed field; the projector dialog). Each is taken only when its saved
+    /// value itself changed: saving anything else re-applied the stored ones
+    /// and undid the live changes (Gemini's review, B-10).
+    pub fn adopt_settings_change(
+        &self,
+        before: &crate::settings::Settings,
+        after: &crate::settings::Settings,
+    ) {
+        self.adopt(
+            after,
+            after.speed != before.speed,
+            after.mirror != before.mirror,
+        );
+    }
+
+    fn adopt(&self, settings: &crate::settings::Settings, speed: bool, mirror: bool) {
+        if speed {
+            self.set_speed(settings.speed);
+        }
         self.set_font(settings.font_size);
         self.set_caesura_secs(settings.caesura_secs);
         // Re-parses the script a second time, after `set_caesura_secs` already
@@ -710,7 +734,9 @@ impl TeleprompterState {
         self.set_skip_words(settings.skip_words.clone());
         self.set_bindings(settings.bindings.clone());
         self.set_countdown(settings.countdown_secs);
-        self.set_mirror(settings.mirror);
+        if mirror {
+            self.set_mirror(settings.mirror);
+        }
         self.set_look(settings.look.clone());
     }
 
@@ -911,6 +937,19 @@ pub(crate) fn broadcast<R: Runtime>(app: &AppHandle<R>) {
 /// `settings_set` (so Apply takes effect immediately, everywhere).
 pub fn apply_settings<R: Runtime>(app: &AppHandle<R>, settings: &crate::settings::Settings) {
     app.state::<TeleprompterState>().adopt_settings(settings);
+    broadcast(app);
+}
+
+/// A saved change of settings into the engine, keeping a live speed or mirror
+/// the save did not itself change; see
+/// [`TeleprompterState::adopt_settings_change`].
+pub fn apply_settings_change<R: Runtime>(
+    app: &AppHandle<R>,
+    before: &crate::settings::Settings,
+    after: &crate::settings::Settings,
+) {
+    app.state::<TeleprompterState>()
+        .adopt_settings_change(before, after);
     broadcast(app);
 }
 
@@ -1433,6 +1472,50 @@ mod tests {
     /// existed, `settings_set` wrote the file and stopped: the speed/font/
     /// mirror/caesura/countdown sliders edited a document nothing read, so
     /// Apply appeared to do nothing at all.
+    /// B-10 (Gemini, 2026-12-01): the operator changes the speed (transport,
+    /// hotkeys, the speed field) and the mirror (the projector dialog) live,
+    /// without saving. Saving anything else in Settings or Shortcuts re-applied
+    /// the stored speed and mirror and undid them.
+    #[test]
+    fn saving_other_settings_keeps_the_live_speed_and_mirror() {
+        let s = TeleprompterState::new();
+        let stored = crate::settings::Settings {
+            speed: 12.0,
+            mirror: false,
+            ..Default::default()
+        };
+        s.adopt_settings(&stored);
+        s.apply("setSpeed", Some(20.0)).unwrap();
+        s.set_mirror(true);
+
+        let font_changed = crate::settings::Settings {
+            font_size: stored.font_size + 8.0,
+            ..stored.clone()
+        };
+        s.adopt_settings_change(&stored, &font_changed);
+        let dto = s.dto();
+        assert_eq!(dto.speed, 20.0, "the live speed");
+        assert!(dto.mirror, "the live mirror");
+        assert_eq!(dto.font_size, font_changed.font_size, "the saved change");
+
+        // A saved change to the speed or mirror itself is taken.
+        let both_changed = crate::settings::Settings {
+            speed: 30.0,
+            mirror: false,
+            ..font_changed.clone()
+        };
+        s.adopt_settings_change(
+            &crate::settings::Settings {
+                mirror: true,
+                ..font_changed.clone()
+            },
+            &both_changed,
+        );
+        let dto = s.dto();
+        assert_eq!(dto.speed, 30.0);
+        assert!(!dto.mirror);
+    }
+
     #[test]
     fn adopt_settings_moves_prefs_into_the_engine() {
         let s = TeleprompterState::new();

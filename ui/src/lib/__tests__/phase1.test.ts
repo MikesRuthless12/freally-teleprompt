@@ -139,7 +139,10 @@ describe("typefaces (FT-15)", () => {
    */
   it("the LAN mirror page carries the same font stacks", () => {
     // Vitest runs with `ui/` as its root, so the app crate is one level up.
-    const page = readFileSync(resolve(process.cwd(), "../src-tauri/assets/mirror.html"), "utf8");
+    // The table is in mirror.js: the page's script moved out of mirror.html
+    // so its Content-Security-Policy can refuse inline scripts (12f3583), and
+    // this test went on reading the HTML and failing.
+    const page = readFileSync(resolve(process.cwd(), "../src-tauri/assets/mirror.js"), "utf8");
 
     // The page composes each stack at runtime (`"Georgia, …, " + noto`), so a
     // substring search would never find one. Evaluate the page's own two
@@ -147,10 +150,8 @@ describe("typefaces (FT-15)", () => {
     // a stack that forgot its `+ noto`, which a per-id search would not.
     const start = page.indexOf("var noto =");
     const end = page.indexOf("};", page.indexOf("var families =")) + 2;
-    expect(start, "mirror.html no longer declares its font table").toBeGreaterThan(0);
-    expect(end, "mirror.html's `families` table is no longer a plain object").toBeGreaterThan(
-      start,
-    );
+    expect(start, "mirror.js no longer declares its font table").toBeGreaterThan(0);
+    expect(end, "mirror.js's `families` table is no longer a plain object").toBeGreaterThan(start);
     const families = new Function(`${page.slice(start, end)}; return families;`)();
 
     // Whole-object equality, not a per-id loop: this fails on an id the mirror

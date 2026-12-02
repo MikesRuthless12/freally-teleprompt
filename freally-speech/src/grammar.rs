@@ -20,8 +20,15 @@ pub fn grammar_window(words: &[&str], center: usize, back: usize, ahead: usize) 
     if words.is_empty() {
         return Vec::new();
     }
+    // Held to the script: a position past the end of a script just shortened,
+    // or one large enough to overflow `center + ahead`, sliced out of range
+    // and panicked (Gemini's review, B-13).
+    let last = words.len() - 1;
     let lo = center.saturating_sub(back);
-    let hi = (center + ahead).min(words.len() - 1);
+    if lo > last {
+        return Vec::new();
+    }
+    let hi = center.saturating_add(ahead).min(last);
 
     let mut seen = HashSet::new();
     let mut out = Vec::new();
@@ -57,6 +64,19 @@ mod tests {
         "good", "evening", "and", "welcome", "to", "the", "show", "tonight", "we", "have", "a",
         "story",
     ];
+
+    /// B-13 (Gemini, 2026-12-01): a reading position past the end of a
+    /// script just shortened, or one so large `center + ahead` overflowed,
+    /// sliced out of range: a panic in the dictation thread.
+    #[test]
+    fn a_position_past_the_script_or_near_usize_max_never_panics() {
+        assert_eq!(grammar_window(SCRIPT, 100, 2, 3), Vec::<String>::new());
+        assert_eq!(
+            grammar_window(SCRIPT, usize::MAX, 0, 5),
+            Vec::<String>::new()
+        );
+        assert_eq!(grammar_window(SCRIPT, 11, 1, usize::MAX), ["a", "story"]);
+    }
 
     #[test]
     fn window_covers_behind_and_ahead_of_the_cursor() {

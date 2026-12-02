@@ -54,6 +54,11 @@ const MAX_DOCUMENT_XML_BYTES: u64 = 128 * 1024 * 1024;
 /// so, rather than being silently cut when it reaches the engine.
 const MAX_IMPORT_CHARS: usize = 200_000;
 
+/// Deepest `{group}` nesting an RTF file may have. Real documents nest a few
+/// dozen deep; a file of nothing but `{` would otherwise grow the group stack
+/// by one entry per byte (Gemini's review, S-8).
+const MAX_RTF_DEPTH: usize = 1024;
+
 /// How long the child gets before it is killed. Generous: a 400-page PDF is
 /// genuinely slow to extract. Short enough that a parser stuck in a loop
 /// produces an error the operator can act on rather than a spinner forever.
@@ -472,11 +477,10 @@ fn parse_docx(bytes: &[u8], drops: &mut Drops) -> Result<String, String> {
     // a file the operator was handed. The limit is generous: `document.xml`
     // carries roughly ten bytes of markup per character of script, so this is
     // several times the longest script the engine will hold anyway.
-    let mut document = String::new();
-    zip.by_name("word/document.xml")
-        .map_err(|_| "that .docx has no document body — it may be a .doc renamed".to_string())?
-        .take(MAX_DOCUMENT_XML_BYTES)
-        .read_to_string(&mut document)
+    let body = zip
+        .by_name("word/document.xml")
+        .map_err(|_| "that .docx has no document body — it may be a .doc renamed".to_string())?;
+    let document = read_text_capped(body, MAX_DOCUMENT_XML_BYTES)
         .map_err(|err| format!("that .docx could not be read: {err}"))?;
 
     let mut reader = Reader::from_str(&document);
@@ -711,7 +715,7 @@ const RTF_SKIPPED: [&str; 18] = [
 ///
 /// The format is simple enough to justify that: a stream of literal bytes,
 /// `\controlWords`, and `{groups}` that inherit their parent's state.
-fn parse_rtf(bytes: &[u8], drops: &mut Drops) -> String {
+fn parse_rtf(bytes: &[u8], drops: &mut Drops) -> Result<String, String> {
     let mut stack = vec![RtfGroup { skip: false, uc: 1 }];
     let mut out = String::with_capacity(bytes.len() / 2);
     let mut scan = RtfScan::default();
@@ -743,6 +747,9 @@ fn parse_rtf(bytes: &[u8], drops: &mut Drops) -> String {
         }
         match bytes[i] {
             b'{' => {
+                if stack.len() >= MAX_RTF_DEPTH {
+                    return Err("that .rtf is nested too deeply to be a document".to_string());
+                }
                 let top = *stack.last().unwrap_or(&RtfGroup { skip: false, uc: 1 });
                 stack.push(top);
                 i += 1;
@@ -827,7 +834,7 @@ fn parse_rtf(bytes: &[u8], drops: &mut Drops) -> String {
             }
         }
     }
-    out
+    Ok(out)
 }
 
 /// One `{ ... }` level. Skipping is inherited when a group is pushed, so a
@@ -1094,7 +1101,7 @@ fn convert(path: &Path, bytes: &[u8]) -> Result<ImportResult, String> {
     let raw = match format {
         "pdf" => parse_pdf(bytes)?,
         "docx" => parse_docx(bytes, &mut drops)?,
-        "rtf" => parse_rtf(bytes, &mut drops),
+        "rtf" => parse_rtf(bytes, &mut drops)?,
         "markdown" => {
             let source = decode_text(bytes, &mut drops);
             parse_markdown(&source, &mut drops)
@@ -1163,6 +1170,20 @@ pub fn run_import_child(args: &[String]) -> bool {
 /// something else may be writing, and the second one is the one that allocates.
 /// `take(MAX + 1)` cannot be raced — if more than the limit comes back, the
 /// file was over it whatever the metadata said.
+/// Read at most `max` bytes of UTF-8 from `reader`, and say so when there is
+/// more, rather than cutting the text off silently (Gemini's review, S-8).
+fn read_text_capped(reader: impl Read, max: u64) -> Result<String, String> {
+    let mut text = String::new();
+    reader
+        .take(max + 1)
+        .read_to_string(&mut text)
+        .map_err(|err| err.to_string())?;
+    if text.len() as u64 > max {
+        return Err("it is too large to import".to_string());
+    }
+    Ok(text)
+}
+
 fn read_bounded(path: &Path) -> Result<Vec<u8>, String> {
     let meta =
         std::fs::metadata(path).map_err(|err| format!("that file could not be opened: {err}"))?;
@@ -1465,6 +1486,34 @@ mod tests {
         // paragraph note in `parse_docx`; the same reasoning applies here.
         assert_eq!(result.text, "Hello\nWorld");
         assert_eq!(result.report.format, "rtf");
+    }
+
+    /// S-8 (Gemini, 2026-12-01): a file of nothing but `{` would grow the group
+    /// stack by one entry per byte (about 1 GiB for a 64 MiB file). Real RTF
+    /// nests a few dozen deep, so past MAX_RTF_DEPTH the file is refused.
+    #[test]
+    fn rtf_nested_absurdly_deep_is_refused() {
+        let mut rtf = b"{\\rtf1 ".to_vec();
+        rtf.extend(std::iter::repeat(b'{').take(MAX_RTF_DEPTH + 10));
+        rtf.extend_from_slice(b"text");
+        let err = convert(Path::new("deep.rtf"), &rtf).unwrap_err();
+        assert!(err.contains("nested"), "{err}");
+        // A document at an ordinary depth still converts.
+        let mut ok = b"{\\rtf1 ".to_vec();
+        ok.extend(std::iter::repeat(b'{').take(50));
+        ok.extend_from_slice(b"text");
+        ok.extend(std::iter::repeat(b'}').take(51));
+        assert_eq!(convert(Path::new("ok.rtf"), &ok).unwrap().text, "text");
+    }
+
+    /// S-8 (Gemini, 2026-12-01): an inflated `document.xml` past the cap is
+    /// refused, not silently cut short.
+    #[test]
+    fn text_past_the_cap_is_refused_not_cut() {
+        assert_eq!(read_text_capped(&b"abcd"[..], 4).unwrap(), "abcd");
+        assert!(read_text_capped(&b"abcde"[..], 4)
+            .unwrap_err()
+            .contains("too large"));
     }
 
     #[test]

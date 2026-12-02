@@ -13,6 +13,7 @@
 //! sends nothing itself, it only hands a pre-filled URL to the OS.
 
 mod bugreport;
+mod callers;
 mod eula;
 mod import;
 mod lanmirror;
@@ -105,7 +106,7 @@ fn main() {
             }
             Ok(())
         })
-        .invoke_handler(tauri::generate_handler![
+        .invoke_handler(callers::guarded(tauri::generate_handler![
             settings::settings_get,
             settings::settings_set,
             settings::onboarding_set_seen,
@@ -142,7 +143,7 @@ fn main() {
             bugreport::bug_report_build,
             bugreport::bug_report_clear_crash,
             bugreport::open_url,
-        ])
+        ]))
         .run(tauri::generate_context!())
         .expect("error while running Freally Teleprompt");
 }

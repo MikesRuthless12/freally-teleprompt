@@ -51,8 +51,12 @@ use serde::Serialize;
 /// This app's name — in the subject line and the body, so a report that lands in
 /// the shared inbox is instantly attributable to the right Havoc app.
 const APP_NAME: &str = "Freally Teleprompt";
-/// The project's issue tracker (a pre-filled URL the user submits — no token).
+/// The project's repository, and its issue tracker (a pre-filled URL the user
+/// submits — no token).
+const REPO: &str = "https://github.com/MikesRuthless12/freally-teleprompt";
 const GITHUB_NEW_ISSUE: &str = "https://github.com/MikesRuthless12/freally-teleprompt/issues/new";
+/// The project's site (About ▸ Website).
+const SITE: &str = "https://mikesruthless12.github.io/freally-teleprompt/";
 /// Where an emailed report goes (the user's own mail client sends it).
 const REPORT_EMAIL: &str = "freallyproducts@gmail.com";
 /// Gmail's web compose window. Plain https — no API key, no token, and nothing
@@ -97,24 +101,66 @@ fn crash_dir() -> Option<PathBuf> {
 /// carries no personal identifiers. The report is always shown to the user
 /// before it can be sent, so over-redaction is safe and under-redaction visible.
 pub fn scrub(text: &str) -> String {
+    let Some(dirs) = directories::UserDirs::new() else {
+        return text.to_string();
+    };
+    let home = dirs.home_dir().to_string_lossy().to_string();
+    // The account name, where it differs from the home folder's own name.
+    let accounts: Vec<String> = ["USERNAME", "USER"]
+        .iter()
+        .filter_map(|var| std::env::var(var).ok())
+        .collect();
+    scrub_with(text, &home, &accounts)
+}
+
+/// [`scrub`] against a given home path and account names, so it can be tested
+/// with made-up ones. The home path is matched in either slash direction and
+/// any letter case (Windows paths are both), and the names as whole words
+/// (Gemini's review, S-10).
+fn scrub_with(text: &str, home: &str, accounts: &[String]) -> String {
     let mut out = text.to_string();
-    if let Some(dirs) = directories::UserDirs::new() {
-        let home = dirs.home_dir().to_string_lossy().to_string();
-        // `/` is a real home for some service accounts and containers.
-        // Replacing it would rewrite every slash in the report
-        // ("Panic at src<home>bugreport.rs"), so skip anything that short.
-        if home.len() > 1 {
-            out = out.replace(&home, "<home>");
-            if let Some(name) = std::path::Path::new(&home)
-                .file_name()
-                .and_then(|n| n.to_str())
-            {
-                if name.len() >= 3 {
-                    out = replace_whole_word(&out, name, "<user>");
-                }
-            }
+    // `/` is a real home for some service accounts and containers.
+    // Replacing it would rewrite every slash in the report
+    // ("Panic at src<home>bugreport.rs"), so skip anything that short.
+    if home.len() <= 1 {
+        return out;
+    }
+    for spelling in [
+        home.to_string(),
+        home.replace('\\', "/"),
+        home.replace('/', "\\"),
+    ] {
+        out = replace_ascii_case_insensitive(&out, &spelling, "<home>");
+    }
+    let folder = std::path::Path::new(&home.replace('\\', "/"))
+        .file_name()
+        .and_then(|n| n.to_str())
+        .map(str::to_string);
+    for name in folder.iter().chain(accounts) {
+        if name.len() >= 3 {
+            out = replace_whole_word(&out, name, "<user>");
         }
     }
+    out
+}
+
+/// `str::replace`, ignoring ASCII letter case.
+fn replace_ascii_case_insensitive(haystack: &str, needle: &str, with: &str) -> String {
+    if needle.is_empty() {
+        return haystack.to_string();
+    }
+    // ASCII lowering keeps every byte where it was, so an index into the
+    // lowered copy is an index into the original.
+    let lower = haystack.to_ascii_lowercase();
+    let needle = needle.to_ascii_lowercase();
+    let mut out = String::with_capacity(haystack.len());
+    let mut at = 0;
+    while let Some(hit) = lower[at..].find(&needle) {
+        out.push_str(&haystack[at..at + hit]);
+        out.push_str(with);
+        at += hit + needle.len();
+    }
+    out.push_str(&haystack[at..]);
     out
 }
 
@@ -134,20 +180,25 @@ fn replace_whole_word(haystack: &str, needle: &str, with: &str) -> String {
         None => true,
         Some(c) => !c.is_alphanumeric() && c != '_',
     };
+    // Account names ignore case on Windows; over-redaction is the safe side.
+    let lower = haystack.to_ascii_lowercase();
+    let needle_lower = needle.to_ascii_lowercase();
     let mut out = String::with_capacity(haystack.len());
-    let mut rest = haystack;
-    while let Some(hit) = rest.find(needle) {
-        let before = rest[..hit].chars().next_back();
-        let after = rest[hit + needle.len()..].chars().next();
-        out.push_str(&rest[..hit]);
+    let mut at = 0;
+    while let Some(hit) = lower[at..].find(&needle_lower) {
+        let start = at + hit;
+        let end = start + needle.len();
+        let before = haystack[..start].chars().next_back();
+        let after = haystack[end..].chars().next();
+        out.push_str(&haystack[at..start]);
         if bounded(before) && bounded(after) {
             out.push_str(with);
         } else {
-            out.push_str(needle);
+            out.push_str(&haystack[start..end]);
         }
-        rest = &rest[hit + needle.len()..];
+        at = end;
     }
-    out.push_str(rest);
+    out.push_str(&haystack[at..]);
     out
 }
 
@@ -521,18 +572,33 @@ fn gmail_url(subject: &str, body: &str) -> String {
     )
 }
 
-/// The scheme allowlist. Only the two shapes this module builds are openable:
-/// a `file:` or `javascript:` URL handed to the OS handler is a way out of the
-/// webview's sandbox, and a control character is a way to smuggle a second
-/// argument past a handler that re-parses the string.
+/// The destination allowlist. Only the app's own places open: its repository,
+/// its site, the report address and Gmail's compose form (Gemini's review,
+/// S-4). A `file:` or `javascript:` URL handed to the OS handler is a way out
+/// of the webview's sandbox, any other site is a way to send the user where
+/// the app never meant to, and a control character, a space, a quote or a
+/// backtick is a way to smuggle a second argument past a handler that
+/// re-parses the string. Every URL this module builds is percent-encoded, so
+/// none of those characters is ever legitimately present.
 fn vet_url(url: &str) -> Result<(), String> {
-    if !(url.starts_with("https://") || url.starts_with("mailto:")) {
-        return Err("refusing to open a non-https/mailto URL".into());
-    }
-    if url.chars().any(char::is_control) {
+    if url
+        .chars()
+        .any(|c| c.is_control() || c.is_whitespace() || matches!(c, '"' | '\'' | '`'))
+    {
         return Err("invalid URL".into());
     }
-    Ok(())
+    let in_repo = url
+        .strip_prefix(REPO)
+        .is_some_and(|rest| rest.is_empty() || rest.starts_with(['/', '?', '#']));
+    let own = in_repo
+        || url.starts_with(SITE)
+        || url.starts_with(&format!("{GMAIL_COMPOSE}&"))
+        || url.starts_with(&format!("mailto:{REPORT_EMAIL}?"));
+    if own {
+        Ok(())
+    } else {
+        Err("refusing to open a URL that is not one of the app's own".into())
+    }
 }
 
 /// Hand a vetted URL to the OS default handler, as a **single argv entry** —
@@ -747,6 +813,16 @@ pub fn arm_test_crash(args: &[String]) {
 mod tests {
     use super::*;
 
+    /// S-10 (Gemini, 2026-12-01): the home path is redacted whatever its
+    /// slashes or letter case, and so is an account name that differs from the
+    /// home folder's own name.
+    #[test]
+    fn scrub_redacts_every_spelling_of_the_home_path() {
+        let text = "a C:/Users/Miken/x b c:\\users\\miken\\y c MIKEN d mlogin e max_offset";
+        let out = scrub_with(text, "C:\\Users\\miken", &["mlogin".to_string()]);
+        assert_eq!(out, "a <home>/x b <home>\\y c <user> d <user> e max_offset");
+    }
+
     #[test]
     fn scrub_redacts_home_and_username() {
         // Whatever the real home is, scrubbing must remove it.
@@ -957,6 +1033,37 @@ mod tests {
         assert!(vet_url("https://ok.example/\npayload").is_err());
         assert!(vet_url("https://ok.example/\r\nBcc: x").is_err());
         assert!(vet_url("mailto:a@b.example\u{0}").is_err());
+    }
+
+    /// S-4 (Gemini, 2026-12-01): only the app's own destinations open: its
+    /// repository, its site, the report address and Gmail's compose form. Any
+    /// other site or address is refused, and so is a space, a quote or a
+    /// backtick, which a re-parsing OS handler could split on.
+    #[test]
+    fn open_url_opens_only_the_apps_own_destinations() {
+        for ok in [
+            "https://github.com/MikesRuthless12/freally-teleprompt",
+            "https://github.com/MikesRuthless12/freally-teleprompt/issues/new?title=x",
+            "https://mikesruthless12.github.io/freally-teleprompt/",
+            "mailto:freallyproducts@gmail.com?subject=hi&body=",
+            &gmail_url("subject", "body"),
+            &mailto_url("subject", "body"),
+        ] {
+            assert!(vet_url(ok).is_ok(), "{ok}");
+        }
+        for bad in [
+            "https://evil.example/",
+            "https://github.com/someone-else/repo",
+            "https://github.com/MikesRuthless12/freally-teleprompt-lookalike",
+            "https://mikesruthless12.github.io/another-site/",
+            "mailto:someone@else.example?subject=x",
+            "mailto:freallyproducts@gmail.com.evil.example?subject=x",
+            "https://github.com/MikesRuthless12/freally-teleprompt/a b",
+            "https://github.com/MikesRuthless12/freally-teleprompt/\"x",
+            "https://github.com/MikesRuthless12/freally-teleprompt/`x",
+        ] {
+            assert!(vet_url(bad).is_err(), "{bad}");
+        }
     }
 
     /// Everything this module builds must pass its own gate.

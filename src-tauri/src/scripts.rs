@@ -170,14 +170,43 @@ pub fn read_current(name: &str) -> Result<String, String> {
     read_in(&scripts_dir(), name)
 }
 
+/// Read at most `MAX_BYTES` from `reader` as UTF-8; more is "too large".
+///
+/// The cap is enforced on the bytes actually read, so a file that grows after
+/// its metadata was checked cannot slip past it (Gemini's review, S-7).
+fn read_capped(reader: impl io::Read, name: &str) -> Result<String, String> {
+    use io::Read as _;
+    let mut bytes = Vec::new();
+    reader
+        .take(MAX_BYTES as u64 + 1)
+        .read_to_end(&mut bytes)
+        .map_err(|err| format!("could not read {name}: {err}"))?;
+    if bytes.len() > MAX_BYTES {
+        return Err(format!("{name} is too large to open"));
+    }
+    String::from_utf8(bytes).map_err(|err| format!("could not read {name}: {err}"))
+}
+
 /// Read a script's text.
 fn read_in(dir: &Path, name: &str) -> Result<String, String> {
     let path = path_in(dir, name)?;
-    let meta = fs::metadata(&path).map_err(|err| format!("could not open {name}: {err}"))?;
+    // Windows will not open a folder at all, so say what it is first.
+    if path.is_dir() {
+        return Err(format!("{name} is not a file"));
+    }
+    let file = fs::File::open(&path).map_err(|err| format!("could not open {name}: {err}"))?;
+    // Judge the file that was opened, not the path: a folder, a pipe or a
+    // device under a script's name is refused before anything reads from it.
+    let meta = file
+        .metadata()
+        .map_err(|err| format!("could not open {name}: {err}"))?;
+    if !meta.is_file() {
+        return Err(format!("{name} is not a file"));
+    }
     if meta.len() as usize > MAX_BYTES {
         return Err(format!("{name} is too large to open"));
     }
-    let text = fs::read_to_string(&path).map_err(|err| format!("could not read {name}: {err}"))?;
+    let text = read_capped(file, name)?;
     // Drop a leading byte-order mark.
     //
     // Windows Notepad still writes "UTF-8 with BOM" and `read_to_string` keeps
@@ -305,6 +334,28 @@ pub fn scripts_delete(app: tauri::AppHandle, name: String) -> Result<(), String>
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// S-7 (Gemini, 2026-12-01): the size cap holds on what is actually read,
+    /// not only on what the file's metadata said a moment earlier.
+    #[test]
+    fn reading_stops_at_the_cap_whatever_the_metadata_said() {
+        let at_cap = vec![b'a'; MAX_BYTES];
+        assert_eq!(read_capped(&at_cap[..], "s").unwrap().len(), MAX_BYTES);
+        let over = vec![b'a'; MAX_BYTES + 1];
+        assert!(read_capped(&over[..], "s")
+            .unwrap_err()
+            .contains("too large"));
+    }
+
+    /// A folder (or anything else that is not a regular file) under a script's
+    /// name is refused with a clear message, before anything reads from it.
+    #[test]
+    fn something_that_is_not_a_file_is_refused() {
+        let dir = std::env::temp_dir().join(format!("ft-scripts-notfile-{}", std::process::id()));
+        let _ = fs::create_dir_all(dir.join(format!("Folder.{EXT}")));
+        let err = read_in(&dir, "Folder").unwrap_err();
+        assert!(err.contains("not a file"), "{err}");
+    }
 
     /// The whole security surface of this module, exercised on the shapes that
     /// actually get people: separators, traversal, devices, and control bytes.

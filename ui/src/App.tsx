@@ -51,6 +51,7 @@ import { DEFAULT_BEATS_PER_BAR } from "./lib/tempo";
 import { fmtTime } from "./lib/time";
 import { readAloud, stopReading } from "./lib/tts";
 import { useOffsetReader } from "./lib/useReadClock";
+import { makeAutosave } from "./lib/autosave";
 import { useRehearsal } from "./lib/useRehearsal";
 import { useTeleprompter } from "./lib/useTeleprompter";
 import { AboutDialog } from "./panels/About";
@@ -486,16 +487,20 @@ export default function App() {
   // -- the editor + autosave (FT-10/FT-11) -----------------------------------
   // Edits go to the engine immediately (so the preview and the projector show
   // them as they are typed) and to disk on a debounce.
-  const saveTimer = useRef<number | null>(null);
+  // The waiting save follows its script: a delete drops it, a rename moves
+  // it, and opening another script or the window going writes it at once
+  // (`lib/autosave.ts`, Gemini's review, B-3).
+  const autosave = useRef(
+    makeAutosave((name, text) => {
+      scriptsSave(name, text)
+        .then(() => setSaveError(null))
+        .catch((err) => setSaveError(String(err)));
+    }, AUTOSAVE_MS),
+  ).current;
   const onScriptChange = (next: string) => {
     void teleprompterSetScript(next).catch(() => undefined);
     if (!currentScript) return; // an unsaved scratch script has nowhere to go
-    if (saveTimer.current !== null) window.clearTimeout(saveTimer.current);
-    saveTimer.current = window.setTimeout(() => {
-      scriptsSave(currentScript, next)
-        .then(() => setSaveError(null))
-        .catch((err) => setSaveError(String(err)));
-    }, AUTOSAVE_MS);
+    autosave.edit(currentScript, next);
   };
 
   // -- dictation (FT-33) -----------------------------------------------------
@@ -583,12 +588,14 @@ export default function App() {
     setVoiceError(null);
     dictationStart().catch((err) => setVoiceError(String(err)));
   };
-  useEffect(
-    () => () => {
-      if (saveTimer.current !== null) window.clearTimeout(saveTimer.current);
-    },
-    [],
-  );
+  // The window going writes the waiting edit, never drops it.
+  useEffect(() => {
+    window.addEventListener("pagehide", autosave.flush);
+    return () => {
+      window.removeEventListener("pagehide", autosave.flush);
+      autosave.flush();
+    };
+  }, [autosave]);
 
   // -- the binding table (FT-M04 / FT-M13 / FT-M16) ---------------------------
   //
@@ -1154,11 +1161,18 @@ export default function App() {
         currentName={currentScript}
         onClose={() => setLibraryOpen(false)}
         onOpened={(name) => {
+          autosave.flush();
           setCurrentScript(name);
           setSaveError(null);
         }}
-        onRenamed={(from, to) => setCurrentScript((c) => (c === from ? to : c))}
-        onDeleted={(name) => setCurrentScript((c) => (c === name ? null : c))}
+        onRenamed={(from, to) => {
+          autosave.renamed(from, to);
+          setCurrentScript((c) => (c === from ? to : c));
+        }}
+        onDeleted={(name) => {
+          autosave.deleted(name);
+          setCurrentScript((c) => (c === name ? null : c));
+        }}
       />
 
       {/* Document import (FT-M01). Creates a NEW script rather than replacing
@@ -1168,6 +1182,7 @@ export default function App() {
         open={importOpen}
         onClose={() => setImportOpen(false)}
         onImported={(name) => {
+          autosave.flush();
           setCurrentScript(name);
           setSaveError(null);
         }}

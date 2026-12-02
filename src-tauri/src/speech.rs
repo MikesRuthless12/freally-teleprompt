@@ -181,9 +181,16 @@ pub fn dictation_start(
 }
 
 /// Stop dictating and release the microphone.
+///
+/// Joined off the window's thread. Synchronous, the command ran on it, and
+/// the join waited for the worker to come out of a microphone read or a Vosk
+/// decode, freezing the window and every command behind it (Gemini's review,
+/// B-4).
 #[tauri::command]
-pub fn dictation_stop(state: State<'_, DictationState>) {
-    state.session.stop();
+pub async fn dictation_stop(app: AppHandle) -> Result<(), String> {
+    tauri::async_runtime::spawn_blocking(move || app.state::<DictationState>().session.stop())
+        .await
+        .map_err(|e| e.to_string())
 }
 
 /// The dictation loop — recognise freely and emit the text.

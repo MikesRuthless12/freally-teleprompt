@@ -267,6 +267,19 @@ export function SettingsDialog({
   }
 
   const patch = (fields: Partial<Settings>) => setDraft((d) => ({ ...d, ...fields }));
+
+  // The skip-words box keeps exactly what is typed; the draft holds the list
+  // made from it. Split and trimmed on every keystroke, the box swallowed
+  // Enter and a space at the end of a line (Gemini's review, B-2). Made
+  // again from the list when the list changes another way (Restore
+  // Defaults, Cancel, opening again).
+  const [skipText, setSkipText] = useState(() => draft.skipWords.join("\n"));
+  useEffect(() => {
+    setSkipText((text) =>
+      sameWords(skipWordsOf(text), draft.skipWords) ? text : draft.skipWords.join("\n"),
+    );
+  }, [draft.skipWords]);
+
   const patchLook = (fields: Partial<Look>) =>
     setDraft((d) => ({ ...d, look: { ...d.look, ...fields } }));
 
@@ -651,19 +664,11 @@ export function SettingsDialog({
                     rows={4}
                     className={`${FIELD} resize-y font-mono`}
                     placeholder={t("settings-skip-words-placeholder")}
-                    value={draft.skipWords.join("\n")}
-                    onChange={(e) =>
-                      patch({
-                        skipWords: e.target.value
-                          .split("\n")
-                          // Blank lines are not keywords — and an all-blank
-                          // list must come out empty, not as one empty string,
-                          // which would match nothing but would look like a
-                          // configured keyword in the settings file.
-                          .map((word) => word.trim())
-                          .filter((word) => word !== ""),
-                      })
-                    }
+                    value={skipText}
+                    onChange={(e) => {
+                      setSkipText(e.target.value);
+                      patch({ skipWords: skipWordsOf(e.target.value) });
+                    }}
                   />
                 </Section>
 
@@ -924,4 +929,19 @@ export function SettingsDialog({
       </div>
     </ModalShell>
   );
+}
+
+/** The skip words a box's text holds: one per line, trimmed. Blank lines are
+ *  not keywords, and an all-blank list comes out empty, not as one empty
+ *  string, which would match nothing but would look like a configured
+ *  keyword in the settings file. */
+function skipWordsOf(text: string): string[] {
+  return text
+    .split("\n")
+    .map((word) => word.trim())
+    .filter((word) => word !== "");
+}
+
+function sameWords(a: string[], b: string[]): boolean {
+  return a.length === b.length && a.every((word, i) => word === b[i]);
 }

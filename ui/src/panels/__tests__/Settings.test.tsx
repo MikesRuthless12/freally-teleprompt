@@ -224,3 +224,27 @@ describe("SettingsDialog — FT-50", () => {
     expect(tabs[0]).toHaveAttribute("id", "settings-tab-appearance");
   });
 });
+
+// Gemini's review, B-2 (2026-12-01): the skip-words box split, trimmed and
+// dropped blank lines on every keystroke, so Enter and a space typed at the
+// end of a line vanished before the next character came. It keeps what is
+// typed, and makes the list on Apply.
+describe("SettingsDialog — the skip-words box", () => {
+  beforeEach(() => {
+    settingsSet.mockReset();
+    settingsSet.mockResolvedValue(undefined);
+  });
+
+  it("keeps Enter and spaces while typing, and makes the list on Apply", () => {
+    renderDialog(true);
+    fireEvent.click(screen.getByRole("tab", { name: "Timing" }));
+    const box = screen.getByTestId("settings-skip-words") as HTMLTextAreaElement;
+    fireEvent.change(box, { target: { value: "Chorus\n" } });
+    expect(box.value).toBe("Chorus\n");
+    fireEvent.change(box, { target: { value: "Chorus\nstage " } });
+    expect(box.value).toBe("Chorus\nstage ");
+    fireEvent.change(box, { target: { value: "Chorus\nstage note\n\n" } });
+    fireEvent.click(screen.getByRole("button", { name: "Apply" }));
+    expect(settingsSet.mock.calls[0][0].skipWords).toEqual(["Chorus", "stage note"]);
+  });
+});

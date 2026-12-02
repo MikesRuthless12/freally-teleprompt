@@ -30,6 +30,8 @@ import { existsSync, mkdirSync, statSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
+import { isDropped } from "../ui/scripts/dropped-words.mjs";
+
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const CACHE = join(ROOT, ".dict-cache");
 const OUT = join(ROOT, "ui/src/dict");
@@ -197,8 +199,9 @@ async function build(locale, code) {
     if (phrases.size > PRUNE_AT) prune(phrases);
   });
 
-  const wordList = top(words, MIN_WORD_FREQ, WORD_TARGET);
-  const phraseList = top(phrases, MIN_PHRASE_FREQ, PHRASE_TARGET);
+  // The owner's dropped words (dropped-words.mjs) never reach a table.
+  const wordList = top(words, MIN_WORD_FREQ, WORD_TARGET).filter((w) => !isDropped(w));
+  const phraseList = top(phrases, MIN_PHRASE_FREQ, PHRASE_TARGET).filter((p) => !isDropped(p));
 
   // Japanese and Chinese never reach suggest.ts's phrase path: it only fires
   // when the caret sits after whitespace, and these languages are typed without

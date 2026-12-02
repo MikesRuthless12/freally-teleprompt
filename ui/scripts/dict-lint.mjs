@@ -19,6 +19,8 @@ import { readdirSync, readFileSync, statSync } from "node:fs";
 import { dirname, join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 
+import { isDropped } from "./dropped-words.mjs";
+
 const UI = join(dirname(fileURLToPath(import.meta.url)), "..");
 const LOCALES_DIR = join(UI, "src/i18n/locales");
 const DICT_DIR = join(UI, "src/dict");
@@ -85,6 +87,13 @@ for (const code of locales) {
       fail.push(
         `${shown}: "${key}" contains a non-lowercase entry (${JSON.stringify(cased)}) — ` +
           `lookups lowercase the typed text, so it could never match`,
+      );
+    }
+    const dropped = list.filter((s) => typeof s === "string" && isDropped(s)).length;
+    if (dropped) {
+      fail.push(
+        `${shown}: "${key}" holds ${dropped} entr${dropped === 1 ? "y" : "ies"} the owner asked out ` +
+          `of every table (see dropped-words.mjs)`,
       );
     }
     rows.push({ code, key, total: list.length, usable: usable.length });

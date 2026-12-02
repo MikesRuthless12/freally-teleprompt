@@ -121,8 +121,16 @@ export function TeleprompterScroller({
   // character span and cleared the colour on all of them before re-lighting a
   // few — defeating the delta update the whole loop is built around.
   const overrideRef = useRef(overrideOffset);
+  // The frame writer of the effect below, for the effect here to call.
+  const writeRef = useRef<(() => void) | null>(null);
   useEffect(() => {
     overrideRef.current = overrideOffset;
+    // Read-aloud moves by changing this value (at most once a frame while it
+    // speaks), so each change is drawn once, here. It used to keep a frame
+    // loop running for as long as the mode was ticked, 60 FPS while nothing
+    // was spoken at all (Gemini's review, O-1; the fleet's "nothing moves
+    // while idle").
+    if (overrideOffset !== undefined) writeRef.current?.();
   }, [overrideOffset]);
   // Whether an override is ACTIVE — a plain boolean so the effect below can
   // depend on the mode without depending on the value.
@@ -208,12 +216,14 @@ export function TeleprompterScroller({
       }
       litCountRef.current = litCount;
     };
-    // Animate whenever something is moving: the shared scroll while playing, or
-    // read-aloud's own offset, which the ref above feeds in.
-    const animating = overriding || state.playing;
-    if (!animating) {
+    // Animate only while the shared scroll plays. Read-aloud's offset is drawn
+    // by the effect above, once per change, through `writeRef`.
+    writeRef.current = write;
+    if (!state.playing) {
       write();
-      return;
+      return () => {
+        writeRef.current = null;
+      };
     }
     let raf = 0;
     const step = () => {
@@ -221,7 +231,10 @@ export function TeleprompterScroller({
       raf = requestAnimationFrame(step);
     };
     raf = requestAnimationFrame(step);
-    return () => cancelAnimationFrame(raf);
+    return () => {
+      writeRef.current = null;
+      cancelAnimationFrame(raf);
+    };
   }, [
     state.playing,
     state.offset,

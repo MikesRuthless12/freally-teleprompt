@@ -10,7 +10,10 @@
 # SKIP_BUILD=1 means the caller already produced a Linux binary. CI builds it
 # natively on the runner and this image shares that glibc on purpose, so the
 # build is not repeated.
-set -u
+# pipefail: the build is piped through `tail`, and without it a failed build
+# exited 0 and the screenshot ran on a stale binary, or none (Gemini's review,
+# B-21). Everything after the build that may fail is guarded with `||`.
+set -euo pipefail
 
 cd /work
 

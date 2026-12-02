@@ -20,11 +20,10 @@ import type { EulaStatus, Settings, StoredBinding } from "./api/types";
 import { AUTO_LOCALE, resolveAutocompleteLocale } from "./i18n/locales";
 import { applySettingsToDocument, getLocale, initLocale, useT } from "./i18n/t";
 import { CaesuraEditor, type CaesuraEditorHandle } from "./components/CaesuraEditor";
-import { MarkerJump } from "./components/MarkerJump";
+import { PreviewColumn } from "./components/PreviewColumn";
 import { anyModalOpen } from "./components/modalStack";
 import { BUTTON, ERROR_LINE } from "./components/styles";
 import { PaceWarning } from "./components/PaceWarning";
-import { TempoReadout } from "./components/TempoReadout";
 import { ResizeEdges, TitleBar } from "./components/TitleBar";
 import { Transport } from "./components/Transport";
 import {
@@ -38,6 +37,7 @@ import { timeAtOffset, timedRegions, visibleChars } from "./lib/caesura";
 import { steppedOffset } from "./lib/step";
 import { type Match, findMatches, replaceAll } from "./lib/find";
 import { adjacentMarker, markers as findMarkers } from "./lib/markers";
+import { createOffsetStore } from "./lib/offsetStore";
 import { Metronome } from "./lib/metronome";
 import type { Sample } from "./lib/rehearsal";
 import { scriptStats } from "./lib/stats";
@@ -65,7 +65,6 @@ import { RehearsalReport } from "./panels/Rehearsal";
 import { ScriptLibrary } from "./panels/ScriptLibrary";
 import { SettingsDialog } from "./panels/Settings";
 import { Shortcuts } from "./panels/Shortcuts";
-import { TeleprompterScroller, TeleprompterSeekBar } from "./panels/Teleprompter";
 import { TourDialog } from "./panels/Tour";
 import { UpdatesDialog } from "./panels/Updates";
 
@@ -79,7 +78,7 @@ const AUTOSAVE_MS = 800;
  * and the seek bar under it. Every control drives the **shared** engine state,
  * so the projector (FT-12) and the LAN mirror follow from one broadcast — with
  * exactly one deliberate exception: read-aloud (FT-16) is a preview-local mode
- * that drives a local `raOffset` and never touches the shared scroll.
+ * that drives a local offset (`raStore`) and never touches the shared scroll.
  *
  * The shell owns the dialog slot on launch, because the order matters: a crash
  * report waiting from the last run is shown, and the update check is skipped
@@ -335,17 +334,16 @@ export default function App() {
   // -- read aloud (FT-16) ----------------------------------------------------
   // A preview-only MODE: never the projector, never the shared scroll state.
   // When on, the transport and the seek drive the speech and the highlight
-  // follows the spoken word via `raOffset`. `engaged` (play pressed, until stop
+  // follows the spoken word via `raStore`. `engaged` (play pressed, until stop
   // or the end) disables the checkbox so it cannot be flipped mid-speech.
   const [readAloudMode, setReadAloudMode] = useState(false);
   const [engaged, setEngaged] = useState(false);
   const [speaking, setSpeaking] = useState(false);
-  const [raOffset, setRaOffsetState] = useState(0);
-  const raOffsetRef = useRef(0);
-  const setRaOffset = (o: number) => {
-    raOffsetRef.current = o;
-    setRaOffsetState(o);
-  };
+  // Held outside React state: it moves up to 60 times a second while it
+  // speaks, and as App's state it re-rendered the whole window for each
+  // move. Only the preview column subscribes (Gemini's review, O-5).
+  const [raStore] = useState(() => createOffsetStore(0));
+  const setRaOffset = raStore.set;
   const [seekNonce, setSeekNonce] = useState(0);
 
   // Start / restart speech when the read engages, the user seeks (nonce), or the
@@ -361,14 +359,26 @@ export default function App() {
           setSpeaking(false);
           setEngaged(false);
         },
-        raOffsetRef.current,
+        raStore.get(),
         (off) => setRaOffset(off),
         caesuras,
         skips,
       );
     }, 100);
     return () => window.clearTimeout(id);
-  }, [readAloudMode, speaking, seekNonce, state.speed, state.script, caesuras, skips]);
+    // `raStore` and its `set` never change (the store is made once); listed so
+    // the effect's reads are all declared.
+  }, [
+    readAloudMode,
+    speaking,
+    seekNonce,
+    state.speed,
+    state.script,
+    caesuras,
+    skips,
+    raStore,
+    setRaOffset,
+  ]);
 
   // Stop speech when the mode turns off, and on unmount.
   useEffect(() => {
@@ -386,7 +396,7 @@ export default function App() {
   const raPlayPause = () => {
     // Parked at the very end (finished, or seeked there)? Play restarts from the
     // top automatically — no need to hit Stop first.
-    const atEnd = raOffsetRef.current >= visibleChars(state.script) - 0.5;
+    const atEnd = raStore.get() >= visibleChars(state.script) - 0.5;
     if (!engaged) {
       if (atEnd) setRaOffset(0);
       setEngaged(true);
@@ -411,11 +421,13 @@ export default function App() {
   // Stable, because `seek` below depends on it and the scroller keys a native
   // wheel listener on `seek`'s identity — a fresh closure per render would tear
   // that listener down and re-attach it on every keystroke.
-  const raSeek = useCallback((o: number) => {
-    raOffsetRef.current = o;
-    setRaOffsetState(o);
-    setSeekNonce((n) => n + 1);
-  }, []);
+  const raSeek = useCallback(
+    (o: number) => {
+      raStore.set(o);
+      setSeekNonce((n) => n + 1);
+    },
+    [raStore],
+  );
 
   const seek = useCallback(
     (offset: number) => (readAloudMode ? raSeek(offset) : control("seek", offset)),
@@ -620,7 +632,6 @@ export default function App() {
   // Declared HERE rather than beside the render that consumes it because
   // `runCommand` needs it too: the marker hotkeys must jump from the position
   // the operator can actually see.
-  const scrollOverride: number | undefined = readAloudMode ? raOffset : undefined;
 
   const runCommand = (command: CommandId) => {
     // Only the commands this window can answer DIFFERENTLY are spelled out.
@@ -645,7 +656,7 @@ export default function App() {
         // As the on-screen step buttons: read-aloud's own offset (B-9).
         if (readAloudMode) {
           const direction = command === "stepForward" ? 1 : -1;
-          return raSeek(steppedOffset(raOffsetRef.current, undefined, totalChars, direction));
+          return raSeek(steppedOffset(raStore.get(), undefined, totalChars, direction));
         }
         break;
       case "nextMarker":
@@ -656,7 +667,7 @@ export default function App() {
         // "which marker follows offset 0?" and restarted the speech from the
         // top however far through it was. Clicking and pressing must answer the
         // same question.
-        const from = scrollOverride ?? offsetNow();
+        const from = readAloudMode ? raStore.get() : offsetNow();
         const target = adjacentMarker(markers, from, command === "nextMarker" ? 1 : -1);
         // Null at either end of the script. Leaving the scroll alone is the
         // honest answer — jumping to the top on "previous" would be a silent,
@@ -966,12 +977,12 @@ export default function App() {
             // the speech stayed where it was (Gemini's review, B-9).
             onStepBack={(step) =>
               readAloudMode
-                ? raSeek(steppedOffset(raOffsetRef.current, step, totalChars, -1))
+                ? raSeek(steppedOffset(raStore.get(), step, totalChars, -1))
                 : control("stepBack", step)
             }
             onStepForward={(step) =>
               readAloudMode
-                ? raSeek(steppedOffset(raOffsetRef.current, step, totalChars, 1))
+                ? raSeek(steppedOffset(raStore.get(), step, totalChars, 1))
                 : control("stepForward", step)
             }
             onSlower={() => control("slower")}
@@ -1107,52 +1118,22 @@ export default function App() {
               <PaceWarning
                 state={state}
                 caesuras={caesuras}
-                elapsedSec={rehearsal.elapsedSec}
+                startedAtMs={rehearsal.startedAtMs}
                 startReadSec={rehearsal.startReadSec}
               />
             )}
           </div>
         </section>
 
-        {/* No "Preview" caption: a black scrolling script beside an editor does
-            not need to be labelled as the preview. */}
-        <section className="flex min-h-0 flex-col gap-2">
-          <div className="min-h-0 flex-1 overflow-hidden rounded-md border border-white/10">
-            <TeleprompterScroller state={state} onSeek={seek} overrideOffset={scrollOverride} />
-          </div>
-          {/* The jump list (FT-M05) and musical time, over the scrubber they
-              both refer to. Each appears only when it has something to say —
-              markers when the script has any, the tempo readout when the
-              operator is working to one. */}
-          {(markers.length > 0 || tempoShown) && (
-            <div className="flex items-center justify-between gap-2">
-              <MarkerJump
-                markers={markers}
-                state={state}
-                caesuras={caesuras}
-                overrideOffset={scrollOverride}
-                onSeek={seek}
-              />
-              <div className="flex-1" />
-              {tempoShown && (
-                <TempoReadout
-                  state={state}
-                  caesuras={caesuras}
-                  bpm={displayBpm}
-                  beatsPerBar={beatsPerBar}
-                />
-              )}
-            </div>
-          )}
-          <TeleprompterSeekBar
-            state={state}
-            caesuras={caesuras}
-            onSeek={seek}
-            overrideOffset={scrollOverride}
-            bars={tempoShown ? { bpm: displayBpm, beatsPerBar } : undefined}
-            markers={markers}
-          />
-        </section>
+        <PreviewColumn
+          state={state}
+          caesuras={caesuras}
+          markers={markers}
+          onSeek={seek}
+          readAloudMode={readAloudMode}
+          readAloudOffset={raStore}
+          tempo={tempoShown ? { bpm: displayBpm, beatsPerBar } : null}
+        />
       </main>
 
       {settings && (

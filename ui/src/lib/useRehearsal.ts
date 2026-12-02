@@ -42,12 +42,18 @@ export type Rehearsal = {
    * for the report, which is exactly once per rehearsal.
    */
   snapshot: () => Sample[];
-  /** Wall-clock seconds since the rehearsal began — pauses included. */
-  elapsedSec: number;
+  /**
+   * When the rehearsal began, on `performance.now()`'s clock (0 before it
+   * has). Set once; the pace warning counts the wall-clock time from it
+   * itself. The elapsed seconds used to be state here, set four times a
+   * second, so a rehearsal re-rendered the whole operator window four times a
+   * second (Gemini's review, O-5).
+   */
+  startedAtMs: number;
   /**
    * Where the read was, on its own clock, when the rehearsal began.
    *
-   * The pace warning needs it: `elapsedSec` counts from the toggle, and the
+   * The pace warning needs it: the stopwatch counts from the toggle, and the
    * read clock counts from the top of the script. Subtracting one from the
    * other is only meaningful once both are measured from the same instant —
    * without this, starting a rehearsal 60 seconds into a take reported "ahead
@@ -65,13 +71,13 @@ export function useRehearsal(
   active: boolean,
 ): Rehearsal {
   const samples = useRef<Sample[]>([]);
-  const [elapsedSec, setElapsedSec] = useState(0);
+  const [startedAtMs, setStartedAtMs] = useState(0);
   const [startReadSec, setStartReadSec] = useState(0);
   /**
    * Whether anything has been recorded. Real state, not `startedAt.current !==
    * null` read during render — a ref read that way is not reactive, and the
-   * very first tick sets `elapsedSec` to 0 when it is already 0, so React bails
-   * out of the render and the caller never sees it change. `phaseA.spec.ts`
+   * very first tick used to set the elapsed time to 0 when it was already 0,
+   * so React bailed out of the render and the caller never saw it change. `phaseA.spec.ts`
    * caught that as a report that refused to open.
    */
   const [started, setStarted] = useState(false);
@@ -107,7 +113,7 @@ export function useRehearsal(
    */
   useEffect(() => {
     if (!active) return;
-    // Refs only. The observable state that goes with them — `elapsedSec`,
+    // Refs only. The observable state that goes with them — `startedAtMs`,
     // `startReadSec`, `started` — is rewritten by the sampler's very first
     // tick, which runs synchronously below; setting it here as well would be a
     // cascading render for nothing, and `react-hooks` says so.
@@ -136,8 +142,11 @@ export function useRehearsal(
       if (startedAt.current === null) {
         startedAt.current = now;
         // The read's clock at the instant the stopwatch started, so the two can
-        // be compared — see `startReadSec`.
+        // be compared — see `startReadSec`. The only state a tick sets, and
+        // only on the first: the ticks after it re-render nothing.
+        setStartedAtMs(now);
         setStartReadSec(read);
+        setStarted(true);
       }
       const at = (now - startedAt.current) / 1000;
       const { state: s, caesuras: holds } = live.current;
@@ -147,8 +156,6 @@ export function useRehearsal(
       // prompter can never disagree.
       const offset = liveOffset(0, Math.max(0, read), s.speed > 0 ? s.speed : 1, holds);
       if (samples.current.length < MAX_SAMPLES) samples.current.push({ atSec: at, offset });
-      setElapsedSec(at);
-      setStarted(true);
     };
     tick();
     const id = window.setInterval(tick, SAMPLE_MS);
@@ -156,5 +163,5 @@ export function useRehearsal(
   }, [active, state.playing, baseSec, state.countdownRemaining]);
 
   const snapshot = useCallback(() => samples.current.slice(), []);
-  return { snapshot, elapsedSec, startReadSec, started };
+  return { snapshot, startedAtMs, startReadSec, started };
 }

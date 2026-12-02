@@ -1,3 +1,5 @@
+import { useEffect, useState } from "react";
+
 import type { TeleprompterState } from "../api/types";
 import { useT } from "../i18n/t";
 import type { Caesura } from "../lib/caesura";
@@ -19,18 +21,22 @@ import { useReadClock } from "../lib/useReadClock";
 export function PaceWarning({
   state,
   caesuras,
-  /** Wall-clock seconds since the rehearsal began — pauses included. */
-  elapsedSec,
+  /** When the rehearsal began, on `performance.now()`'s clock. */
+  startedAtMs,
   /** Where the read was, on its own clock, when the rehearsal began. */
   startReadSec,
 }: {
   state: TeleprompterState;
   caesuras: Caesura[];
-  elapsedSec: number;
+  startedAtMs: number;
   startReadSec: number;
 }) {
   const t = useT();
   const readSec = useReadClock(state, caesuras, true);
+  // Wall-clock seconds since the rehearsal began, pauses included, on this
+  // component's own clock, so only this span re-renders as it counts (O-5).
+  // It ticks while paused too: a pause is exactly when a read runs long.
+  const elapsedSec = useSecondsSince(startedAtMs);
   // Both measured from the same instant. `elapsedSec` counts from the toggle
   // and the read clock counts from the top of the script, so subtracting one
   // from the other raw is only right when the rehearsal happened to start at
@@ -53,4 +59,19 @@ export function PaceWarning({
         : t("pace-ahead", { time: fmtTime(-drift) })}
     </span>
   );
+}
+
+/** How often the stopwatch moves: four times a second, as the recorder samples. */
+const STOPWATCH_MS = 250;
+
+/** Seconds since `sinceMs` (on `performance.now()`'s clock), kept current. */
+function useSecondsSince(sinceMs: number): number {
+  const [seconds, setSeconds] = useState(0);
+  useEffect(() => {
+    const read = () => setSeconds(Math.max(0, (performance.now() - sinceMs) / 1000));
+    read();
+    const id = window.setInterval(read, STOPWATCH_MS);
+    return () => window.clearInterval(id);
+  }, [sinceMs]);
+  return seconds;
 }

@@ -24,13 +24,12 @@
  *
  * Requires `bzip2` and `curl` on PATH (the Tatoeba exports are .tsv.bz2).
  */
-import { spawn } from "node:child_process";
-import { createInterface } from "node:readline";
-import { existsSync, mkdirSync, statSync, writeFileSync } from "node:fs";
+import { mkdirSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { isDropped } from "../ui/scripts/dropped-words.mjs";
+import { download as fetchExport, readSentences } from "./dict-io.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const CACHE = join(ROOT, ".dict-cache");
@@ -130,55 +129,8 @@ function top(map, floor, limit) {
 }
 
 async function download(code) {
-  const file = join(CACHE, `${code}_sentences.tsv.bz2`);
-  if (existsSync(file) && statSync(file).size > 0) return file;
   const url = `https://downloads.tatoeba.org/exports/per_language/${code}/${code}_sentences.tsv.bz2`;
-  process.stdout.write(`  fetching ${url}\n`);
-  await run("curl", ["-sSfL", "--max-time", "900", "-o", file, url]);
-  return file;
-}
-
-function run(cmd, args) {
-  return new Promise((resolve, reject) => {
-    const child = spawn(cmd, args, { stdio: ["ignore", "inherit", "inherit"] });
-    child.on("error", reject);
-    child.on("close", (code) =>
-      code === 0 ? resolve() : reject(new Error(`${cmd} exited ${code}`)),
-    );
-  });
-}
-
-/** Stream a .bz2 export through `bzip2 -dc`, one sentence per callback. */
-function readSentences(file, onSentence) {
-  return new Promise((resolve, reject) => {
-    const child = spawn("bzip2", ["-dc", file], { stdio: ["ignore", "pipe", "inherit"] });
-    child.on("error", (err) =>
-      reject(
-        err.code === "ENOENT"
-          ? new Error("bzip2 not found on PATH — needed to read the Tatoeba exports")
-          : err,
-      ),
-    );
-    const rl = createInterface({ input: child.stdout, crlfDelay: Infinity });
-    let seen = 0;
-    let capped = false;
-    rl.on("line", (line) => {
-      if (seen >= MAX_SENTENCES) {
-        capped = true;
-        return;
-      }
-      // Tatoeba TSV: id \t lang \t text
-      const text = line.slice(line.indexOf("\t", line.indexOf("\t") + 1) + 1);
-      if (text) {
-        seen++;
-        onSentence(text);
-      }
-    });
-    rl.on("close", () => resolve({ seen, capped }));
-    child.on("close", (code) => {
-      if (code !== 0) reject(new Error(`bzip2 exited ${code}`));
-    });
-  });
+  return fetchExport(url, join(CACHE, `${code}_sentences.tsv.bz2`));
 }
 
 async function build(locale, code) {
@@ -188,16 +140,20 @@ async function build(locale, code) {
   const unspaced = UNSPACED.has(locale);
   const glue = unspaced ? "" : " ";
 
-  const { seen, capped } = await readSentences(file, (text) => {
-    const toks = tokenize(text, locale);
-    for (const tok of toks) if (tok.length >= 2) bump(words, tok);
-    for (const n of PHRASE_SIZES) {
-      for (let i = 0; i + n <= toks.length; i++) {
-        bump(phrases, toks.slice(i, i + n).join(glue));
+  const { seen, capped } = await readSentences(
+    file,
+    (text) => {
+      const toks = tokenize(text, locale);
+      for (const tok of toks) if (tok.length >= 2) bump(words, tok);
+      for (const n of PHRASE_SIZES) {
+        for (let i = 0; i + n <= toks.length; i++) {
+          bump(phrases, toks.slice(i, i + n).join(glue));
+        }
       }
-    }
-    if (phrases.size > PRUNE_AT) prune(phrases);
-  });
+      if (phrases.size > PRUNE_AT) prune(phrases);
+    },
+    MAX_SENTENCES,
+  );
 
   // The owner's dropped words (dropped-words.mjs) never reach a table.
   const wordList = top(words, MIN_WORD_FREQ, WORD_TARGET).filter((w) => !isDropped(w));

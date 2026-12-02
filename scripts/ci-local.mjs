@@ -10,6 +10,7 @@
 //         (test:ui) · build (tsc --noEmit && vite build) · Playwright e2e
 //   Site: site:check (the site kit's build is current: docs/kit/build.mjs --check) ·
 //         site:no-downloads · site:test (node --test, no dependency)
+//   Dict: dict:test (the dictionary build's download and .bz2 reading; node --test)
 //   Tauri: debug compile smoke  (npm run tauri -- build --debug --no-bundle)
 //          + launch the built app and screenshot it (scripts/app-screenshot.mjs)
 //
@@ -131,6 +132,8 @@ if (!rustOnly) {
   step("site: check", "npm run site:check", repoRoot);
   step("site: no downloads", "npm run site:no-downloads", repoRoot);
   step("site: test", "npm run site:test", repoRoot);
+  // The dictionary build's download and archive reading (B-20).
+  step("dict: test", "npm run dict:test", repoRoot);
 }
 
 // Tauri debug compile smoke — a Rust build of the app, needs the UI (build) too.

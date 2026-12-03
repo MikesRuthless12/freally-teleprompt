@@ -143,6 +143,7 @@ fn main() {
             bugreport::bug_report_pending,
             bugreport::bug_report_build,
             bugreport::bug_report_clear_crash,
+            bugreport::bug_report_picture,
             bugreport::open_url,
         ]))
         .run(tauri::generate_context!())

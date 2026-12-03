@@ -182,6 +182,7 @@ eula-decline = Weigeren & afsluiten
 ## Problem report
 bug-title = Een probleem melden
 bug-intro = Er wordt niets automatisch verzonden. Jij bepaalt hoe je het verstuurt, en je kunt hieronder eerst de exacte tekst lezen.
+bug-picture-ready = Een afbeelding van dit venster staat op je klembord. Zodra de issue of de e-mail open is, druk je in de tekst op Ctrl+V (Cmd+V op een Mac) om hem toe te voegen.
 bug-crash-attached = Freally Teleprompt is de vorige keer onverwacht gestopt. De details staan hieronder.
 bug-what-happened = Wat is er gebeurd?
 bug-what-happened-placeholder = Wat was je aan het doen toen het misging?

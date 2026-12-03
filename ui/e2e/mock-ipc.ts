@@ -303,6 +303,7 @@ export async function mockTauri(page: Page, state: MockState = {}): Promise<void
       eula_accept: null,
       onboarding_set_seen: null,
       bug_report_pending: data.pendingCrash,
+      bug_report_picture: false,
       scripts_list: data.scripts,
       scripts_rename: null,
       scripts_delete: null,

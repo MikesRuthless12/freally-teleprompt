@@ -182,6 +182,7 @@ eula-decline = 拒绝并退出
 ## Problem report
 bug-title = 报告问题
 bug-intro = 不会自动发送任何内容。发送方式由你决定，你也可以先阅读下方将要发送的完整内容。
+bug-picture-ready = 此窗口的图片已在你的剪贴板中。打开议题或邮件后，在正文中按 Ctrl+V（Mac 上按 Cmd+V）即可添加。
 bug-crash-attached = Freally Teleprompt 上次意外停止运行。详细信息已附在下方。
 bug-what-happened = 发生了什么？
 bug-what-happened-placeholder = 出问题时你正在做什么？

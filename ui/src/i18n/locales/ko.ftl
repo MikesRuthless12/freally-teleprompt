@@ -182,6 +182,7 @@ eula-decline = 거부하고 종료
 ## Problem report
 bug-title = 문제 신고
 bug-intro = 자동으로 전송되는 내용은 없습니다. 보내는 방법은 직접 고르며, 보낼 내용을 아래에서 그대로 미리 읽어볼 수 있습니다.
+bug-picture-ready = 이 창의 사진이 클립보드에 있습니다. 이슈나 이메일이 열리면 본문에서 Ctrl+V(Mac에서는 Cmd+V)를 눌러 넣으세요.
 bug-crash-attached = 지난번에 Freally Teleprompt가 예기치 않게 종료되었습니다. 자세한 내용은 아래에 첨부했습니다.
 bug-what-happened = 무슨 일이 있었나요?
 bug-what-happened-placeholder = 문제가 생겼을 때 무엇을 하고 있었나요?

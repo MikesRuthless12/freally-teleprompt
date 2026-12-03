@@ -182,6 +182,7 @@ eula-decline = Reddet ve Çık
 ## Problem report
 bug-title = Sorun bildir
 bug-intro = Hiçbir şey otomatik olarak gönderilmez. Nasıl göndereceğinize siz karar verirsiniz ve gönderilecek metnin tamamını aşağıda önceden okuyabilirsiniz.
+bug-picture-ready = Bu pencerenin bir görüntüsü panonuzda. Sorun ya da e-posta açılınca metninde Ctrl+V'ye (Mac'te Cmd+V) basarak ekleyin.
 bug-crash-attached = Freally Teleprompt geçen sefer beklenmedik şekilde kapandı. Ayrıntılar aşağıda eklidir.
 bug-what-happened = Ne oldu?
 bug-what-happened-placeholder = Sorun ortaya çıktığında ne yapıyordunuz?

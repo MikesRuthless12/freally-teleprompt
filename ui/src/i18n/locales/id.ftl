@@ -182,6 +182,7 @@ eula-decline = Tolak & Keluar
 ## Problem report
 bug-title = Laporkan masalah
 bug-intro = Tidak ada yang dikirim secara otomatis. Anda yang memilih cara mengirimnya, dan Anda bisa membaca dulu teks lengkapnya di bawah.
+bug-picture-ready = Gambar jendela ini ada di papan klip Anda. Setelah issue atau email terbuka, tekan Ctrl+V (Cmd+V di Mac) di teksnya untuk menambahkannya.
 bug-crash-attached = Freally Teleprompt berhenti tiba-tiba pada sesi sebelumnya. Rinciannya dilampirkan di bawah.
 bug-what-happened = Apa yang terjadi?
 bug-what-happened-placeholder = Apa yang sedang Anda lakukan saat masalah muncul?

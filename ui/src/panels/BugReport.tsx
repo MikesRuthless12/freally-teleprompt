@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 
-import { bugReportBuild, bugReportClearCrash, openUrl } from "../api/commands";
+import { bugReportBuild, bugReportClearCrash, bugReportPicture, openUrl } from "../api/commands";
+import { withWindowPicture } from "../lib/bugPicture";
 import type { BugReportTarget } from "../api/types";
 import { ModalShell } from "../components/ModalShell";
 import {
@@ -51,6 +52,10 @@ export function BugReportDialog({
   const [preview, setPreview] = useState("");
   const [copied, setCopied] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  // ⛔ The picture (the owner, 2026-12-03): the dialog steps aside while the
+  // app's window is put on the clipboard, then says it is waiting to be pasted.
+  const [hidden, setHidden] = useState(false);
+  const [pictured, setPictured] = useState(false);
 
   // One IPC per edit, debounced so a fast typist does not queue one per
   // keystroke; `alive` drops any answer that lands after the input moved on.
@@ -74,7 +79,11 @@ export function BugReportDialog({
 
   const submit = (target: BugReportTarget) => {
     setError(null);
-    bugReportBuild(target, description)
+    withWindowPicture(setHidden, bugReportPicture)
+      .then((ok) => {
+        setPictured(ok);
+        return bugReportBuild(target, description);
+      })
       .then((report) => openUrl(report.url))
       .catch((err) => setError(String(err)));
   };
@@ -97,13 +106,14 @@ export function BugReportDialog({
   };
 
   return (
-    <ModalShell open={open} onClose={onClose} labelledBy="bug-report-title">
+    <ModalShell open={open} hidden={hidden} onClose={onClose} labelledBy="bug-report-title">
       <div data-testid="bug-report-dialog" className={`w-[36rem] ${DIALOG_BODY}`}>
         <h2 id="bug-report-title" className={DIALOG_TITLE}>
           {t("bug-title")}
         </h2>
 
         <p className="text-havoc-muted m-0 text-[11px] leading-relaxed">{t("bug-intro")}</p>
+        {pictured && <p className="m-0 text-[11px] leading-relaxed">{t("bug-picture-ready")}</p>}
 
         {pendingCrash && (
           <p className="m-0 rounded-md border border-white/15 bg-white/5 px-2.5 py-2 text-[11px]">

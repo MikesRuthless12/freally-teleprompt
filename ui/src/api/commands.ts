@@ -200,6 +200,10 @@ export const bugReportBuild = (target: BugReportTarget, description: string): Pr
 /** Delete the pending crash report(s) — the user dismissed or sent them. */
 export const bugReportClearCrash = (): Promise<void> => invoke("bug_report_clear_crash");
 
+/** A picture of this window on the clipboard, for the report (the owner,
+ * 2026-12-03); `true` when it is there. Windows only. */
+export const bugReportPicture = (): Promise<boolean> => invoke("bug_report_picture");
+
 /**
  * Hand a URL to the OS default handler. Rust allowlists `https:`/`mailto:` and
  * refuses control characters; the webview never opens a link by itself.

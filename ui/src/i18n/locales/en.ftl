@@ -191,6 +191,7 @@ eula-decline = Decline & Quit
 ## Problem report
 bug-title = Report a problem
 bug-intro = Nothing is sent automatically. You choose how to send it, and you can read the exact text below first.
+bug-picture-ready = A picture of this window is on your clipboard. Once the issue or the email is open, press Ctrl+V (Cmd+V on a Mac) in its text to add it.
 bug-crash-attached = Freally Teleprompt stopped unexpectedly last time. Details are attached below.
 bug-what-happened = What happened?
 bug-what-happened-placeholder = What were you doing when it went wrong?

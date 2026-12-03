@@ -182,6 +182,7 @@ eula-decline = 拒否して終了
 ## Problem report
 bug-title = 問題を報告
 bug-intro = 自動的に送信されるものはありません。送信方法はご自身で選べます。送信される内容は下でそのまま確認できます。
+bug-picture-ready = このウィンドウの画像がクリップボードにあります。Issue またはメールを開いたら、本文で Ctrl+V（Mac では Cmd+V）を押して追加してください。
 bug-crash-attached = 前回、Freally Teleprompt が予期せず終了しました。詳細を下に添付しています。
 bug-what-happened = 何が起きましたか？
 bug-what-happened-placeholder = 問題が起きたとき、何をしていましたか？

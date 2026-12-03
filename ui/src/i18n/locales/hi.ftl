@@ -182,6 +182,7 @@ eula-decline = अस्वीकार करें और बाहर नि�
 ## Problem report
 bug-title = समस्या की रिपोर्ट करें
 bug-intro = कुछ भी अपने आप नहीं भेजा जाता। भेजने का तरीका आप चुनते हैं, और नीचे दिया गया पूरा पाठ आप पहले पढ़ सकते हैं।
+bug-picture-ready = इस विंडो की एक तस्वीर आपके क्लिपबोर्ड पर है। इश्यू या ईमेल खुलने पर उसके टेक्स्ट में Ctrl+V (Mac पर Cmd+V) दबाकर जोड़ें।
 bug-crash-attached = पिछली बार Freally Teleprompt अचानक बंद हो गया था। विवरण नीचे संलग्न है।
 bug-what-happened = क्या हुआ था?
 bug-what-happened-placeholder = जब समस्या हुई तब आप क्या कर रहे थे?

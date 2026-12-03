@@ -182,6 +182,7 @@ eula-decline = Từ chối & Thoát
 ## Problem report
 bug-title = Báo cáo sự cố
 bug-intro = Không có gì được gửi tự động. Bạn chọn cách gửi, và có thể đọc trước toàn bộ nội dung ngay bên dưới.
+bug-picture-ready = Ảnh của cửa sổ này đang ở trong bộ nhớ tạm của bạn. Khi issue hoặc email đã mở, nhấn Ctrl+V (Cmd+V trên Mac) trong nội dung để thêm vào.
 bug-crash-attached = Lần trước Freally Teleprompt đã dừng đột ngột. Chi tiết được đính kèm bên dưới.
 bug-what-happened = Chuyện gì đã xảy ra?
 bug-what-happened-placeholder = Bạn đang làm gì khi sự cố xảy ra?

@@ -62,6 +62,7 @@ export function ModalShell({
   onClose,
   labelledBy,
   stacked = false,
+  hidden = false,
   children,
 }: {
   open: boolean;
@@ -71,6 +72,8 @@ export function ModalShell({
   labelledBy?: string;
   /** True when this dialog sits above another modal (see the class docs). */
   stacked?: boolean;
+  /** Not drawn for a moment, still open (a report's window picture, 2026-12-03). */
+  hidden?: boolean;
   children: ReactNode;
 }) {
   const panelRef = useRef<HTMLDivElement>(null);
@@ -216,6 +219,7 @@ export function ModalShell({
   return (
     <div
       className={`modal-backdrop ${stacked ? "modal-backdrop-stacked" : ""}`}
+      style={hidden ? { visibility: "hidden" } : undefined}
       // A click on the backdrop itself (not on the dialog) dismisses — but the
       // press must have STARTED there too.
       //

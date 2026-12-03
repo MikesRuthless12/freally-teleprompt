@@ -768,6 +768,26 @@ pub fn bug_report_build(target: String, description: String) -> Result<BugReport
     Ok(BugReport { text, url })
 }
 
+/// ⛔ **A picture of this app's own window on the clipboard** (the owner,
+/// 2026-12-03: the same image in the issue and the email). Taken when the person
+/// sends a report, with the dialog stepped aside; `true` when it is there. Never
+/// the screen, never another program's window. Windows only: elsewhere `false`,
+/// and the clipboard is untouched.
+#[tauri::command]
+pub fn bug_report_picture(window: tauri::WebviewWindow) -> bool {
+    #[cfg(windows)]
+    {
+        window
+            .hwnd()
+            .is_ok_and(|hwnd| freally_window_picture::copy_window(hwnd.0 as isize))
+    }
+    #[cfg(not(windows))]
+    {
+        let _ = window;
+        false
+    }
+}
+
 /// Dismiss + delete the pending crash report(s).
 #[tauri::command]
 pub fn bug_report_clear_crash() {

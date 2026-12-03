@@ -182,6 +182,7 @@ eula-decline = Odrzuć i zakończ
 ## Problem report
 bug-title = Zgłoś problem
 bug-intro = Nic nie jest wysyłane automatycznie. To Ty wybierasz sposób wysyłki i możesz najpierw przeczytać poniżej dokładną treść.
+bug-picture-ready = Obraz tego okna jest w schowku. Gdy zgłoszenie lub e-mail będzie otwarte, naciśnij w jego treści Ctrl+V (na Macu Cmd+V), aby go dodać.
 bug-crash-attached = Freally Teleprompt zamknął się nieoczekiwanie przy ostatnim uruchomieniu. Szczegóły znajdziesz poniżej.
 bug-what-happened = Co się stało?
 bug-what-happened-placeholder = Co działo się tuż przed wystąpieniem problemu?

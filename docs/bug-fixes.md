@@ -8,9 +8,22 @@ Gathered from the history by Freally Bugs' `fixes/harvest.py` (the owner, 2026-1
 cause and everything as a part of my changelogs"*). It is run again after each fix;
 a fix's commit says what broke, why, and how it was fixed.
 
-42 fixes, the newest on 2026-12-02.
+43 fixes, the newest on 2026-12-04.
 
 ## 2026-12
+
+### Licence: AGPL-3.0-only from 2026-12-04, with a closed-source commercial licence on request; the site's last "free today" lines say free, forever (the owner, 2026-12-04)
+
+`75e9d21`, 2026-12-04
+
+The owner chose AGPL-3.0-only with dual licensing for every repository:
+"i want to ensure that anyone can modify it, but if they do they have to
+share their code"; "if they want my version then they have to contact
+me and buy a license from me"; "i am never planning on selling it".
+The app stays free for everyone. Versions published before stay
+GPL-3.0-only.
+
+(the rest: `git show 75e9d21`)
 
 ### Hosted CI: the Linux smoke image builds only what it runs, and Playwright's browser is cached (Gemini's review, O-9)
 

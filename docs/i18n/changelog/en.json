@@ -1,5 +1,8 @@
 {
   "changelog.69c6a54708de": "[Unreleased]",
+  "changelog.f3ec8e880a46": "Licence",
+  "changelog.aa782337ef3c": "**AGPL-3.0-only from 2026-12-04, with a closed-source commercial licence on request** (freallyproducts@gmail.com). It stays free for everyone, forever. Versions published before this keep the licence they were published with.",
+  "changelog.e11730432e3f": "The licence agreement is shown once more at the next start, since its wording changed.",
   "changelog.c205924de0fe": "Documentation",
   "changelog.3ba1bf71dedb": "**The website is rebuilt** in the Freally family's design, and it speaks all 18 of the app's languages — this changelog included. It offers no downloads.",
   "changelog.184abbf86c34": "[1.5.0] — 2026-08-05",

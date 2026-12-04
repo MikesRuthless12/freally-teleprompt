@@ -9,6 +9,9 @@
 >
 > **No AI, no accounts, no cloud, no subscription.**
 
+**Licence: [AGPL-3.0-only](LICENSE), dual-licensed.** Free for everyone, forever. A closed-source
+commercial licence is available on request: freallyproducts@gmail.com ([Licence](#licence)).
+
 **Status: released (1.4.0).** Freally Teleprompt is the standalone grow-out of the
 teleprompter that ships inside
 [Freally Capture](https://github.com/MikesRuthless12/freally-capture) (0.910.0's Teleprompter
@@ -96,11 +99,23 @@ npm run site:test          # links, no third party, dark only, 18 languages, wor
 ## Licence
 
 Copyright (C) 2026 Mike Weaver. Freally Teleprompt is free software: you can redistribute it
-and/or modify it under the terms of the GNU General Public License, version 3 only (`LICENSE`).
-It comes with no warranty. Third-party parts keep their own licences (`NOTICE`, `THIRD-PARTY.md`),
-and the Freally name and icons are not covered by the GPL (`TRADEMARKS.md`).
+and/or modify it under the terms of the GNU Affero General Public License, version 3 only
+(`LICENSE`). It comes with no warranty. Whoever shares a changed version, or lets people use one
+over a network, offers them its source under the same licence. Third-party parts keep their own
+licences (`NOTICE`, `THIRD-PARTY.md`), and the Freally name and icons are not covered by the
+licence (`TRADEMARKS.md`).
 
-**Every version is GPL-3.0-only,** including the ones tagged before 2026-11-30, whose files still
-say "proprietary": the author relicensed them all on that date. The installers of those versions
-are held as drafts until their third-party notices are checked, then published on this
-repository's Releases.
+**Dual licensing.** For anyone who wants to build the code into a closed-source product without
+the AGPL's obligations, a commercial licence is available on request from
+freallyproducts@gmail.com. It covers the author's own code only (third-party parts keep their own
+terms) and never the Freally name or icons. The app itself stays free for everyone, forever.
+
+**Earlier versions.** Every version published before 2026-12-04 is GPL-3.0-only, including the
+ones tagged before 2026-11-30, whose files still say "proprietary": the author relicensed them all
+on that date, and they stay GPL-3.0. Versions from 2026-12-04 on are AGPL-3.0-only. The installers
+of the earlier versions are held as drafts: nothing is offered for download until the author
+decides.
+
+**Contributions.** Issues and ideas are welcome. Code from others can't be merged yet: the dual
+licence needs the author to hold the copyright of all of it, so a contribution would first need a
+contributor licence agreement ([`CONTRIBUTING.md`](CONTRIBUTING.md)).

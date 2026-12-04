@@ -139,5 +139,8 @@
   "changelog.04d59a3b7905": "Các liên kết tải xuống trên trang chỉ là giữ chỗ cho đến khi quy trình phát hành sẵn sàng.",
   "changelog.a3c71b90162b": "Hạn chế đã biết",
   "changelog.4d18eba61c3f": "**Chưa có bộ cài.** `0.100.0` là một cột mốc mã nguồn; quy trình phát hành có chữ ký cho từng hệ điều hành là một giai đoạn sau.",
-  "changelog.57871c6e9623": "**Cập nhật tự động chưa hoạt động.** Bộ cập nhật được phát hành mà không có khóa công khai để ký, nên nó từ chối mọi gói thay vì cài một gói chưa xác minh — nó thất bại an toàn, nhưng cũng không thể thành công. \"Kiểm tra bản cập nhật\" sẽ báo lỗi cho đến khi có ký mã."
+  "changelog.57871c6e9623": "**Cập nhật tự động chưa hoạt động.** Bộ cập nhật được phát hành mà không có khóa công khai để ký, nên nó từ chối mọi gói thay vì cài một gói chưa xác minh — nó thất bại an toàn, nhưng cũng không thể thành công. \"Kiểm tra bản cập nhật\" sẽ báo lỗi cho đến khi có ký mã.",
+  "changelog.f3ec8e880a46": "Giấy phép",
+  "changelog.aa782337ef3c": "**AGPL-3.0-only từ 2026-12-04, kèm giấy phép thương mại mã nguồn đóng theo yêu cầu** (freallyproducts@gmail.com). Vẫn miễn phí cho mọi người, mãi mãi. Các phiên bản phát hành trước đó giữ nguyên giấy phép khi được phát hành.",
+  "changelog.e11730432e3f": "Thỏa thuận cấp phép sẽ hiện thêm một lần ở lần khởi động tới, vì nội dung của nó đã thay đổi."
 }

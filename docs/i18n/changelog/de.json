@@ -139,5 +139,8 @@
   "changelog.04d59a3b7905": "Die Download-Links auf der Website sind Platzhalter, bis die Release-Pipeline steht.",
   "changelog.a3c71b90162b": "Bekannte Einschränkungen",
   "changelog.4d18eba61c3f": "**Es gibt noch keine Installer.** `0.100.0` ist ein Meilenstein im Quellcode; die signierte Release-Pipeline pro Betriebssystem kommt in einer späteren Phase.",
-  "changelog.57871c6e9623": "**Automatische Updates sind nicht aktiv.** Der Updater wird ohne seinen öffentlichen Signaturschlüssel ausgeliefert, also lehnt er jedes Paket ab, statt ein nicht verifiziertes zu installieren — er scheitert sicher, kann aber auch nicht gelingen. „Nach Updates suchen“ meldet einen Fehler, bis die Codesignierung steht."
+  "changelog.57871c6e9623": "**Automatische Updates sind nicht aktiv.** Der Updater wird ohne seinen öffentlichen Signaturschlüssel ausgeliefert, also lehnt er jedes Paket ab, statt ein nicht verifiziertes zu installieren — er scheitert sicher, kann aber auch nicht gelingen. „Nach Updates suchen“ meldet einen Fehler, bis die Codesignierung steht.",
+  "changelog.f3ec8e880a46": "Lizenz",
+  "changelog.aa782337ef3c": "**AGPL-3.0-only ab 2026-12-04, mit einer kommerziellen Closed-Source-Lizenz auf Anfrage** (freallyproducts@gmail.com). Es bleibt für alle kostenlos, für immer. Früher veröffentlichte Versionen behalten die Lizenz, unter der sie erschienen sind.",
+  "changelog.e11730432e3f": "Die Lizenzvereinbarung wird beim nächsten Start noch einmal angezeigt, da sich ihr Wortlaut geändert hat."
 }

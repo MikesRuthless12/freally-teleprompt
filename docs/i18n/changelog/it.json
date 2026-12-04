@@ -139,5 +139,8 @@
   "changelog.04d59a3b7905": "I link di download sul sito sono provvisori finché non arriva la pipeline di pubblicazione.",
   "changelog.a3c71b90162b": "Limitazioni note",
   "changelog.4d18eba61c3f": "**Non ci sono ancora programmi di installazione.** `0.100.0` è una tappa del codice sorgente; la pipeline di pubblicazione firmata e per sistema operativo è una fase successiva.",
-  "changelog.57871c6e9623": "**Gli aggiornamenti automatici non sono attivi.** L'aggiornamento viene distribuito senza la sua chiave pubblica di firma, quindi rifiuta ogni pacchetto invece di installarne uno non verificato: fallisce in modo sicuro, ma non può nemmeno riuscire. «Controlla gli aggiornamenti» darà un errore finché non arriva la firma del codice."
+  "changelog.57871c6e9623": "**Gli aggiornamenti automatici non sono attivi.** L'aggiornamento viene distribuito senza la sua chiave pubblica di firma, quindi rifiuta ogni pacchetto invece di installarne uno non verificato: fallisce in modo sicuro, ma non può nemmeno riuscire. «Controlla gli aggiornamenti» darà un errore finché non arriva la firma del codice.",
+  "changelog.f3ec8e880a46": "Licenza",
+  "changelog.aa782337ef3c": "**AGPL-3.0-only dal 2026-12-04, con una licenza commerciale closed source su richiesta** (freallyproducts@gmail.com). Resta gratuito per tutti, per sempre. Le versioni pubblicate prima mantengono la licenza con cui sono state pubblicate.",
+  "changelog.e11730432e3f": "Il contratto di licenza viene mostrato ancora una volta al prossimo avvio, perché il suo testo è cambiato."
 }

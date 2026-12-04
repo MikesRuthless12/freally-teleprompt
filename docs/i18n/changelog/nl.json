@@ -139,5 +139,8 @@
   "changelog.04d59a3b7905": "Downloadlinks op de site zijn tijdelijk tot de releasepijplijn er is.",
   "changelog.a3c71b90162b": "Bekende beperkingen",
   "changelog.4d18eba61c3f": "**Er zijn nog geen installatieprogramma's.** `0.100.0` is een mijlpaal in de broncode; de ondertekende releasepijplijn per besturingssysteem is een latere fase.",
-  "changelog.57871c6e9623": "**Automatische updates zijn niet actief.** De updater wordt geleverd zonder zijn openbare ondertekeningssleutel, dus hij weigert elk pakket in plaats van een niet-gecontroleerd pakket te installeren — hij faalt veilig, maar kan ook niet slagen. ‘Controleren op updates’ geeft een foutmelding tot de code-ondertekening er is."
+  "changelog.57871c6e9623": "**Automatische updates zijn niet actief.** De updater wordt geleverd zonder zijn openbare ondertekeningssleutel, dus hij weigert elk pakket in plaats van een niet-gecontroleerd pakket te installeren — hij faalt veilig, maar kan ook niet slagen. ‘Controleren op updates’ geeft een foutmelding tot de code-ondertekening er is.",
+  "changelog.f3ec8e880a46": "Licentie",
+  "changelog.aa782337ef3c": "**AGPL-3.0-only vanaf 2026-12-04, met een commerciële closed-sourcelicentie op aanvraag** (freallyproducts@gmail.com). Het blijft voor altijd gratis voor iedereen. Eerder gepubliceerde versies houden de licentie waaronder ze zijn gepubliceerd.",
+  "changelog.e11730432e3f": "De licentieovereenkomst wordt bij de volgende start nog één keer getoond, omdat de tekst is gewijzigd."
 }

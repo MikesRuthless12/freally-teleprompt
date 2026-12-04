@@ -139,5 +139,8 @@
   "changelog.04d59a3b7905": "Tautan unduhan di situs hanyalah penampung sampai alur rilis tersedia.",
   "changelog.a3c71b90162b": "Keterbatasan yang diketahui",
   "changelog.4d18eba61c3f": "**Belum ada penginstal.** `0.100.0` adalah tonggak kode sumber; alur rilis bertanda tangan untuk tiap OS adalah fase selanjutnya.",
-  "changelog.57871c6e9623": "**Pembaruan otomatis belum aktif.** Pembaru dirilis tanpa kunci publik penandatanganannya, sehingga ia menolak setiap paket alih-alih memasang paket yang belum terverifikasi — ia gagal dengan aman, tetapi juga tidak bisa berhasil. “Periksa pembaruan” akan melaporkan galat sampai penandatanganan kode tersedia."
+  "changelog.57871c6e9623": "**Pembaruan otomatis belum aktif.** Pembaru dirilis tanpa kunci publik penandatanganannya, sehingga ia menolak setiap paket alih-alih memasang paket yang belum terverifikasi — ia gagal dengan aman, tetapi juga tidak bisa berhasil. “Periksa pembaruan” akan melaporkan galat sampai penandatanganan kode tersedia.",
+  "changelog.f3ec8e880a46": "Lisensi",
+  "changelog.aa782337ef3c": "**AGPL-3.0-only sejak 2026-12-04, dengan lisensi komersial sumber tertutup atas permintaan** (freallyproducts@gmail.com). Tetap gratis untuk semua orang, selamanya. Versi yang diterbitkan sebelumnya tetap memakai lisensi saat diterbitkan.",
+  "changelog.e11730432e3f": "Perjanjian lisensi ditampilkan sekali lagi saat aplikasi dimulai berikutnya, karena kata-katanya berubah."
 }

@@ -9,9 +9,9 @@
   "chips": ["Windows", "macOS", "Linux", "@hero.chipDesktop|Desktop app", "@hero.chipLanguages|18 languages", "@hero.chipNoAccount|No account"],
   "strings": {
     "site.tagline": "Look confident. Stay on script.",
-    "site.description": "Freally Teleprompt is a teleprompter for Windows, macOS and Linux that reads at a real human pace — characters per second or BPM — and marks every pause you write. No account, no telemetry. Free today; future versions may be sold.",
+    "site.description": "Freally Teleprompt is a teleprompter for Windows, macOS and Linux that reads at a real human pace — characters per second or BPM — and marks every pause you write. No account, no telemetry. Free, forever.",
     "hero.badge": "Version 1.5.0 is the current release",
-    "footer.licence": "Free software under the GNU GPL, version 3. © Mike Weaver. Free to use, forever.",
+    "footer.licence": "Free software under the GNU AGPL, version 3. © Mike Weaver. Free to use, forever.",
     "footer.yours": "Your scripts are yours. They stay on your computer, and the app's author never receives, stores or relays them."
   }
 }

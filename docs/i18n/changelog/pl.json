@@ -139,5 +139,8 @@
   "changelog.04d59a3b7905": "Linki do pobrania na witrynie są tymczasowe, dopóki nie powstanie proces wydawania.",
   "changelog.a3c71b90162b": "Znane ograniczenia",
   "changelog.4d18eba61c3f": "**Nie ma jeszcze instalatorów.** `0.100.0` to kamień milowy kodu źródłowego; podpisany proces wydawania dla poszczególnych systemów to późniejszy etap.",
-  "changelog.57871c6e9623": "**Automatyczne aktualizacje nie są aktywne.** Aktualizator jest dostarczany bez publicznego klucza podpisu, więc odrzuca każdy pakiet, zamiast instalować niezweryfikowany — zawodzi bezpiecznie, ale też nie może się udać. „Sprawdź aktualizacje” będzie zgłaszać błąd, dopóki nie pojawi się podpisywanie kodu."
+  "changelog.57871c6e9623": "**Automatyczne aktualizacje nie są aktywne.** Aktualizator jest dostarczany bez publicznego klucza podpisu, więc odrzuca każdy pakiet, zamiast instalować niezweryfikowany — zawodzi bezpiecznie, ale też nie może się udać. „Sprawdź aktualizacje” będzie zgłaszać błąd, dopóki nie pojawi się podpisywanie kodu.",
+  "changelog.f3ec8e880a46": "Licencja",
+  "changelog.aa782337ef3c": "**AGPL-3.0-only od 2026-12-04, z komercyjną licencją o zamkniętym kodzie na życzenie** (freallyproducts@gmail.com). Oprogramowanie pozostaje bezpłatne dla wszystkich, na zawsze. Wersje opublikowane wcześniej zachowują licencję, na której je opublikowano.",
+  "changelog.e11730432e3f": "Umowa licencyjna pojawi się jeszcze raz przy następnym uruchomieniu, ponieważ zmieniło się jej brzmienie."
 }

@@ -139,5 +139,8 @@
   "changelog.04d59a3b7905": "Los enlaces de descarga del sitio son provisionales hasta que llegue el proceso de publicación.",
   "changelog.a3c71b90162b": "Limitaciones conocidas",
   "changelog.4d18eba61c3f": "**Aún no hay instaladores.** `0.100.0` es un hito de código fuente; el proceso de publicación firmado y por sistema operativo es una fase posterior.",
-  "changelog.57871c6e9623": "**Las actualizaciones automáticas no están activas.** El actualizador se distribuye sin su clave pública de firma, así que rechaza todos los paquetes en lugar de instalar uno sin verificar: falla de forma segura, pero tampoco puede funcionar. «Buscar actualizaciones» dará un error hasta que llegue la firma de código."
+  "changelog.57871c6e9623": "**Las actualizaciones automáticas no están activas.** El actualizador se distribuye sin su clave pública de firma, así que rechaza todos los paquetes en lugar de instalar uno sin verificar: falla de forma segura, pero tampoco puede funcionar. «Buscar actualizaciones» dará un error hasta que llegue la firma de código.",
+  "changelog.f3ec8e880a46": "Licencia",
+  "changelog.aa782337ef3c": "**AGPL-3.0-only desde el 2026-12-04, con una licencia comercial de código cerrado a petición** (freallyproducts@gmail.com). Sigue siendo gratuito para todos, para siempre. Las versiones publicadas antes conservan la licencia con la que se publicaron.",
+  "changelog.e11730432e3f": "El acuerdo de licencia se muestra una vez más en el próximo inicio, porque su texto cambió."
 }

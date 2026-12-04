@@ -139,5 +139,8 @@
   "changelog.04d59a3b7905": "Les liens de téléchargement du site sont provisoires jusqu'à l'arrivée du pipeline de publication.",
   "changelog.a3c71b90162b": "Limitations connues",
   "changelog.4d18eba61c3f": "**Il n'y a pas encore de programme d'installation.** `0.100.0` est une étape du code source ; le pipeline de publication signé, par OS, viendra dans une phase ultérieure.",
-  "changelog.57871c6e9623": "**Les mises à jour automatiques ne sont pas actives.** Le module de mise à jour est livré sans sa clé publique de signature ; il refuse donc chaque paquet plutôt que d'en installer un non vérifié — il échoue en sécurité, mais il ne peut pas non plus réussir. « Rechercher des mises à jour » signalera une erreur jusqu'à l'arrivée de la signature du code."
+  "changelog.57871c6e9623": "**Les mises à jour automatiques ne sont pas actives.** Le module de mise à jour est livré sans sa clé publique de signature ; il refuse donc chaque paquet plutôt que d'en installer un non vérifié — il échoue en sécurité, mais il ne peut pas non plus réussir. « Rechercher des mises à jour » signalera une erreur jusqu'à l'arrivée de la signature du code.",
+  "changelog.f3ec8e880a46": "Licence logicielle",
+  "changelog.aa782337ef3c": "**AGPL-3.0-only depuis le 2026-12-04, avec une licence commerciale à code source fermé sur demande** (freallyproducts@gmail.com). Il reste gratuit pour tous, pour toujours. Les versions publiées avant gardent la licence sous laquelle elles ont été publiées.",
+  "changelog.e11730432e3f": "Le contrat de licence s'affiche une nouvelle fois au prochain démarrage, car son texte a changé."
 }

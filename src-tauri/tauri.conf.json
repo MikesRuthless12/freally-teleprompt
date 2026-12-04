@@ -48,7 +48,7 @@
     "longDescription": "Freally Teleprompt is a local-first, cross-platform teleprompter: one character-based scroll engine keeps the operator preview, the talent projector, and LAN mirrors in step, paced in characters per second or BPM, with inline caesura pause chips. No AI, no account, no telemetry, no cloud.",
     "homepage": "https://mikesruthless12.github.io/freally-teleprompt/",
     "publisher": "Mike Weaver",
-    "copyright": "© 2026 Mike Weaver. Free software under the GPL-3.0.",
+    "copyright": "© 2026 Mike Weaver. Free software under the AGPL-3.0.",
     "licenseFile": "../LICENSE",
     "resources": { "../THIRD-PARTY.md": "THIRD-PARTY.md", "../NOTICE": "NOTICE" },
     "icon": [

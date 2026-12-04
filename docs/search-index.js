@@ -74,7 +74,7 @@ window.FREALLY_SEARCH_INDEX = [
  {
   "url": "documentation.html#start",
   "heading": "Getting started",
-  "text": "Freally Teleprompt is a teleprompter for Windows, macOS and Linux, for presenters, streamers, podcasters, actors, singers and rappers. It opens as one window — your scripts, the editor, the preview and the projector controls — and needs no account. The first time it opens, it shows its licence agreement. Scroll to the end, then choose I Agree, or Decline & Quit. The app cannot be used until you agree; your answer is remembered, and you are asked again only if the agreement changes. A one-minute tour then shows the editor, the pace controls and the projector. Type or paste a script, set your pace and press play. There are no downloads on this site, and the source code is private."
+  "text": "Freally Teleprompt is a teleprompter for Windows, macOS and Linux, for presenters, streamers, podcasters, actors, singers and rappers. It opens as one window — your scripts, the editor, the preview and the projector controls — and needs no account. The first time it opens, it shows its licence agreement. Scroll to the end, then choose I Agree, or Decline & Quit. The app cannot be used until you agree; your answer is remembered, and you are asked again only if the agreement changes. A one-minute tour then shows the editor, the pace controls and the projector. Type or paste a script, set your pace and press play. There are no downloads on this site. Its source code is public on GitHub, under the GPL-3.0."
  },
  {
   "url": "documentation.html#write",

@@ -11,7 +11,7 @@
     "site.tagline": "Look confident. Stay on script.",
     "site.description": "Freally Teleprompt is a teleprompter for Windows, macOS and Linux that reads at a real human pace — characters per second or BPM — and marks every pause you write. No account, no telemetry. Free today; future versions may be sold.",
     "hero.badge": "Version 1.5.0 is the current release",
-    "footer.licence": "Proprietary — All Rights Reserved. © Mike Weaver. Free to use today; future versions may be sold. Not open source.",
+    "footer.licence": "Free software under the GNU GPL, version 3. © Mike Weaver. Free to use, forever.",
     "footer.yours": "Your scripts are yours. They stay on your computer, and the app's author never receives, stores or relays them."
   }
 }

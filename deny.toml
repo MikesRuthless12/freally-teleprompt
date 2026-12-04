@@ -47,6 +47,8 @@ ignore = [
   # malformed font table in someone's PDF can crash a helper that produces a
   # failed import, and cannot reach the running prompter.
   "RUSTSEC-2026-0192",
+  "RUSTSEC-2026-0543", # chrono — unmaintained, no safe upgrade and no vulnerability (2026-12-04);
+                       # Teleprompt's own clock reads only. Revisit: move to jiff/time.
 ]
 
 [licenses]

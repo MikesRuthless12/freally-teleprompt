@@ -60,7 +60,7 @@ getrandom = "0.3"
 # default features to match `tauri-plugin-dialog` — cargo unions features across
 # the graph, and rfd's build script aborts outright if `gtk3` and `xdg-portal`
 # both end up enabled.
-rfd = { version = "0.16", default-features = false, features = ["gtk3"] }
+rfd = { version = "0.18", default-features = false, features = ["gtk3"] }
 # "Is the crashed process gone yet?", per OS. Both are already in the tree
 # (windows-sys via rfd, libc via the Unix webview stack), so the crash-notice
 # helper's liveness probe costs no new dependency.
@@ -84,7 +84,7 @@ windows-sys = { version = "0.60", features = [
 # `zip` is cut down to `deflate` alone: a .docx is a zip of XML, and its default
 # feature set drags in bzip2, zstd, lzma and deflate64 backends that no Office
 # file has ever used.
-zip = { version = "4", default-features = false, features = ["deflate"] }
+zip = { version = "9", default-features = false, features = ["deflate"] }
 quick-xml = "0.41"
 pulldown-cmark = { version = "0.13", default-features = false }
 pdf-extract = "0.12"

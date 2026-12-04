@@ -18,11 +18,12 @@
 #
 #   TAURI_SIGNING_PRIVATE_KEY           minisign private key for the updater
 #   TAURI_SIGNING_PRIVATE_KEY_PASSWORD  its passphrase
-#   APPLE_CERTIFICATE                   base64 .p12 for Developer ID signing
-#   APPLE_CERTIFICATE_PASSWORD          its passphrase
-#   APPLE_SIGNING_IDENTITY              e.g. "Developer ID Application: … (TEAMID)"
-#   APPLE_ID / APPLE_PASSWORD / APPLE_TEAM_ID   notarisation
-#   WINDOWS_CERTIFICATE / WINDOWS_CERTIFICATE_PASSWORD   Authenticode
+#
+# Signing is the free way only (the owner, 2026-11-30: nothing paid, ever):
+# Windows unsigned, macOS ad-hoc (`signingIdentity: "-"` in tauri.conf.json),
+# never Apple's paid Developer ID or a purchased Authenticode certificate.
+# The step that imported those certificates from repository secrets is gone
+# (2026-12-04).
 #
 # Generate the updater keypair with `npm run tauri signer generate -- -w
 # .tauri/freally-teleprompt.key`. `.tauri/` is gitignored; the PUBLIC half goes
@@ -236,59 +237,6 @@ jobs:
           key: ${{ runner.os }}-vosk-${{ hashFiles('scripts/fetch-vosk.mjs') }}
       - name: Fetch libvosk and the speech model
         run: node scripts/fetch-vosk.mjs
-
-      # macOS code signing, guarded.
-      #
-      # The guard is the point: setting `APPLE_CERTIFICATE` to an EMPTY string
-      # still *sets the variable*, and Tauri then tries to sign with an empty
-      # certificate and produces a DMG that looks signed and is not. So the
-      # secrets are only exported when the certificate is actually non-empty,
-      # and the release says out loud which way it went.
-      # ⚠️ The secrets are exported into the job environment HERE, and are
-      # deliberately NOT listed in the build step's own `env:` block. A key
-      # written there EXISTS even when its expression yields an empty string,
-      # and `std::env::var` returns `Ok("")` for it — so the Rust bundler reads
-      # a defined-but-empty `APPLE_CERTIFICATE` as "sign with this", runs
-      # `security import` on nothing, and fails the entire bundle with
-      # "failed to import keychain certificate". Writing them only on the
-      # branch where they are real is the only way to leave them genuinely
-      # unset. This killed the first two 1.0.0 attempts, with the guard
-      # already in place and looking correct.
-      - name: Decide whether macOS signing is possible
-        if: matrix.os == 'macos-latest'
-        id: mac-signing
-        env:
-          CERT: ${{ secrets.APPLE_CERTIFICATE }}
-          CERT_PW: ${{ secrets.APPLE_CERTIFICATE_PASSWORD }}
-          IDENTITY: ${{ secrets.APPLE_SIGNING_IDENTITY }}
-          A_ID: ${{ secrets.APPLE_ID }}
-          A_PW: ${{ secrets.APPLE_PASSWORD }}
-          TEAM: ${{ secrets.APPLE_TEAM_ID }}
-        run: |
-          if [ -n "$CERT" ]; then
-            echo "enabled=true" >> "$GITHUB_OUTPUT"
-            # Heredoc form, because a certificate is base64 that may be wrapped
-            # and `KEY=value` cannot carry a newline.
-            #
-            # The delimiter is RANDOM per run, not a constant. A value containing
-            # a line equal to the delimiter would otherwise close the block early
-            # and let the rest be parsed as further `KEY=value` assignments —
-            # injecting environment into the step that signs and uploads. These
-            # secrets are maintainer-set, so this is belt-and-braces, but a fixed
-            # delimiter is the exact shape of the known `GITHUB_ENV` injection.
-            d="EOF_$(openssl rand -hex 16)"
-            {
-              printf 'APPLE_CERTIFICATE<<%s\n%s\n%s\n' "$d" "$CERT" "$d"
-              printf 'APPLE_CERTIFICATE_PASSWORD<<%s\n%s\n%s\n' "$d" "$CERT_PW" "$d"
-              printf 'APPLE_SIGNING_IDENTITY<<%s\n%s\n%s\n' "$d" "$IDENTITY" "$d"
-              printf 'APPLE_ID<<%s\n%s\n%s\n' "$d" "$A_ID" "$d"
-              printf 'APPLE_PASSWORD<<%s\n%s\n%s\n' "$d" "$A_PW" "$d"
-              printf 'APPLE_TEAM_ID<<%s\n%s\n%s\n' "$d" "$TEAM" "$d"
-            } >> "$GITHUB_ENV"
-          else
-            echo "enabled=false" >> "$GITHUB_OUTPUT"
-            echo "::warning::APPLE_CERTIFICATE is unset — the macOS build will be UNSIGNED and Gatekeeper will refuse it without a right-click Open."
-          fi
 
       - name: Build, bundle and publish
         uses: tauri-apps/tauri-action@84b9d35b5fc46c1e45415bdb6144030364f7ebc5 # v0

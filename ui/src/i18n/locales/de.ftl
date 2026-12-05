@@ -336,3 +336,21 @@ marker-none-yet = Vor der ersten Marke
 ## Script statistics (FT-M03)
 stats-counts = { $words } Wörter, { $chars } Zeichen
 stats-long-line = Zeile { $line } ist sehr lang ({ $chars } Zeichen)
+
+# Settings ▸ Accessibility (2026-12-05)
+settings-cat-accessibility = Barrierefreiheit
+settings-color-vision = Farbsehen
+settings-color-vision-none = Standard
+settings-color-vision-red-green = Rot-Grün
+settings-color-vision-blue-yellow = Blau-Gelb
+settings-color-vision-mono = Monochrom
+settings-contrast = Kontrast
+settings-contrast-system = Wie das System
+settings-contrast-normal = Normal
+settings-contrast-high = Hoch
+settings-motion = Bewegung
+settings-motion-system = Wie das System
+settings-motion-on = Reduziert
+settings-motion-off = Voll
+settings-text-size = Textgröße — { $value } %
+settings-accessibility-hint = Farben mit Bedeutung werden für den gewählten Modus neu eingefärbt; jede Bedeutung hat zusätzlich ein Wort oder ein Zeichen.

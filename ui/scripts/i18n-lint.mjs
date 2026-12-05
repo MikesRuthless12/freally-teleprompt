@@ -41,6 +41,11 @@ const SOURCE = "en";
  */
 const SAME_AS_ENGLISH_OK = {
   "app-name": "*", // a product name, identical everywhere on purpose
+  // Settings ▸ Accessibility (2026-12-05): the same word is the translation.
+  "settings-contrast-normal": ["de", "es", "fr", "id", "pt-BR", "tr"], // "Normal" in each
+  "settings-color-vision-none": ["de", "fr", "it"], // "Standard" in each
+  "settings-color-vision-mono": ["fr"], // "Monochrome" is French too
+  "settings-contrast": ["nl"], // "Contrast" is Dutch too
   // File-format names. These are not English words that happen to be
   // untranslated — `PDF` and `RTF` are initialisms of the format itself and
   // `Markdown` is a product name, and all three appear verbatim in the file

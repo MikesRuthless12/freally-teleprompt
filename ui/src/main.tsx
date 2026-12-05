@@ -22,6 +22,9 @@ import "@fontsource-variable/noto-sans-kr";
 import "@fontsource-variable/noto-sans-sc";
 
 import "./styles/global.css";
+// Settings ▸ Accessibility: the UI kit's layer (reduced motion, forced colours), then this app's own colours per mode.
+import "./ui-kit/a11y.css";
+import "./styles/a11y.css";
 
 const root = document.getElementById("root");
 if (!root) {

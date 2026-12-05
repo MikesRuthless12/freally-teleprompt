@@ -18,6 +18,7 @@ const CATEGORIES = [
   "reading",
   "timing",
   "appearance",
+  "accessibility",
   "projector",
   "network",
   "voice",
@@ -30,6 +31,7 @@ const CATEGORY_LABELS: Record<CategoryId, string> = {
   reading: "settings-cat-reading",
   timing: "settings-cat-timing",
   appearance: "settings-cat-appearance",
+  accessibility: "settings-cat-accessibility",
   projector: "settings-cat-projector",
   network: "settings-cat-network",
   voice: "settings-cat-voice",
@@ -43,6 +45,7 @@ const CATEGORY_FIELDS: Record<CategoryId, Array<keyof Settings>> = {
   reading: ["speed", "fontSize", "caesuraSecs", "countdownSecs"],
   timing: ["metronome", "beatsPerBar", "charsPerBeat", "skipWords"],
   appearance: ["look"],
+  accessibility: ["colorVision", "contrast", "reduceMotion", "textScale"],
   projector: ["mirror"],
   network: ["lanEnabled", "lanAllInterfaces", "lanPort"],
   voice: ["dictationEnabled"],
@@ -74,10 +77,21 @@ const CATEGORY_KEYS: Record<CategoryId, string[]> = {
     "settings-margins",
     "settings-guide",
   ],
+  accessibility: [
+    "settings-color-vision",
+    "settings-contrast",
+    "settings-motion",
+    "settings-text-size",
+  ],
   projector: ["settings-mirror"],
   network: ["settings-lan-enabled", "settings-lan-all-interfaces", "settings-lan-port"],
   voice: ["settings-dictation-enabled"],
 };
+
+/** Settings ▸ Accessibility's choices: the UI kit's ids (`ui-kit/a11y.js`), Rust's lists. */
+const COLOR_VISIONS = ["none", "red-green", "blue-yellow", "mono"] as const;
+const CONTRASTS = ["system", "normal", "high"] as const;
+const MOTIONS = ["system", "on", "off"] as const;
 
 /** The weights the picker offers, matching Rust's 300–900 clamp. */
 const WEIGHTS = [300, 400, 500, 600, 700, 800, 900];
@@ -771,6 +785,77 @@ export function SettingsDialog({
                   step={1}
                   value={draft.look.guidePct}
                   onChange={(guidePct) => patchLook({ guidePct })}
+                />
+              </Section>
+            )}
+
+            {shown === "accessibility" && (
+              <Section title={t("settings-cat-accessibility")}>
+                <p className="text-havoc-muted m-0 text-[11px] leading-snug">
+                  {t("settings-accessibility-hint")}
+                </p>
+                <label className="flex items-center justify-between gap-3">
+                  <span className="text-havoc-muted shrink-0 text-[11px]">
+                    {t("settings-color-vision")}
+                  </span>
+                  <select
+                    data-testid="settings-color-vision"
+                    className={FIELD}
+                    value={draft.colorVision}
+                    onChange={(e) =>
+                      patch({ colorVision: e.target.value as Settings["colorVision"] })
+                    }
+                  >
+                    {COLOR_VISIONS.map((id) => (
+                      <option key={id} value={id}>
+                        {t(`settings-color-vision-${id}`)}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <label className="flex items-center justify-between gap-3">
+                  <span className="text-havoc-muted shrink-0 text-[11px]">
+                    {t("settings-contrast")}
+                  </span>
+                  <select
+                    data-testid="settings-contrast"
+                    className={FIELD}
+                    value={draft.contrast}
+                    onChange={(e) => patch({ contrast: e.target.value as Settings["contrast"] })}
+                  >
+                    {CONTRASTS.map((id) => (
+                      <option key={id} value={id}>
+                        {t(`settings-contrast-${id}`)}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <label className="flex items-center justify-between gap-3">
+                  <span className="text-havoc-muted shrink-0 text-[11px]">
+                    {t("settings-motion")}
+                  </span>
+                  <select
+                    data-testid="settings-motion"
+                    className={FIELD}
+                    value={draft.reduceMotion}
+                    onChange={(e) =>
+                      patch({ reduceMotion: e.target.value as Settings["reduceMotion"] })
+                    }
+                  >
+                    {MOTIONS.map((id) => (
+                      <option key={id} value={id}>
+                        {t(`settings-motion-${id}`)}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <Slider
+                  label={t("settings-text-size", { value: Math.round(draft.textScale * 100) })}
+                  min={100}
+                  max={200}
+                  step={10}
+                  value={Math.round(draft.textScale * 100)}
+                  onChange={(percent) => patch({ textScale: percent / 100 })}
                 />
               </Section>
             )}

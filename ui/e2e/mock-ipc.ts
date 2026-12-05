@@ -214,6 +214,10 @@ export async function mockTauri(page: Page, state: MockState = {}): Promise<void
       recentScripts: state.currentScript ? [state.currentScript] : [],
       acceptedEulaVersion: state.eulaAccepted === false ? null : "2026-07-21",
       onboardingSeen: state.onboardingSeen !== false,
+      colorVision: "none",
+      contrast: "system",
+      reduceMotion: "system",
+      textScale: 1,
     },
     eula: {
       version: "2026-07-21",

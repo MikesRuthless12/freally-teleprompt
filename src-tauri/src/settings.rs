@@ -57,6 +57,26 @@ fn default_language() -> String {
 /// like, and a prompter is read off a dark surface either way.
 const THEMES: [&str; 3] = ["system", "dark", "light"];
 
+/// Settings ▸ Accessibility (the owner, 2026-12-04: really good accessibility in
+/// every app). The ids are the UI kit's (`ui-kit/a11y.js`), which applies them.
+const COLOR_VISIONS: [&str; 4] = ["none", "red-green", "blue-yellow", "mono"];
+const CONTRASTS: [&str; 3] = ["system", "normal", "high"];
+const MOTIONS: [&str; 3] = ["system", "on", "off"];
+const MIN_TEXT_SCALE: f32 = 1.0;
+const MAX_TEXT_SCALE: f32 = 2.0;
+
+fn default_color_vision() -> String {
+    "none".to_owned()
+}
+
+fn default_follow_system() -> String {
+    "system".to_owned()
+}
+
+fn default_text_scale() -> f32 {
+    1.0
+}
+
 fn default_theme() -> String {
     "dark".to_string()
 }
@@ -277,6 +297,19 @@ pub struct Settings {
     /// [`SettingsStore::set_onboarding_seen`] is the only writer.
     #[serde(default)]
     pub onboarding_seen: bool,
+    /// Settings ▸ Accessibility: the colour-vision mode (`none`, `red-green`,
+    /// `blue-yellow`, `mono`), which repaints every colour that carries a meaning.
+    #[serde(default = "default_color_vision")]
+    pub color_vision: String,
+    /// `system` follows the OS's increased-contrast setting; `normal`; `high`.
+    #[serde(default = "default_follow_system")]
+    pub contrast: String,
+    /// `system` follows the OS's reduced-motion setting; `on` reduces; `off` doesn't.
+    #[serde(default = "default_follow_system")]
+    pub reduce_motion: String,
+    /// The whole interface's size, 1.0 to 2.0 (100 % to 200 %).
+    #[serde(default = "default_text_scale")]
+    pub text_scale: f32,
 }
 
 impl Default for Settings {
@@ -305,6 +338,10 @@ impl Default for Settings {
             recent_scripts: Vec::new(),
             accepted_eula_version: None,
             onboarding_seen: false,
+            color_vision: default_color_vision(),
+            contrast: default_follow_system(),
+            reduce_motion: default_follow_system(),
+            text_scale: default_text_scale(),
         }
     }
 }
@@ -323,6 +360,21 @@ impl Settings {
         if !THEMES.contains(&self.theme.as_str()) {
             self.theme = default_theme();
         }
+        if !COLOR_VISIONS.contains(&self.color_vision.as_str()) {
+            self.color_vision = default_color_vision();
+        }
+        if !CONTRASTS.contains(&self.contrast.as_str()) {
+            self.contrast = default_follow_system();
+        }
+        if !MOTIONS.contains(&self.reduce_motion.as_str()) {
+            self.reduce_motion = default_follow_system();
+        }
+        self.text_scale = clamp_finite(
+            self.text_scale,
+            MIN_TEXT_SCALE,
+            MAX_TEXT_SCALE,
+            default_text_scale(),
+        );
         // A NaN survives `clamp` in Rust, so replace non-finite values outright.
         self.speed = clamp_finite(self.speed, MIN_SPEED, MAX_SPEED, default_speed());
         self.font_size = clamp_finite(self.font_size, MIN_FONT, MAX_FONT, default_font_size());
@@ -554,6 +606,10 @@ impl SettingsStore {
                 metronome: _,
                 skip_words: _,
                 bindings: _,
+                color_vision: _,
+                contrast: _,
+                reduce_motion: _,
+                text_scale: _,
             } = std::mem::replace(&mut *guard, next);
             guard.accepted_eula_version = accepted_eula_version;
             guard.recent_scripts = recent_scripts;
@@ -706,6 +762,48 @@ mod tests {
 
     /// The bug this whole module is shaped around: applying a settings draft
     /// taken BEFORE acceptance must not wipe the acceptance.
+    /// Settings ▸ Accessibility (2026-12-05): a new file follows the OS, with no
+    /// colour remap and the text at 100 %; an older file without the fields reads
+    /// the same; anything out of range is corrected, never refused.
+    #[test]
+    fn accessibility_defaults_follow_the_system_and_bad_values_are_corrected() {
+        let fresh = Settings::default();
+        assert_eq!(fresh.color_vision, "none");
+        assert_eq!(fresh.contrast, "system");
+        assert_eq!(fresh.reduce_motion, "system");
+        assert_eq!(fresh.text_scale, 1.0);
+
+        let older: Settings = serde_json::from_str("{}").unwrap();
+        assert_eq!(older.color_vision, "none");
+        assert_eq!(older.text_scale, 1.0);
+
+        let mut odd = Settings {
+            color_vision: "sepia".into(),
+            contrast: "loud".into(),
+            reduce_motion: "maybe".into(),
+            text_scale: 7.0,
+            ..Settings::default()
+        };
+        odd.validate();
+        assert_eq!(odd.color_vision, "none");
+        assert_eq!(odd.contrast, "system");
+        assert_eq!(odd.reduce_motion, "system");
+        assert_eq!(odd.text_scale, 2.0);
+
+        let mut chosen = Settings {
+            color_vision: "red-green".into(),
+            contrast: "high".into(),
+            reduce_motion: "on".into(),
+            text_scale: f32::NAN,
+            ..Settings::default()
+        };
+        chosen.validate();
+        assert_eq!(chosen.color_vision, "red-green");
+        assert_eq!(chosen.contrast, "high");
+        assert_eq!(chosen.reduce_motion, "on");
+        assert_eq!(chosen.text_scale, 1.0);
+    }
+
     #[test]
     fn set_preserves_eula_acceptance() {
         let store = temp_store("preserves-eula");

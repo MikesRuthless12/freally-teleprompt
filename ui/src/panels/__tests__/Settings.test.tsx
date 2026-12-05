@@ -53,6 +53,10 @@ const BASE: Settings = {
   recentScripts: [],
   acceptedEulaVersion: "2026-07-21",
   onboardingSeen: true,
+  colorVision: "none",
+  contrast: "system",
+  reduceMotion: "system",
+  textScale: 1,
 };
 
 /** The theme `<select>`, found the way a screen-reader user would. */
@@ -261,5 +265,48 @@ describe("SettingsDialog — the skip-words box", () => {
     rerender(<SettingsDialog open settings={stored} {...props} />);
     fireEvent.click(screen.getByRole("tab", { name: "Timing" }));
     expect(box().value).toBe("Chorus");
+  });
+});
+
+describe("SettingsDialog — Accessibility (2026-12-05)", () => {
+  beforeEach(() => {
+    settingsSet.mockReset();
+    settingsSet.mockResolvedValue(undefined);
+  });
+
+  const openPane = () => fireEvent.click(screen.getByRole("tab", { name: "Accessibility" }));
+
+  it("offers colour vision, contrast, motion and text size, following the system by default", () => {
+    renderDialog(true);
+    openPane();
+    const options = (name: string) =>
+      [...screen.getByRole("combobox", { name }).querySelectorAll("option")].map((o) => o.value);
+    expect(options("Colour vision")).toEqual(["none", "red-green", "blue-yellow", "mono"]);
+    expect(options("Contrast")).toEqual(["system", "normal", "high"]);
+    expect(options("Motion")).toEqual(["system", "on", "off"]);
+    expect(screen.getByRole("combobox", { name: "Contrast" })).toHaveValue("system");
+    expect(screen.getByRole("slider", { name: "Text size — 100%" })).toHaveValue("100");
+  });
+
+  it("stores the choices only on Apply, through the same draft", () => {
+    renderDialog(true);
+    openPane();
+    fireEvent.change(screen.getByRole("combobox", { name: "Colour vision" }), {
+      target: { value: "red-green" },
+    });
+    fireEvent.change(screen.getByRole("combobox", { name: "Contrast" }), {
+      target: { value: "high" },
+    });
+    fireEvent.change(screen.getByRole("slider", { name: "Text size — 100%" }), {
+      target: { value: "150" },
+    });
+    expect(settingsSet).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole("button", { name: "Apply" }));
+    expect(settingsSet.mock.calls[0][0]).toMatchObject({
+      ...BASE,
+      colorVision: "red-green",
+      contrast: "high",
+      textScale: 1.5,
+    });
   });
 });

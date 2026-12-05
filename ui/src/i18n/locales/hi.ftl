@@ -336,3 +336,21 @@ marker-none-yet = पहले चिह्न से पहले
 ## Script statistics (FT-M03)
 stats-counts = { $words } शब्द, { $chars } अक्षर
 stats-long-line = पंक्ति { $line } बहुत लंबी है ({ $chars } अक्षर)
+
+# Settings ▸ Accessibility (2026-12-05)
+settings-cat-accessibility = सुलभता
+settings-color-vision = रंग दृष्टि
+settings-color-vision-none = मानक
+settings-color-vision-red-green = लाल-हरा
+settings-color-vision-blue-yellow = नीला-पीला
+settings-color-vision-mono = एकरंगी
+settings-contrast = कंट्रास्ट
+settings-contrast-system = सिस्टम के अनुसार
+settings-contrast-normal = सामान्य
+settings-contrast-high = उच्च
+settings-motion = गति
+settings-motion-system = सिस्टम के अनुसार
+settings-motion-on = कम
+settings-motion-off = पूरी
+settings-text-size = टेक्स्ट का आकार — { $value }%
+settings-accessibility-hint = अर्थ बताने वाले रंग आपके चुने मोड के लिए दोबारा रंगे जाते हैं; हर अर्थ के साथ एक शब्द या चिह्न भी होता है।

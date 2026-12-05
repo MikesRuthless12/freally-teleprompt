@@ -47,3 +47,6 @@ docs/**     linguist-documentation
 # and sealed by hash (docs/kit/manifest.json): its builder and publish.py refuse a kit
 # whose bytes differ from the seal. So git stores and checks it out exactly as copied.
 docs/kit/** -text
+
+# The UI kit is synced byte for byte from Freally Bugs/ui-kit; git never rewrites a byte of it.
+ui/src/ui-kit/** -text

@@ -3,6 +3,8 @@ import { useSyncExternalStore } from "react";
 import type { ResolvedTheme, ThemeSetting } from "../api/types";
 import { bundleFor } from "./bundle";
 import { localeDir, resolveLocale, SOURCE_LOCALE, type LocaleCode } from "./locales";
+import type { AccessibilitySettings } from "../ui-kit/a11y";
+import { applyAccessibilitySettings } from "../lib/accessibility";
 
 /**
  * The active locale, held outside React so non-component code (error paths,
@@ -112,9 +114,12 @@ export function applyTheme(theme: ThemeSetting): void {
  * Apply everything a settings snapshot changes about the document at once.
  * Callers should reach for this rather than remembering the pair.
  */
-export function applySettingsToDocument(settings: { language: string; theme: ThemeSetting }) {
+export function applySettingsToDocument(
+  settings: { language: string; theme: ThemeSetting } & Partial<AccessibilitySettings>,
+) {
   initLocale(settings.language);
   applyTheme(settings.theme);
+  applyAccessibilitySettings(settings);
 }
 
 function navigatorLanguages(): readonly string[] {

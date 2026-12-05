@@ -145,6 +145,14 @@ export type Settings = {
    * Rust's `settings_set` ignores it. `onboardingSetSeen()` is the only writer.
    */
   onboardingSeen: boolean;
+  /** Settings ▸ Accessibility (2026-12-05): the UI kit's ids (`ui-kit/a11y.js`). */
+  colorVision: "none" | "red-green" | "blue-yellow" | "mono";
+  /** `system` follows the OS's increased-contrast setting. */
+  contrast: "system" | "normal" | "high";
+  /** `system` follows the OS's reduced-motion setting; `on` reduces. */
+  reduceMotion: "system" | "on" | "off";
+  /** The whole interface's size, 1 to 2 (100 % to 200 %). */
+  textScale: number;
 };
 
 /** Mirror of `eula::EulaStatus`. */

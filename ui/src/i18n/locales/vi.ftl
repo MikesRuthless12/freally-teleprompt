@@ -336,3 +336,21 @@ marker-none-yet = Trước dấu mốc đầu tiên
 ## Script statistics (FT-M03)
 stats-counts = { $words } từ, { $chars } ký tự
 stats-long-line = Dòng { $line } rất dài ({ $chars } ký tự)
+
+# Settings ▸ Accessibility (2026-12-05)
+settings-cat-accessibility = Trợ năng
+settings-color-vision = Thị giác màu
+settings-color-vision-none = Tiêu chuẩn
+settings-color-vision-red-green = Đỏ-lục
+settings-color-vision-blue-yellow = Lam-vàng
+settings-color-vision-mono = Đơn sắc
+settings-contrast = Độ tương phản
+settings-contrast-system = Theo hệ thống
+settings-contrast-normal = Bình thường
+settings-contrast-high = Cao
+settings-motion = Chuyển động
+settings-motion-system = Theo hệ thống
+settings-motion-on = Giảm
+settings-motion-off = Đầy đủ
+settings-text-size = Cỡ chữ — { $value } %
+settings-accessibility-hint = Các màu mang ý nghĩa được tô lại theo chế độ bạn chọn; mỗi ý nghĩa còn có một từ hoặc một dấu hiệu.

@@ -336,3 +336,21 @@ marker-none-yet = До першої позначки
 ## Script statistics (FT-M03)
 stats-counts = Слів: { $words }, символів: { $chars }
 stats-long-line = Рядок { $line } дуже довгий ({ $chars } символів)
+
+# Settings ▸ Accessibility (2026-12-05)
+settings-cat-accessibility = Доступність
+settings-color-vision = Кольоровий зір
+settings-color-vision-none = Стандартний
+settings-color-vision-red-green = Червоно-зелений
+settings-color-vision-blue-yellow = Синьо-жовтий
+settings-color-vision-mono = Монохромний
+settings-contrast = Контраст
+settings-contrast-system = Як у системі
+settings-contrast-normal = Звичайний
+settings-contrast-high = Високий
+settings-motion = Анімація
+settings-motion-system = Як у системі
+settings-motion-on = Зменшена
+settings-motion-off = Повна
+settings-text-size = Розмір тексту — { $value } %
+settings-accessibility-hint = Кольори, що несуть значення, перефарбовуються для обраного режиму; кожне значення має також слово або знак.

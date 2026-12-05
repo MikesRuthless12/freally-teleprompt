@@ -336,3 +336,21 @@ marker-none-yet = Vóór de eerste markering
 ## Script statistics (FT-M03)
 stats-counts = { $words } woorden, { $chars } tekens
 stats-long-line = Regel { $line } is erg lang ({ $chars } tekens)
+
+# Settings ▸ Accessibility (2026-12-05)
+settings-cat-accessibility = Toegankelijkheid
+settings-color-vision = Kleurenzien
+settings-color-vision-none = Standaard
+settings-color-vision-red-green = Rood-groen
+settings-color-vision-blue-yellow = Blauw-geel
+settings-color-vision-mono = Monochroom
+settings-contrast = Contrast
+settings-contrast-system = Volgens het systeem
+settings-contrast-normal = Normaal
+settings-contrast-high = Hoog
+settings-motion = Beweging
+settings-motion-system = Volgens het systeem
+settings-motion-on = Beperkt
+settings-motion-off = Volledig
+settings-text-size = Tekstgrootte — { $value } %
+settings-accessibility-hint = Kleuren met een betekenis worden voor de gekozen modus opnieuw gekleurd; elke betekenis heeft ook een woord of een teken.

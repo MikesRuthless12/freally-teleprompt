@@ -336,3 +336,21 @@ marker-none-yet = 첫 표시 앞
 ## Script statistics (FT-M03)
 stats-counts = { $words }단어, { $chars }자
 stats-long-line = { $line }번째 줄이 매우 깁니다({ $chars }자)
+
+# Settings ▸ Accessibility (2026-12-05)
+settings-cat-accessibility = 접근성
+settings-color-vision = 색각
+settings-color-vision-none = 표준
+settings-color-vision-red-green = 적록
+settings-color-vision-blue-yellow = 청황
+settings-color-vision-mono = 흑백
+settings-contrast = 대비
+settings-contrast-system = 시스템 설정 따르기
+settings-contrast-normal = 보통
+settings-contrast-high = 높음
+settings-motion = 움직임
+settings-motion-system = 시스템 설정 따르기
+settings-motion-on = 줄이기
+settings-motion-off = 전체
+settings-text-size = 글자 크기 — { $value } %
+settings-accessibility-hint = 의미를 담은 색은 선택한 모드에 맞게 다시 칠해지며, 모든 의미에는 단어나 표시도 함께 붙습니다.

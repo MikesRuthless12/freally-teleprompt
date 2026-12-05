@@ -336,3 +336,21 @@ marker-none-yet = قبل أول علامة
 ## Script statistics (FT-M03)
 stats-counts = { $words } كلمة، { $chars } حرفًا
 stats-long-line = السطر { $line } طويل جدًا ({ $chars } حرفًا)
+
+# Settings ▸ Accessibility (2026-12-05)
+settings-cat-accessibility = إمكانية الوصول
+settings-color-vision = رؤية الألوان
+settings-color-vision-none = قياسي
+settings-color-vision-red-green = أحمر-أخضر
+settings-color-vision-blue-yellow = أزرق-أصفر
+settings-color-vision-mono = أحادي اللون
+settings-contrast = التباين
+settings-contrast-system = اتّباع النظام
+settings-contrast-normal = عادي
+settings-contrast-high = عالٍ
+settings-motion = الحركة
+settings-motion-system = اتّباع النظام
+settings-motion-on = مخفّضة
+settings-motion-off = كاملة
+settings-text-size = حجم النص — { $value } ٪
+settings-accessibility-hint = يُعاد تلوين الألوان ذات المعنى وفق الوضع الذي تختاره؛ ولكل معنى كلمة أو علامة أيضًا.

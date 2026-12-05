@@ -336,3 +336,21 @@ marker-none-yet = Sebelum penanda pertama
 ## Script statistics (FT-M03)
 stats-counts = { $words } kata, { $chars } karakter
 stats-long-line = Baris { $line } sangat panjang ({ $chars } karakter)
+
+# Settings ▸ Accessibility (2026-12-05)
+settings-cat-accessibility = Aksesibilitas
+settings-color-vision = Penglihatan warna
+settings-color-vision-none = Standar
+settings-color-vision-red-green = Merah-hijau
+settings-color-vision-blue-yellow = Biru-kuning
+settings-color-vision-mono = Monokrom
+settings-contrast = Kontras
+settings-contrast-system = Ikuti sistem
+settings-contrast-normal = Normal
+settings-contrast-high = Tinggi
+settings-motion = Gerakan
+settings-motion-system = Ikuti sistem
+settings-motion-on = Dikurangi
+settings-motion-off = Penuh
+settings-text-size = Ukuran teks — { $value } %
+settings-accessibility-hint = Warna yang membawa makna diwarnai ulang untuk mode yang Anda pilih; setiap makna juga punya kata atau tanda.

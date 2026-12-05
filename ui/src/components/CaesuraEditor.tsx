@@ -385,9 +385,19 @@ export function CaesuraEditor({
       placeholderRef.current.style.display = str.length ? "none" : "block";
   };
 
+  // Every text this editor sent, oldest first, until the engine's echo of it
+  // comes back. Found 2026-12-05 by the app leg: `value` is the engine's
+  // broadcast, one per keystroke, and a quick typist is ahead of it; an echo
+  // of an older keystroke redrew the editor to that older text and the letters
+  // typed since were lost. Such an echo is recognised here and never redraws.
+  const sent = useRef<string[]>([]);
+  const seenValue = useRef<string | null>(null);
+
   const emit = (root: HTMLDivElement) => {
     const raw = serialize(root);
     updateEmpty(raw);
+    sent.current.push(raw);
+    if (sent.current.length > 256) sent.current.shift();
     onChange(raw);
   };
 
@@ -493,15 +503,27 @@ export function CaesuraEditor({
     const previous = highlightRef.current;
     const moved = previous?.start !== highlight?.start || previous?.end !== highlight?.end;
     highlightRef.current = highlight;
-    if (!moved && serialize(root) === value) {
-      updateEmpty(value);
+    // The engine's echo of a text this editor sent: everything sent up to it
+    // has come back. An echo of an OLDER text than the one shown is the typist
+    // being ahead of the engine, never a change: what is shown stays.
+    // A `value` already seen is no news either: the effect runs again for the
+    // find highlight, and what is shown may be newer than it by then.
+    const shown = serialize(root);
+    const fresh = value !== seenValue.current;
+    seenValue.current = value;
+    const echoed = fresh ? sent.current.indexOf(value) : -1;
+    if (echoed !== -1) sent.current.splice(0, echoed + 1);
+    else if (fresh) sent.current = [];
+    const script = fresh && echoed === -1 ? value : shown;
+    if (!moved && shown === script) {
+      updateEmpty(script);
       return;
     }
     const focused = document.activeElement === root;
     const caret = focused ? (selectionOffsets(root)?.start ?? null) : null;
-    render(root, value, caesuraSecsRef.current, highlight);
+    render(root, script, caesuraSecsRef.current, highlight);
     if (focused && caret !== null) setCaret(root, caret);
-    updateEmpty(value);
+    updateEmpty(script);
     // Bring the match on screen. `nearest` so a match already visible does not
     // jump the view, and optional-called because jsdom has no layout and no
     // implementation of this — the unit tests must not fail on a scroll.

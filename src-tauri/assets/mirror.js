@@ -4,7 +4,12 @@
 (function () {
   "use strict";
   var KEY = new URLSearchParams(location.search).get("k") || "";
+  /* Ten times a second while the prompter plays; once a second while it is paused, enough to
+     notice play or a seek, instead of fetching the whole script ten times a second for ever
+     (nothing moves while idle, the fleet's rule). */
   var POLL_MS = 100;
+  var IDLE_POLL_MS = 1000;
+  var pollTimer = 0;
   /* The viewer's own font size, remembered per device. It is deliberately
      local: changing it here must not change what the talent sees. */
   var FONT_KEY = "ft-mirror-font";
@@ -114,6 +119,10 @@
      second, while nothing moves (Gemini's review, O-4). */
   var lastLook = "";
   var lastOffset = -1;
+  function next(delay) {
+    clearTimeout(pollTimer);
+    pollTimer = setTimeout(poll, delay);
+  }
   function poll() {
     fetch("/state?k=" + encodeURIComponent(KEY), { cache: "no-store" })
       .then(function (response) {
@@ -141,12 +150,14 @@
           lastOffset = state.offset;
           render(state.offset, "#6ea8fe");
         }
+        next(state.playing ? POLL_MS : IDLE_POLL_MS);
       })
       .catch(function (err) {
         failures++;
         status.className = "bad";
         /* One dropped poll is a hiccup; several in a row is worth saying. */
         if (failures > 3) status.textContent = "not connected — " + err.message;
+        next(IDLE_POLL_MS);
       });
   }
 
@@ -176,5 +187,4 @@
   applyFont();
   reveal();
   poll();
-  setInterval(poll, POLL_MS);
 })();

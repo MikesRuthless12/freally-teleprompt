@@ -18,6 +18,8 @@ The owner set three fleet rules tonight; each is in the global CLAUDE.md with hi
 
 ### ⛔ NOTHING MOVES WHILE IDLE — this app's next task, before any other
 
+**Progress 2026-12-05:** the prompter's two loops (O-1, O-2) were fixed on 2026-12-01/02; tonight the LAN mirror's phone page stopped polling ten times a second while paused (now once a second; fast only while playing), and `ui/src/lib/__tests__/still.test.ts` pins all three and that no stylesheet of the app's own holds an endless animation. **Left:** the proof on the release app over CDP (`document.getAnimations()` and the `requestAnimationFrame` callers over two idle seconds), in the app leg.
+
 The fleet's rule (owner, 2026-11-22; global CLAUDE.md *Nothing moves while idle*) was found missing from this app's roadmap on 2026-12-04. An idle window draws nothing: no `infinite` CSS animation, no `requestAnimationFrame` loop that never ends, nothing animating out of sight, polls on a timer that slows when nothing is heard, motion only while something happens. A test pins it, and the proof is on the release app over CDP: `document.getAnimations()` holds nothing running with `iterations: Infinity`, and no `requestAnimationFrame` caller over two idle seconds (File Manager's `scripts/idle-probe.mjs` and `e2e/app/69-still-while-copying.spec.ts` are the reference; Freally Unloop's `e5d7b35b`, with its `src/components/idle.test.tsx` and `src/styles/still.test.ts`, is a worked example). Gemini's review already found two here: the Read Aloud loop that runs at 60 fps while paused (O-1) and the seek bar's own 60 fps loop, hidden in the projector too (O-2).
 
 ---

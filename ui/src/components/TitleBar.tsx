@@ -90,7 +90,7 @@ export function TitleBar({
     >
       <span
         data-tauri-drag-region
-        className="from-havoc-accent to-havoc-accent-2 pointer-events-none absolute left-1/2 -translate-x-1/2 bg-gradient-to-r bg-clip-text text-xs font-bold tracking-wide text-transparent"
+        className="text-havoc-text pointer-events-none absolute left-1/2 -translate-x-1/2 text-xs font-bold tracking-wide"
       >
         {t("app-name")}
       </span>

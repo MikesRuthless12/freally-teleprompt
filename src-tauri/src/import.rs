@@ -1030,9 +1030,26 @@ fn mark_skip(stack: &mut [RtfGroup]) {
 /// heuristic that ruins verse and lyrics — a line in a PDF script is usually a
 /// line of the script, and where it is not, the operator can see that and fix
 /// it. Silently rewrapping someone's stanza is worse than leaving it.
+///
+/// A protected PDF (one with an encryption dictionary, even with only an owner
+/// password) is refused rather than opened around its protection: its
+/// permissions are the author's, and the fleet reads the user's own files only,
+/// with no protection bypassed (TASK-LEGAL1). `extract_text_from_mem` would try
+/// the empty password first, so the document is loaded here and asked.
 fn parse_pdf(bytes: &[u8]) -> Result<String, String> {
-    pdf_extract::extract_text_from_mem(bytes)
-        .map_err(|err| format!("that .pdf could not be read: {err}"))
+    let unreadable = |err: &dyn std::fmt::Display| format!("that .pdf could not be read: {err}");
+    let doc = pdf_extract::Document::load_mem(bytes).map_err(|err| unreadable(&err))?;
+    if doc.is_encrypted() {
+        return Err("that .pdf is protected: save an unprotected copy from the app that \
+                    made it, then open that"
+            .to_string());
+    }
+    let mut text = String::new();
+    {
+        let mut output = pdf_extract::PlainTextOutput::new(&mut text);
+        pdf_extract::output_doc(&doc, &mut output).map_err(|err| unreadable(&err))?;
+    }
+    Ok(text)
 }
 
 // -- the child ----------------------------------------------------------------
@@ -1940,6 +1957,43 @@ mod tests {
         assert_eq!(result.report.format, "pdf");
         assert!(result.text.contains("Hello prompter"), "{:?}", result.text);
         assert_eq!(result.suggested_name, "script");
+    }
+
+    /// A protected PDF is refused, never opened around its protection. One
+    /// with only an owner password opens in any reader, but its permissions
+    /// (no copying, no extraction) are the author's protection, and the
+    /// fleet's rule is the user's own files only, no protection bypassed
+    /// (owner, 2026-11-30; TASK-LEGAL1). pdf-extract would try the empty
+    /// password and read it anyway, so the encryption dictionary in the
+    /// trailer is enough to say no, whatever it holds.
+    #[test]
+    fn a_protected_pdf_is_refused_not_opened_around_its_protection() {
+        let mut bytes = pdf("Locked words");
+        let text = String::from_utf8(bytes.clone()).unwrap();
+        let encrypt = "6 0 obj\n<</Filter/Standard/V 1/R 2/O(0123456789abcdef0123456789abcdef)/U(0123456789abcdef0123456789abcdef)/P -3904>>\nendobj\n";
+        let xref_at = text.find("xref\n").unwrap();
+        let mut out = text[..xref_at].to_string();
+        let encrypt_at = out.len();
+        out.push_str(encrypt);
+        let new_xref_at = out.len();
+        let entries: String = text[xref_at..]
+            .split("trailer")
+            .next()
+            .unwrap()
+            .lines()
+            .skip(3)
+            .map(|line| format!("{line}\n"))
+            .collect();
+        out.push_str("xref\n0 7\n0000000000 65535 f \n");
+        out.push_str(&entries);
+        out.push_str(&format!("{encrypt_at:010} 00000 n \n"));
+        out.push_str(&format!(
+            "trailer\n<</Size 7/Root 1 0 R/Encrypt 6 0 R/ID[<00112233445566778899aabbccddeeff><00112233445566778899aabbccddeeff>]>>\nstartxref\n{new_xref_at}\n%%EOF\n"
+        ));
+        bytes = out.into_bytes();
+        let err = convert(Path::new("locked.pdf"), &bytes).unwrap_err();
+        assert!(err.contains("is protected"), "{err}");
+        assert!(!err.contains("Locked words"), "{err}");
     }
 
     /// The one thing about the PDF path that is not pdf-extract's business:

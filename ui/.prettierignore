@@ -15,3 +15,6 @@ scripts/check-intro-kit.mjs
 
 # Synced byte for byte from Freally Bugs/ui-kit: never reformatted (or edited) in an app.
 src/ui-kit
+
+# The app leg's Playwright output (scripts/e2e-app.mjs)
+e2e/.output-app/

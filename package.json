@@ -24,9 +24,10 @@
     "site:build": "node docs/kit/build.mjs",
     "site:check": "node docs/kit/build.mjs --check",
     "site:test": "node --test scripts/site.test.mjs",
-    "scripts:test": "node --test scripts/dict-io.test.mjs scripts/release-workflow.test.mjs scripts/check-legal-flags.test.mjs",
+    "scripts:test": "node --test scripts/dict-io.test.mjs scripts/release-workflow.test.mjs scripts/check-legal-flags.test.mjs scripts/check-app-coverage.test.mjs",
     "site:no-downloads": "node scripts/check-no-downloads.mjs",
-    "ci:local": "node scripts/ci-local.mjs"
+    "ci:local": "node scripts/ci-local.mjs",
+    "test:e2e:app": "node scripts/e2e-app.mjs"
   },
   "devDependencies": {
     "@tauri-apps/cli": "^2.13.0"

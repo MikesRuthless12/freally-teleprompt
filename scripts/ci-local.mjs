@@ -134,6 +134,8 @@ if (!rustOnly) {
   step("site: no downloads", "npm run site:no-downloads", repoRoot);
   // The legal gate: nothing flagged is released (TASK-LEGAL1).
   step("legal: no open flag", "node scripts/check-legal-flags.mjs", repoRoot);
+  // The app leg's coverage list is whole: every feature, a spec or why not.
+  step("app leg: coverage list", "node scripts/check-app-coverage.mjs --list", repoRoot);
   step("site: test", "npm run site:test", repoRoot);
   // The dictionary build's download and archive reading (B-20), and the
   // release workflow's checks (B-18, B-19).

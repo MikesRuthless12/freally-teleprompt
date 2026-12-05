@@ -47,7 +47,7 @@
     },
     {
       "id": "library.scripts",
-      "hole": "the next spec: new, rename and open in the portable scripts folder"
+      "spec": "06-library.spec.ts"
     },
     {
       "id": "import.documents",

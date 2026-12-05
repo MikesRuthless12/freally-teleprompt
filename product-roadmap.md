@@ -1,3 +1,11 @@
+## ▶▶▶ NEXT SESSION, FIRST — 2026-12-04 night (from the Havoc Software session)
+
+### ⛔ NOTHING MOVES WHILE IDLE — this app's next task, before any other
+
+The fleet's rule (owner, 2026-11-22; global CLAUDE.md *Nothing moves while idle*) was found missing from this app's roadmap on 2026-12-04. An idle window draws nothing: no `infinite` CSS animation, no `requestAnimationFrame` loop that never ends, nothing animating out of sight, polls on a timer that slows when nothing is heard, motion only while something happens. A test pins it, and the proof is on the release app over CDP: `document.getAnimations()` holds nothing running with `iterations: Infinity`, and no `requestAnimationFrame` caller over two idle seconds (File Manager's `scripts/idle-probe.mjs` and `e2e/app/69-still-while-copying.spec.ts` are the reference; Freally Unloop's `e5d7b35b`, with its `src/components/idle.test.tsx` and `src/styles/still.test.ts`, is a worked example). Gemini's review already found two here: the Read Aloud loop that runs at 60 fps while paused (O-1) and the seek bar's own 60 fps loop, hidden in the projector too (O-2).
+
+---
+
 ## ▶▶▶ NEXT SESSION, FIRST — 2026-12-01 (from the Havoc Software session)
 
 Read **`Havoc Software\HANDOFF.md` › *HANDOFF 2026-12-01*** first: the fleet-wide part (the intros, free forever, what was published and pushed). This app's part:

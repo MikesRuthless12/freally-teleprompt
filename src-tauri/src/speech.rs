@@ -46,7 +46,7 @@ use tauri::{AppHandle, Manager, State};
 /// folder as the cause. An escape hatch that is not a usable model is not a
 /// choice to respect; it is something to fall through.
 fn model_dir(app: &AppHandle) -> PathBuf {
-    let user = crate::settings::project_dirs().map(|dirs| dirs.data_dir().join("vosk-model-en"));
+    let user = crate::settings::data_dir().map(|dir| dir.join("vosk-model-en"));
     if let Some(dir) = user.filter(|dir| freally_speech::model_is_installed(dir)) {
         return dir;
     }

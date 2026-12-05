@@ -83,8 +83,8 @@ pub fn is_valid_name(name: &str) -> bool {
 /// The library folder, e.g. `%APPDATA%\Freally\Freally Teleprompt\data\scripts`.
 /// Falls back to a local folder only when the OS offers no data directory.
 pub fn scripts_dir() -> PathBuf {
-    crate::settings::project_dirs()
-        .map(|dirs| dirs.data_dir().join("scripts"))
+    crate::settings::data_dir()
+        .map(|dir| dir.join("scripts"))
         .unwrap_or_else(|| PathBuf::from("scripts"))
 }
 

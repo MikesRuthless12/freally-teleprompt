@@ -87,8 +87,8 @@ fn main() {
             // or clear it. Voice-derived data must not outlive the feature that
             // asked for it, so an upgraded install drops it on first launch.
             // Best-effort: a failure here is not worth blocking startup for.
-            if let Some(dirs) = settings::project_dirs() {
-                let _ = std::fs::remove_file(dirs.data_dir().join("voice-model.json"));
+            if let Some(dir) = settings::data_dir() {
+                let _ = std::fs::remove_file(dir.join("voice-model.json"));
             }
 
             let settings = app.state::<SettingsStore>().get();

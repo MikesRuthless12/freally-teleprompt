@@ -94,7 +94,7 @@ const EXIT_WAIT_TRIES: u32 = 40; // ≤ 10 s, then relaunch regardless
 fn crash_dir() -> Option<PathBuf> {
     // Shares `settings.rs`'s identity helper on purpose: same app directory, so
     // one uninstall clears both — enforced by the call rather than by comment.
-    crate::settings::project_dirs().map(|dirs| dirs.data_dir().join("crash-reports"))
+    crate::settings::data_dir().map(|dir| dir.join("crash-reports"))
 }
 
 /// Redact the OS user's home path and bare username from `text`, so a report

@@ -463,8 +463,45 @@ impl Settings {
 /// literals that must agree forever; getting one wrong on a rename orphans
 /// either the settings file or every crash report, silently and only for users
 /// who upgrade.
-pub(crate) fn project_dirs() -> Option<directories::ProjectDirs> {
+fn project_dirs() -> Option<directories::ProjectDirs> {
     directories::ProjectDirs::from("com", "Freally", "Freally Teleprompt")
+}
+
+/// The file that makes a copy portable (2026-12-05): beside the program, it keeps
+/// settings and data in `FreallyData\` there, never in the OS's folders. The app
+/// leg's scratch profile is one; so is a copy on a stick. Capture's marker too.
+pub(crate) const PORTABLE_MARKER: &str = "freally-portable.txt";
+
+/// `FreallyData` beside the program when the marker is there.
+fn portable_root_for(program_dir: &Path) -> Option<PathBuf> {
+    program_dir
+        .join(PORTABLE_MARKER)
+        .is_file()
+        .then(|| program_dir.join("FreallyData"))
+}
+
+fn portable_root() -> Option<PathBuf> {
+    static ROOT: std::sync::OnceLock<Option<PathBuf>> = std::sync::OnceLock::new();
+    ROOT.get_or_init(|| {
+        let exe = std::env::current_exe().ok()?;
+        portable_root_for(exe.parent()?)
+    })
+    .clone()
+}
+
+/// Where settings live: `FreallyData\config` beside a portable copy, else the OS's.
+pub(crate) fn config_dir() -> Option<PathBuf> {
+    portable_root()
+        .map(|root| root.join("config"))
+        .or_else(|| project_dirs().map(|dirs| dirs.config_dir().to_path_buf()))
+}
+
+/// Where data lives (scripts, crash reports, the intro's record, the speech
+/// model): `FreallyData\data` beside a portable copy, else the OS's.
+pub(crate) fn data_dir() -> Option<PathBuf> {
+    portable_root()
+        .map(|root| root.join("data"))
+        .or_else(|| project_dirs().map(|dirs| dirs.data_dir().to_path_buf()))
 }
 
 /// Write `bytes` to `path` atomically: a sibling temp file, then a rename over
@@ -544,8 +581,8 @@ impl SettingsStore {
     /// Teleprompt\settings.json`. Falls back to the current directory only if
     /// the OS has no config dir to offer.
     pub fn default_path() -> PathBuf {
-        project_dirs()
-            .map(|dirs| dirs.config_dir().join("settings.json"))
+        config_dir()
+            .map(|dir| dir.join("settings.json"))
             .unwrap_or_else(|| PathBuf::from("settings.json"))
     }
 
@@ -762,6 +799,26 @@ mod tests {
 
     /// The bug this whole module is shaped around: applying a settings draft
     /// taken BEFORE acceptance must not wipe the acceptance.
+    /// Portable mode (2026-12-05): `freally-portable.txt` beside the program keeps
+    /// settings and data in `FreallyData\` there (the app leg's scratch profile,
+    /// and a copy on a stick); without it, the OS's own folders.
+    #[test]
+    fn a_portable_marker_keeps_everything_beside_the_program() {
+        let dir = std::env::temp_dir()
+            .join("freally-teleprompt-tests")
+            .join("portable");
+        let _ = fs::remove_dir_all(&dir);
+        fs::create_dir_all(&dir).unwrap();
+        assert_eq!(portable_root_for(&dir), None);
+        fs::write(
+            dir.join(PORTABLE_MARKER),
+            "portable
+",
+        )
+        .unwrap();
+        assert_eq!(portable_root_for(&dir), Some(dir.join("FreallyData")));
+    }
+
     /// Settings ▸ Accessibility (2026-12-05): a new file follows the OS, with no
     /// colour remap and the text at 100 %; an older file without the fields reads
     /// the same; anything out of range is corrected, never refused.

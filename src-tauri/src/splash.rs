@@ -66,7 +66,7 @@ pub fn plays(seen: bool) -> bool {
 }
 
 fn record_path() -> Option<PathBuf> {
-    crate::settings::project_dirs().map(|dirs| dirs.data_dir().join("splash.json"))
+    crate::settings::data_dir().map(|dir| dir.join("splash.json"))
 }
 
 /// Opens the intro's window if it plays, arming the watchdog. `false` when it does not play (or

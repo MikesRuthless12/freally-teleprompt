@@ -14,13 +14,13 @@ a fix's commit says what broke, why, and how it was fixed.
 
 ### fix: the browser gallery no longer runs the app leg's specs
 
-`1fc4877`, 2026-12-05
+`f266878`, 2026-12-05
 
-What broke: hosted run 47494776270 (fc0402d): "UI visual gallery (Playwright)"
+What broke: hosted run 47494776270 (0ee329b): "UI visual gallery (Playwright)"
 failed on macOS and Ubuntu at its screenshot step.
 
 Cause: the gallery's config takes every spec under ui/e2e, and the app leg's
-specs (ui/e2e/app, fc0402d) were among them. They drive the release app over
+specs (ui/e2e/app, 0ee329b) were among them. They drive the release app over
 CDP and throw when TELEPROMPT_CDP_PORT is not set, which it never is there.
 
 Fix: the gallery's config ignores app/** (testIgnore); the leg keeps its own
@@ -32,7 +32,7 @@ app leg's specs" (watched failing first).
 
 ### fix: typing quickly in the script editor no longer drops letters
 
-`a630e9a`, 2026-12-05
+`12a7c6a`, 2026-12-05
 
 What broke: the new app leg (2026-12-05) typed "Good evening, and welcome to
 the leg's own script." into the release app's editor and it kept "Goodevei,a
@@ -57,7 +57,7 @@ typing; a script from elsewhere still replaces the text. The app leg's
 
 ### Idle: the LAN mirror's phone page polls fast only while the prompter plays; a test pins the app still
 
-`0ec6887`, 2026-12-05
+`7e3fe12`, 2026-12-05
 
 The phone page fetched /state (the whole script) ten times a second for as long as it was open, the
 prompter playing or not. It now schedules each poll from the answer: 100 ms while playing, once a
@@ -68,7 +68,7 @@ own code; watched failing first on the phone page.
 
 ### Format: rustfmt over import.rs and callers.rs; prettier leaves the synced intro kit alone
 
-`c0ed68f`, 2026-12-05
+`38308e5`, 2026-12-05
 
 The hosted CI's rustfmt and prettier gates were red: tonight's import.rs change and the intro's
 callers.rs change weren't rustfmt'd, and prettier --check flagged the intro kit's files, which are
@@ -76,11 +76,11 @@ synced byte for byte from Freally Bugs/intro-kit and must never be reformatted i
 
 ### Site: the comparison no longer says 1.5.0 is the one you can use today (no downloads for now), in 18 languages
 
-`bdbe045`, 2026-12-05
+`4898a54`, 2026-12-05
 
 ### Import: a protected PDF is refused, never opened around its protection
 
-`69934c6`, 2026-12-05
+`9f6685f`, 2026-12-05
 
 pdf-extract tries the empty password on an encrypted PDF, so a file locked only with an owner password
 (its permissions forbid copying or extracting text) was read anyway. The fleet reads the user's own
@@ -91,7 +91,7 @@ its trailer and was watched failing first (pdf-extract answered "the supplied pa
 
 ### Licence: AGPL-3.0-only from 2026-12-04, with a closed-source commercial licence on request; the site's last "free today" lines say free, forever (the owner, 2026-12-04)
 
-`75e9d21`, 2026-12-04
+`def9910`, 2026-12-04
 
 The owner chose AGPL-3.0-only with dual licensing for every repository:
 "i want to ensure that anyone can modify it, but if they do they have to
@@ -100,11 +100,11 @@ me and buy a license from me"; "i am never planning on selling it".
 The app stays free for everyone. Versions published before stay
 GPL-3.0-only.
 
-(the rest: `git show 75e9d21`)
+(the rest: `git show def9910`)
 
 ### Hosted CI: the Linux smoke image builds only what it runs, and Playwright's browser is cached (Gemini's review, O-9)
 
-`e494926`, 2026-12-02
+`b9437ca`, 2026-12-02
 
 - scripts/docker/Dockerfile has two stages. `runtime` holds the system
   libraries, Xvfb, Openbox, Mesa and Node, which is all a SKIP_BUILD=1 run
@@ -123,11 +123,11 @@ Not done: Gemini wrote that cargo-audit compiles from source every run.
 Swatinem/rust-cache already caches ~/.cargo/bin (cache-bin defaults to
 true), so `cargo install` finds the cached binary.
 
-(the rest: `git show e494926`)
+(the rest: `git show b9437ca`)
 
 ### Capture: a bounded feed with recycled buffers, so the audio thread neither grows memory nor allocates (Gemini's review, O-6)
 
-`125f674`, 2026-12-02
+`c751075`, 2026-12-02
 
 CpalSource's audio callback downmixed every block into a new Vec, on the
 real-time audio thread, and sent it down an unbounded channel. A reader
@@ -147,11 +147,11 @@ can cause a dropout.
 Gemini suggested a lock-free ring buffer crate (rtrb). std's bounded
 channels never block on try_send/try_recv and need no new dependency.
 
-(the rest: `git show 125f674`)
+(the rest: `git show c751075`)
 
 ### Operator window: Read Aloud and the rehearsal stopwatch no longer re-render all of it (Gemini's review, O-5)
 
-`d972805`, 2026-12-02
+`7041567`, 2026-12-02
 
 Two clocks lived in App's state, so each of their ticks re-rendered the
 whole operator window: the editor, the toolbar, and any open dialog.
@@ -170,13 +170,13 @@ whole operator window: the editor, the toolbar, and any open dialog.
   subscribes. App's other readers (play/pause, the step keys, marker
   jumps) read store.get().
 
-(the rest: `git show d972805`)
+(the rest: `git show 7041567`)
 
-### Settings: the skip-words box re-syncs during render, not in an effect (fixes a lint error from 36cb0b1)
+### Settings: the skip-words box re-syncs during render, not in an effect (fixes a lint error from 7fc7adc)
 
-`fc390cf`, 2026-12-02
+`711fadb`, 2026-12-02
 
-My B-2 fix this morning (36cb0b1) re-synced the skip-words box from the
+My B-2 fix this morning (7fc7adc) re-synced the skip-words box from the
 draft's list in an effect that set state. This project's lint refuses
 that (react-hooks/set-state-in-effect: it renders twice), so `npm run
 lint` failed. The lint I ran then covered the changed lines' rule set
@@ -190,12 +190,12 @@ fails with the re-sync taken out (checked) and passes with it in.
 
 Whole UI: lint clean, prettier clean, 256 tests passing (25 files).
 
-### Test: the LAN mirror's font table is read from mirror.js, where it moved (fixes a red test from 12f3583)
+### Test: the LAN mirror's font table is read from mirror.js, where it moved (fixes a red test from 4a1252b)
 
-`8b829a0`, 2026-12-02
+`4740737`, 2026-12-02
 
 "the LAN mirror page carries the same font stacks" had been red since
-last night's security commit 12f3583. That commit moved the mirror
+last night's security commit 4a1252b. That commit moved the mirror
 page's script out of mirror.html into mirror.js, so the page's CSP can
 refuse inline scripts, and the font table moved with it. The test still
 read mirror.html, found no table, and failed on that, not on the stacks
@@ -207,7 +207,7 @@ UI suite: 22 files, 250 tests, all passing.
 
 ### Scroller: a broadcast lights only what changed, never rescans every character (Gemini's review, O-3)
 
-`623b6b7`, 2026-12-02
+`95faa50`, 2026-12-02
 
 The scroller's one effect ran on every engine broadcast: each keystroke,
 each step of a scrub, each speed change. Each run found every character
@@ -230,11 +230,11 @@ loop writes only colour and a transform, which do not invalidate layout,
 so the offsetTop reads do not force a reflow. A cache would also go stale
 when the web fonts finish loading and the rows re-wrap.
 
-(the rest: `git show 623b6b7`)
+(the rest: `git show 95faa50`)
 
 ### Seek bar: re-renders per character, not per frame, and draws nothing while hidden (Gemini's review, O-2)
 
-`28edbcb`, 2026-12-02
+`5899cbd`, 2026-12-02
 
 While playing, the seek bar set React state to the exact offset every
 animation frame, so the whole bar re-rendered 60 times a second to move
@@ -253,11 +253,11 @@ animates, and the fleet rule is that nothing out of sight is drawn.
   out.
 - A layout effect, so the first fill is painted before the first frame.
 
-(the rest: `git show 28edbcb`)
+(the rest: `git show 5899cbd`)
 
 ### Scroller: Read Aloud draws once per move, never a frame loop while idle (Gemini's review, O-1)
 
-`2ea1d3e`, 2026-12-02
+`fac9dce`, 2026-12-02
 
 The scroller animated whenever `overriding || state.playing`. With Read
 Aloud ticked, that kept a requestAnimationFrame loop running at 60 FPS
@@ -281,7 +281,7 @@ phase1's LAN mirror font stacks, was already failing. Reviewed by Claude
 
 ### Linux read-aloud: Stop stops it, long scripts are spoken, and nothing waits on the window's thread (Gemini's review, B-5)
 
-`72128e3`, 2026-12-02
+`c13f98e`, 2026-12-02
 
 The native fallback (Linux, where WebKitGTK has no speech) shelled out to
 spd-say or espeak-ng and dropped the process handle.
@@ -305,11 +305,11 @@ Now:
 - tts_speak and tts_stop are async and do their work on a blocking
   worker.
 
-(the rest: `git show 72128e3`)
+(the rest: `git show c13f98e`)
 
 ### Projector: shown in the operator's language and its direction (Gemini's review, B-7)
 
-`a5e2dd8`, 2026-12-02
+`f9ff7dd`, 2026-12-02
 
 The operator window sets the language and text direction from settings
 on load and on every save. The projector window loads the same bundle
@@ -325,11 +325,11 @@ transport labels and hints stayed in English, laid out left to right.
   stamped and draws its black surface with the default palette; applying
   a light theme there would put theme-coloured text dark on black.
 
-(the rest: `git show a5e2dd8`)
+(the rest: `git show f9ff7dd`)
 
 ### Dictionary build: a cut-off download or archive is refused, never kept (Gemini's review, B-20)
 
-`eed7582`, 2026-12-02
+`cac6035`, 2026-12-02
 
 - download() had curl write straight to the cached file, and the cache
   check was "exists and is not empty". A download cut off part-way stayed
@@ -345,11 +345,11 @@ Both live in scripts/dict-io.mjs now (build-dicts.mjs runs its whole
 build as it loads, so they could not be tested where they were), and
 build-dicts imports them. Its output is unchanged.
 
-(the rest: `git show eed7582`)
+(the rest: `git show cac6035`)
 
 ### Settings: saving no longer undoes a live speed or mirror change (Gemini's review, B-10)
 
-`519b696`, 2026-12-02
+`569d27f`, 2026-12-02
 
 The operator changes the speed live (the transport's slower/faster,
 hotkeys, the speed field, the BPM field) and the mirror live (the
@@ -367,11 +367,11 @@ Gemini suggested syncing App's settings from the engine instead. That
 would quietly turn a live nudge into the stored starting speed on the
 next save, so the backend keeps the two apart instead.
 
-(the rest: `git show 519b696`)
+(the rest: `git show 569d27f`)
 
 ### Transport: one hold at a time, steps from the keyboard, and Read Aloud steps its own place (Gemini's review, B-9)
 
-`df8b3af`, 2026-12-02
+`5949e64`, 2026-12-02
 
 - startHold() did not end a hold already running. A second step button
   pressed mid-hold, or focus leaving mid-hold (Alt+Tab, a dialog: no
@@ -387,11 +387,11 @@ next save, so the backend keeps the two apart instead.
   = 5, mirrored) or the size given, clamped to the script as the engine
   clamps.
 
-(the rest: `git show df8b3af`)
+(the rest: `git show 5949e64`)
 
 ### Capture: an unplugged microphone ends the read on every platform (Gemini's review, B-14)
 
-`ccf72b8`, 2026-12-02
+`41c3a9a`, 2026-12-02
 
 CpalSource's stream error callback only printed the error. When the
 device went away mid-read, read() kept returning "more to come" until the
@@ -409,11 +409,11 @@ are still only logged, as before.
 Gemini wrote that read() blocks forever; it wakes every 100 ms. What it
 did was loop forever without audio, and that is what this fixes.
 
-(the rest: `git show ccf72b8`)
+(the rest: `git show 41c3a9a`)
 
 ### Dictation: the last phrase spoken before Stop reaches the script (Gemini's review, B-15)
 
-`2c90b5b`, 2026-12-02
+`9f64b00`, 2026-12-02
 
 The dictation loop emitted a phrase only when Vosk reached a silence
 endpoint. Pressing Stop (or the microphone going away) ended the loop
@@ -429,11 +429,11 @@ thrown away: the last words spoken never reached the script.
   `voice:dictating: false`, and the UI's listener inserts dictated text
   whatever the dictation state.
 
-(the rest: `git show 2c90b5b`)
+(the rest: `git show 9f64b00`)
 
 ### Metronome: a context started suspended is resumed, so a hotkey start clicks (Gemini's review, B-16)
 
-`35c58c9`, 2026-12-02
+`c7e6f4e`, 2026-12-02
 
 The metronome makes its AudioContext on the first start. Started without
 a click in the page (a global hotkey, a remote), the context comes up
@@ -450,7 +450,7 @@ before this push.
 
 ### Voice: an unusable MFCC or segmenter setting gives nothing instead of panicking (Gemini's review, B-17)
 
-`52bc985`, 2026-12-02
+`3d41e99`, 2026-12-02
 
 - mfcc() divided by hop_len unchecked, and handed the FFT any n_fft. A hop
   of zero divided by zero; an FFT length of zero indexed an empty buffer;
@@ -474,7 +474,7 @@ passing; clippy -D warnings clean; rustfmt clean. Reviewed by Claude
 
 ### Import: Enter pressed twice imports once, and a dialog closed mid-way drops what comes back (Gemini's review, B-11)
 
-`1ceb9c9`, 2026-12-02
+`d8d2b3a`, 2026-12-02
 
 - Enter in the name field called confirm() without checking that an
   import was already being written. Two Enters in one frame both read
@@ -497,7 +497,7 @@ code review, security review) before this push.
 
 ### Projector setup: a display unplugged since it was chosen goes back to Windowed (Gemini's review, B-12)
 
-`72dae76`, 2026-12-02
+`4127381`, 2026-12-02
 
 The dialog kept its chosen display across openings while it listed the
 monitors afresh each time. A display chosen before and unplugged by the
@@ -514,7 +514,7 @@ security review) before this push.
 
 ### Docker smoke run: a failed build stops the run (Gemini's review, B-21)
 
-`1c6b4ca`, 2026-12-02
+`68c67d6`, 2026-12-02
 
 scripts/docker/run.sh set only `set -u` and piped `tauri build` through
 `tail -6`. A pipeline's status is its last command's, so a failed build
@@ -528,7 +528,7 @@ was watched failing.
 
 ### Editor: typing `--` after an emoji cuts the script in the right place (Gemini's review, B-8)
 
-`26fd341`, 2026-12-02
+`7c68e3f`, 2026-12-02
 
 Typing the second dash of ` -- ` expands it into a fenced caesura. The
 caret position is a UTF-16 offset, as every other key handler in the
@@ -552,7 +552,7 @@ before this push.
 
 ### Speech grammar: a reading position past the script never panics (Gemini's review, B-13)
 
-`fb34f2f`, 2026-12-02
+`d637067`, 2026-12-02
 
 grammar_window built its word window as words[lo..=hi], with lo from
 center - back and hi from center + ahead. A position past the end of the
@@ -570,7 +570,7 @@ before this push.
 
 ### Dictation: stopping it no longer freezes the window while the audio thread finishes (Gemini's review, B-4)
 
-`8a81149`, 2026-12-02
+`ffd9ebe`, 2026-12-02
 
 dictation_stop was a synchronous Tauri command, so Tauri ran it on the
 window's main thread. It joined the dictation worker there, which can sit
@@ -589,7 +589,7 @@ review, security review) before this push.
 
 ### Autosave: the waiting save follows its script through a delete, a rename, a switch and the window closing (Gemini's review, B-3)
 
-`a512c92`, 2026-12-02
+`7ad4e83`, 2026-12-02
 
 Editing a script armed an 800 ms timer holding the script's name and
 text. Nothing ever cancelled or flushed it:
@@ -618,7 +618,7 @@ carries the same font stacks", was already failing. Reviewed by Claude
 
 ### Settings: the skip-words box keeps Enter and spaces while typing (Gemini's review, B-2)
 
-`36cb0b1`, 2026-12-02
+`7fc7adc`, 2026-12-02
 
 The Skip words textarea split its text, trimmed every line and dropped
 blank ones on every keystroke, then showed the list joined back up. Enter
@@ -640,7 +640,7 @@ push.
 
 ### Security fixes from Gemini's review, each checked in the code first (2026-12-01 night)
 
-`12f3583`, 2026-12-01
+`4a1252b`, 2026-12-01
 
 - S-1 / B-1 / B-6 / O-10 / S-3, the LAN mirror: at most 16 connections at once (one
   more is closed at the door instead of costing a thread), a 3 s header timeout, the
@@ -658,17 +658,17 @@ push.
   report address, Gmail's compose form) and refuses spaces, quotes and backticks.
 - S-7: a script is read capped by what …
 
-(the rest: `git show 12f3583`)
+(the rest: `git show 4a1252b`)
 
 ### Oscillate is now Freally Wavelyne: every mention renamed (owner, 2026-12-01; the shared kits re-synced from Freally Bugs)
 
-`3adcd50`, 2026-12-01
+`30091ac`, 2026-12-01
 
 ## 2026-08
 
 ### fix(e2e): assert the dictated SCRIPT, not the editor's rendered text
 
-`690269e`, 2026-08-03
+`01446e9`, 2026-08-03
 
 `speaking in front of existing text does not run the words together` read
 the contenteditable's text content, which includes the ghost-text suggestion
@@ -686,7 +686,7 @@ being checked.
 
 ### fix(e2e): place the caret with a Range, not a Windows keystroke
 
-`5e9ab8a`, 2026-08-02
+`bc7b3d4`, 2026-08-02
 
 The macOS Playwright job failed on `speaking in front of existing text does
 not run the words together`. The cause was the test: `Control+Home` moves the
@@ -698,11 +698,11 @@ A DOM Range means the same thing on all three. The sibling test's
 button when you click it — so it now asserts that focus did NOT move into the
 editor, which is the claim that actually matters.
 
-(the rest: `git show 5e9ab8a`)
+(the rest: `git show bc7b3d4`)
 
 ### fix: bugs found by the 1.1.0 code and security review passes
 
-`e91d064`, 2026-08-02
+`2e5ccf5`, 2026-08-02
 
 Six reviewers over the dictation work. Three of these were shipping in 1.1.0.
 
@@ -721,11 +721,11 @@ CORRECTNESS
   text over the newly-opened one — and autosave then persisted that to the new
   script's file. Now keyed on the open script as well as the recording state.
 
-(the rest: `git show e91d064`)
+(the rest: `git show 2e5ccf5`)
 
 ### fix(release): point linuxdeploy at libvosk so the AppImage can be built
 
-`39383e8`, 2026-08-02
+`c6df048`, 2026-08-02
 
 With --verbose the real error finally appeared: ERROR: Could not find dependency: libvosk.so
 
@@ -735,7 +735,7 @@ Removes the two env vars added on wrong hypotheses. Both were guesses and neithe
 
 ### fix(release): AppImage packaging needs no-FUSE and no-strip on the new runner
 
-`e9fdf72`, 2026-08-02
+`1230358`, 2026-08-02
 
 The 1.1.0 Linux build compiled and linked fine, then died packaging the AppImage: 'failed to run linuxdeploy' with NO output at all.
 
@@ -747,7 +747,7 @@ Both are inert on Windows and macOS. Which one was the cause will be clear from 
 
 ### fix(release): Linux ships GNU tar, which cannot read a zip
 
-`608ffa5`, 2026-08-02
+`440c101`, 2026-08-02
 
 The 1.1.0 release build died on ubuntu in 58s with 'tar: This does not look like a tar archive'.
 
@@ -759,7 +759,7 @@ Proven on Windows: unzip is absent, the fallback takes over, and the fetch compl
 
 ### fix(release): build one platform at a time — three jobs cannot upload latest.json at once
 
-`a0b176b`, 2026-08-02
+`8a4fa13`, 2026-08-02
 
 The fourth 1.0.0 attempt compiled and signed everything on all three platforms
 and then lost Windows at the upload step:
@@ -781,7 +781,7 @@ that can fail at the last step on timing alone.
 
 ### fix(release): point latest.json at the targets the updater can actually install
 
-`9670c2e`, 2026-08-02
+`d7d483d`, 2026-08-02
 
 All three platforms built and signed on the third 1.0.0 attempt, and the publish
 gate then refused to publish them:
@@ -803,11 +803,11 @@ macOS) and the redundant `-msi` / `-deb` entries are dropped:
   linux-x86_64-deb    _amd64.deb       ->  (removed)
   windows-x86_64-msi  _x64_en-US.msi   ->  (removed)
 
-(the rest: `git show 9670c2e`)
+(the rest: `git show d7d483d`)
 
 ### fix(release): stop defining APPLE_* at all when there is no certificate
 
-`c921fdd`, 2026-08-02
+`3412c08`, 2026-08-02
 
 The macOS bundle failed on both 1.0.0 attempts with:
 
@@ -836,7 +836,7 @@ Windows and Linux were unaffected and already build clean.
 
 ### fix(a11y): register the modal Esc listener before paint, not after
 
-`94ea6a7`, 2026-08-02
+`c47f390`, 2026-08-02
 
 macOS CI failed "leaving by escape records the tour as seen" twice in a row
 while Windows and Linux passed. The Escape did nothing at all — the test sat
@@ -853,13 +853,13 @@ three other exits (done, skip, backdrop) all click something first; the Escape
 case is the only path in the suite that sends a key with no prior interaction.
 Playwright's toHaveCount/toBeVisible only prove React painted.
 
-(the rest: `git show 94ea6a7`)
+(the rest: `git show c47f390`)
 
 ## 2026-07
 
 ### Fix a flaky Stop assertion that raced the rewind event
 
-`6ae97f4`, 2026-07-22
+`b25814e`, 2026-07-22
 
 `stop is ONE engine action that halts and rewinds` failed on the Ubuntu runner
 in a PR that touched only .gitignore and a doc, which is the signature of a
@@ -876,7 +876,7 @@ It was the only non-retrying attribute read in the suite.
 
 ### Fix a font check that could not fail, and a blur check that failed wrongly
 
-`964e02f`, 2026-07-22
+`8e0bb07`, 2026-07-22
 
 Code review found that `i18n-fonts.spec.ts` proved nothing. `document.fonts
 .check()` does not answer "does this family have a glyph for this character" —
@@ -891,11 +891,11 @@ Re-verified both ways: removing all six fonts now fails all 19, and removing
 ONLY the Korean font fails only `ko`, naming the exact Hangul that would render
 as tofu.
 
-(the rest: `git show 964e02f`)
+(the rest: `git show 8e0bb07`)
 
 ### DoD review pass: 7 defects fixed, plus the cleanups behind them
 
-`e9a7737`, 2026-07-21
+`65ec318`, 2026-07-21
 
 /simplify ran four cleanup agents over the phase diff; the code review was
 done in the main loop. Seven real defects came out of it, each fixed with a
@@ -918,11 +918,11 @@ test where a test could have caught it.
 3. The EULA gate's own root is `h-full`, which under the new title bar
    resolved to the FULL window height and pushed Agree/Decline off the bottom.
 
-(the rest: `git show e9a7737`)
+(the rest: `git show 65ec318`)
 
 ### ci: fix the two real Linux launch-shot bugs the diagnostics found
 
-`fd57f7b`, 2026-07-21
+`bef31db`, 2026-07-21
 
 The dump answered it in one run. X had a window all along:
 
@@ -947,11 +947,11 @@ That variable is named to make you think twice, so to be explicit — it is
 set ONLY for this ~20-second screenshot process, which loads nothing but
 our own bundled local HTML, and never for a shipped app.
 
-(the rest: `git show fd57f7b`)
+(the rest: `git show bef31db`)
 
 ### fix: 14 correctness bugs found by code review
 
-`30a3947`, 2026-07-21
+`a1eb3ac`, 2026-07-21
 
 A four-angle correctness review over the Phase 0 diff. Every finding below was
 reproduced before it was fixed.
@@ -964,4 +964,4 @@ CRITICAL — the crash loop was dead in production
   while the production path did nothing. Drill green, production dead. Set in
   the workspace root, where it actually applies.
 
-(the rest: `git show 30a3947`)
+(the rest: `git show a1eb3ac`)

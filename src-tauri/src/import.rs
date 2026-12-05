@@ -1040,9 +1040,11 @@ fn parse_pdf(bytes: &[u8]) -> Result<String, String> {
     let unreadable = |err: &dyn std::fmt::Display| format!("that .pdf could not be read: {err}");
     let doc = pdf_extract::Document::load_mem(bytes).map_err(|err| unreadable(&err))?;
     if doc.is_encrypted() {
-        return Err("that .pdf is protected: save an unprotected copy from the app that \
+        return Err(
+            "that .pdf is protected: save an unprotected copy from the app that \
                     made it, then open that"
-            .to_string());
+                .to_string(),
+        );
     }
     let mut text = String::new();
     {

@@ -67,7 +67,12 @@ mod tests {
     #[test]
     fn the_intro_may_only_say_it_is_done() {
         assert!(allowed("splash", "splash_finished"));
-        for command in ["settings_set", "teleprompter_get", "scripts_delete", "open_url"] {
+        for command in [
+            "settings_set",
+            "teleprompter_get",
+            "scripts_delete",
+            "open_url",
+        ] {
             assert!(!allowed("splash", command), "{command}");
         }
     }

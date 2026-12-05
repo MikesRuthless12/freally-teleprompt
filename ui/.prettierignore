@@ -7,3 +7,8 @@ test-results
 # source: pretty-printing 12 MB of single-line JSON onto one entry per line
 # multiplies the size for no one's benefit, and nobody reads them by hand.
 src/dict
+
+# Synced byte for byte from Freally Bugs/intro-kit and held there by check-intro-kit.mjs:
+# never reformatted (or edited) in an app.
+src/intro-kit
+scripts/check-intro-kit.mjs

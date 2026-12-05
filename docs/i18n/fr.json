@@ -97,7 +97,7 @@
   "featuresPage.cards.private.title": "Pas de compte, pas de cloud",
   "featuresPage.cards.private.body": "Les scripts sont de simples fichiers sur votre ordinateur, et il n'y a aucune télémétrie. La seule requête de l'application vers Internet est la recherche d'une version plus récente, et rien ne s'installe sans votre accord.",
   "featuresPage.compare.title": "Face aux prompteurs commerciaux",
-  "featuresPage.compare.intro": "Freally Teleprompt 1.5.0 — la version publiée, celle que vous pouvez utiliser aujourd'hui — à côté de six applications de prompteur commerciales. Chaque case concernant un autre produit provient des propres pages de son éditeur ou de sa fiche sur une boutique d'applications, vérifiée le 2 octobre 2026, et les prix sont en dollars américains à la date d'octobre 2026.",
+  "featuresPage.compare.intro": "Freally Teleprompt 1.5.0 — sa version la plus récente — à côté de six applications de prompteur commerciales. Chaque case concernant un autre produit provient des propres pages de son éditeur ou de sa fiche sur une boutique d'applications, vérifiée le 2 octobre 2026, et les prix sont en dollars américains à la date d'octobre 2026.",
   "featuresPage.compare.legend.yes": "présent",
   "featuresPage.compare.legend.partly": "en partie",
   "featuresPage.compare.legend.no": "absent",

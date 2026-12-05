@@ -1,17 +1,50 @@
 {
   "about": "Every feature of Freally Teleprompt, each with its app-leg spec (a test titled @<id>) or the reason the leg can't reach it yet. Built 2026-12-05; a hole is a task, never a pass.",
   "features": [
-    { "id": "app.start", "spec": "01-start.spec.ts" },
-    { "id": "app.eula", "spec": "01-start.spec.ts" },
-    { "id": "app.portable", "spec": "01-start.spec.ts" },
-    { "id": "app.title-bar", "spec": "01-start.spec.ts" },
-    { "id": "app.intro-first-run", "spec": "01-start.spec.ts" },
-    { "id": "app.settings", "spec": "02-settings.spec.ts" },
-    { "id": "app.accessibility", "spec": "02-settings.spec.ts" },
-    { "id": "app.still-while-idle", "spec": "03-still.spec.ts" },
-    { "id": "editor.type", "spec": "04-prompter.spec.ts" },
-    { "id": "transport.play-pause", "spec": "04-prompter.spec.ts" },
-    { "id": "editor.find-replace", "hole": "the next spec: Ctrl+F's panel over a typed script" },
+    {
+      "id": "app.start",
+      "spec": "01-start.spec.ts"
+    },
+    {
+      "id": "app.eula",
+      "spec": "01-start.spec.ts"
+    },
+    {
+      "id": "app.portable",
+      "spec": "01-start.spec.ts"
+    },
+    {
+      "id": "app.title-bar",
+      "spec": "01-start.spec.ts"
+    },
+    {
+      "id": "app.intro-first-run",
+      "spec": "01-start.spec.ts"
+    },
+    {
+      "id": "app.settings",
+      "spec": "02-settings.spec.ts"
+    },
+    {
+      "id": "app.accessibility",
+      "spec": "02-settings.spec.ts"
+    },
+    {
+      "id": "app.still-while-idle",
+      "spec": "03-still.spec.ts"
+    },
+    {
+      "id": "editor.type",
+      "spec": "04-prompter.spec.ts"
+    },
+    {
+      "id": "transport.play-pause",
+      "spec": "04-prompter.spec.ts"
+    },
+    {
+      "id": "editor.find-replace",
+      "spec": "05-find-replace.spec.ts"
+    },
     {
       "id": "library.scripts",
       "hole": "the next spec: new, rename and open in the portable scripts folder"
@@ -36,7 +69,10 @@
       "id": "dictation",
       "hole": "needs a microphone and the speech model, which the default build leaves out"
     },
-    { "id": "pedals-and-remotes", "hole": "needs a HID pedal or a presenter remote" },
+    {
+      "id": "pedals-and-remotes",
+      "hole": "needs a HID pedal or a presenter remote"
+    },
     {
       "id": "global-shortcuts",
       "hole": "OS-wide keys while another app is in front: the leg drives this one window"
@@ -49,6 +85,9 @@
       "id": "report-button",
       "hole": "opens the person's browser on the report page; the leg's spec waits for a door that records the address instead"
     },
-    { "id": "updates", "hole": "asks GitHub for a release; the leg runs no network check" }
+    {
+      "id": "updates",
+      "hole": "asks GitHub for a release; the leg runs no network check"
+    }
   ]
 }

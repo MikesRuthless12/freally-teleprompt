@@ -67,6 +67,11 @@ jobs:
       # it reads as "verified" — a Cargo.toml left behind ships a binary whose
       # own `--version` and crash-report header disagree with the release it
       # came from.
+      # The legal gate: nothing flagged is released (the owner's rule *Always
+      # legal, always disclosed*; TASK-LEGAL1). docs/legal-review.md's register
+      # must hold no open flag before anything is built.
+      - name: Nothing flagged in the legal register
+        run: node scripts/check-legal-flags.mjs
       - name: The tag and all four version files must agree
         # The tag arrives through `env`, NOT as a `${{ }}` inside the script.
         # A `${{ }}` in a `run:` block is TEXTUALLY substituted before the shell

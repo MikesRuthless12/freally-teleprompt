@@ -1,8 +1,37 @@
 # Freally Teleprompt — legal review
 
-The full register (every feature's verdict, the project's history, its third-party material) is to be rebuilt:
-TASK-LEGAL1 in `product-roadmap.md`, the owner's word of 2026-12-04 ("not right now"). Until then this file
-records what is found wrong, what was done about it and when, as the owner's rule of 2026-11-30 requires.
+Kept under the owner's rule *Always legal, always disclosed* (2026-11-30). Claude is not a lawyer: this records what was checked, against which licence or rule, and what was done. It is clean by construction: the owner's own work, others' only under a licence the AGPL-3.0 can include, everything disclosed. Rebuilt in full on 2026-12-05 (TASK-LEGAL1, the owner's word of 2026-12-04 night: *"yes, both tonight"*). **The gate:** nothing flagged is released. `scripts/check-legal-flags.mjs` reads the register below and refuses while any row says *flagged*; the release workflow's preflight and `ci:local` run it, and `scripts/check-legal-flags.test.mjs` pins it.
+
+## The register (2026-12-05)
+
+| What | Verdict | Why |
+|---|---|---|
+| The prompter engine, transport, BPM and tap tempo, the bar and beat counter, rehearsal and its timing report, the metronome (FT-02, FT-13, FT-14, 1.3.0) | cleared | the owner's own code; the metronome's click is synthesised in the page (an oscillator), no recording |
+| The editor, caesura chips, section markers and jump list, find and replace, statistics, ghost-text autocomplete (FT-11, FT-20, FT-21, 1.4.0) | cleared | the owner's own code |
+| The word and phrase tables (FT-22, `ui/src/dict/`) | cleared | single words and two-word phrases with their frequency, counted from the Tatoeba Project's sentences (CC BY 2.0 FR, which allows commercial use and redistribution with credit); no sentence is shipped. The credit is in `NOTICE` and in the app's About. The owner's data rule allows CC-BY with the credit written (2026-12-01). A word the scan flagged (an ordinary English word that is also one of the scrubbed sample-pack names) is the word, from Tatoeba's sentences, not the pack |
+| Opening `.docx`, `.rtf`, `.pdf`, `.txt` and Markdown (FT-M01, 1.4.0, 1.5.0) | changed | parsers under MIT (`THIRD-PARTY.md`). **Interoperability:** the user's own files only, and since 2026-12-05 a protected PDF (one with an encryption dictionary, even with only an owner password) is refused with a message, never opened around its protection; before then pdf-extract tried the empty password and read it (`src-tauri/src/import.rs`, test `a_protected_pdf_is_refused_not_opened_around_its_protection`). A password-protected Word file is an encrypted container the zip reader can't open, so it is refused as unreadable |
+| The script library (`.ftscript`, FT-10) | cleared | the owner's own format, files in the user's own folder |
+| The projector window and the LAN mirror (FT-12) | cleared | **Data and privacy:** the mirror is off until the user starts it, listens on this computer only unless the user chooses every interface, and asks for a key; it serves the script to the user's own devices and nothing else |
+| Read aloud (FT-16) | cleared | the operating system's own speech voices, through its documented APIs; no voice is shipped |
+| Dictation (FT-33) | cleared | Vosk (engine and the `vosk-model-small-en-us-0.15` model, Apache-2.0), on the device, in dictation builds only; the MinGW runtime beside it on Windows (GPL-3.0 with the GCC Runtime Library Exception, winpthreads MIT/BSD), with the pointers to its source (`NOTICE`, `THIRD-PARTY.md`). Nothing is downloaded at run time |
+| Voice commands and voice-following (FT-30 to FT-32, FT-34, FT-35) | cleared | removed in 1.1.0; nothing of them ships |
+| Foot pedals, presenter remotes, keys that work in the background, the command map (1.5.0) | cleared | the operating system's keyboard and global-shortcut APIs (`tauri-plugin-global-shortcut`, MIT/Apache-2.0); no driver, no vendor SDK |
+| Appearance, themes, the welcome tour, the tray, the window's own title bar, Settings (FT-15, FT-50) | cleared | the owner's own code |
+| The fonts in the app | cleared | Noto Sans (Latin, Arabic, Devanagari, Japanese, Korean, Simplified Chinese), SIL OFL 1.1, bundled with the licence (`THIRD-PARTY.md`, shipped with the app) |
+| The intro (2026-12-04) | cleared | the owner's own logo and the fleet's scanner, silent (intro kit `f1e814712e6c`); the old icon hold had no sound either |
+| The first-run agreement (FT-05) | cleared | the AGPL's own agreement since 2026-12-04, version bumped so it is shown again |
+| The Report button | cleared | the fleet's no-server report: the app fills in a GitHub issue or an email that the person reads and sends; nothing is sent by the app |
+| The update check (FT-52) | cleared | asks GitHub for `latest.json` of the newest release; every release is a draft for now (no downloads, the owner's word of 2026-12-04), so it finds none. **Data:** GitHub sees the request, as with any visit |
+| Installers and signing (FT-51) | cleared | the free way only: Windows unsigned, macOS ad-hoc (`signingIdentity: "-"`), the updater's own minisign key; no paid certificate and no Apple programme (`release.yml`'s guard step refuses `APPLE_*` secrets). No release is published |
+| The docs site (`docs/`) | changed | the fleet's site kit (the owner's own, Inter and JetBrains Mono under OFL with their licences). The features page names six other teleprompter apps in a dated comparison (makers' own pages, 2 October 2026): nominative and sourced, to be re-checked or dropped when stale. **Changed 2026-12-05:** it called 1.5.0 "the one you can use today" while nothing can be downloaded; reworded in all 18 languages |
+| Names of products and companies | cleared | plain factual mentions (Word, PDF, RTF, Markdown, Windows, macOS, Linux, GitHub, Gmail, Vosk, Tatoeba, Noto, the compared apps); no logo of theirs |
+| `.claude/skills/frontend-design/` | cleared | Anthropic's, Apache-2.0, its `LICENSE.txt` beside it |
+
+## The history (every pushed commit, every branch; checked 2026-12-05)
+
+- **Authors:** all 155 pushed commits are the owner's (his own addresses and his GitHub account) or Claude's at his direction; the only co-authors are Claude models.
+- **No secret or key** (15 patterns; no key file was ever committed); **no personal data** beyond the owner's commit address, which he has said may be public (2026-11-30); **no media file** in any commit; **no real person's name** (the 2,352 names of MIDI Master's former roster, exact case: the matches are ordinary words, chiefly from the word tables and translations: "Solange" and "Sia" are German and Italian words, "Chip", "Problem", "Havoc" the workspace's folder); **no paid-plan wording** at the tip.
+- **Releases:** v0.100.0 to v1.5.0, all drafts. **Actions artifacts:** screenshots of the app and its panels only (no installer).
 
 ## The licence: AGPL-3.0-only, with a commercial licence on request (2026-12-04)
 
@@ -44,3 +73,5 @@ records what is found wrong, what was done about it and when, as the owner's rul
   signatures, and `latest.json`) could be downloaded by anyone; GitHub counted one or two downloads of each, and
   two of `latest.json`, most likely the app's own update check. Set back to draft on 2026-12-04, on the owner's
   word that no public app offers a download for now; nothing was deleted.
+- **2026-12-05 — a protected PDF was opened around its protection.** pdf-extract tries the empty password on an encrypted PDF, so a file locked only with an owner password (no copying, no extraction) was read. The import now refuses any PDF with an encryption dictionary and says how to get an unprotected copy (`src-tauri/src/import.rs`); a test builds such a file and pins the refusal.
+- **2026-12-05 — the site said 1.5.0 is "the one you can use today"** while no release can be downloaded (the owner's word of 2026-12-04). Reworded in all 18 languages and the site republished.

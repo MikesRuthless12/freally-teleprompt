@@ -132,6 +132,8 @@ if (!rustOnly && hasUi) {
 if (!rustOnly) {
   step("site: check", "npm run site:check", repoRoot);
   step("site: no downloads", "npm run site:no-downloads", repoRoot);
+  // The legal gate: nothing flagged is released (TASK-LEGAL1).
+  step("legal: no open flag", "node scripts/check-legal-flags.mjs", repoRoot);
   step("site: test", "npm run site:test", repoRoot);
   // The dictionary build's download and archive reading (B-20), and the
   // release workflow's checks (B-18, B-19).

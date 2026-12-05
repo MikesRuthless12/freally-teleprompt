@@ -13,9 +13,18 @@
 pub const PROJECTOR_COMMANDS: &[&str] =
     &["teleprompter_get", "teleprompter_control", "settings_get"];
 
+/// What the Freally intro's window may call: only that it is done (`splash.rs`).
+pub const SPLASH_COMMANDS: &[&str] = &["splash_finished"];
+
 /// Whether the window labelled `window` may call `command`.
 pub fn allowed(window: &str, command: &str) -> bool {
-    window == "main" || PROJECTOR_COMMANDS.contains(&command)
+    if window == "main" {
+        return true;
+    }
+    if window == crate::splash::SPLASH_WINDOW {
+        return SPLASH_COMMANDS.contains(&command);
+    }
+    PROJECTOR_COMMANDS.contains(&command)
 }
 
 /// The app's invoke handler, refusing what `allowed` refuses before the
@@ -52,6 +61,14 @@ mod tests {
             "teleprompter_get",
         ] {
             assert!(allowed("main", command), "{command}");
+        }
+    }
+
+    #[test]
+    fn the_intro_may_only_say_it_is_done() {
+        assert!(allowed("splash", "splash_finished"));
+        for command in ["settings_set", "teleprompter_get", "scripts_delete", "open_url"] {
+            assert!(!allowed("splash", command), "{command}");
         }
     }
 

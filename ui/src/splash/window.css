@@ -1,0 +1,44 @@
+/*
+ * ⛔⛔ THE FREALLY INTRO'S WINDOW: transparent, frameless, the icon with the website's scanner
+ * sweeping down it twice, and nothing else (the owner, 2026-12-04; the intro kit's `scan` layer
+ * draws the logo and the band).
+ */
+
+:root {
+  /* ⛔ Plain values: this page loads no design system. `splash.test.ts` holds them to the kit
+   * and Rust's `SPLASH_MS`. */
+  --play-duration: 4000ms;
+  --leave-duration: 420ms;
+}
+
+html,
+body {
+  /* ⛔ Transparent all the way down: a background here would paint a rectangle over the desktop. */
+  margin: 0;
+  height: 100%;
+  background: transparent;
+  overflow: hidden;
+  user-select: none;
+}
+
+#splash-root {
+  height: 100%;
+  background: transparent;
+  opacity: 0;
+  transition: opacity var(--leave-duration) ease-out;
+}
+
+#splash-root[data-playing="true"] {
+  opacity: 1;
+}
+
+/* The fade out, the logo and its band together. */
+#splash-root[data-leaving="true"] {
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #splash-root {
+    transition: none;
+  }
+}

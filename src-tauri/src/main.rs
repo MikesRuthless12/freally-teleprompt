@@ -23,6 +23,7 @@ mod session;
 mod settings;
 mod shortcuts;
 mod speech;
+mod splash;
 mod teleprompter;
 mod tray;
 mod tts;
@@ -105,9 +106,17 @@ fn main() {
                     teleprompter::broadcast(app.handle());
                 }
             }
+            // ⛔ THE FREALLY INTRO (the owner, 2026-12-04): on the first run only, the intro's
+            // window plays and the main window (hidden by tauri.conf.json until now) appears when
+            // it ends; every later start shows the main window at once.
+            if !splash::open(app.handle()) {
+                splash::show_main(app.handle());
+            }
             Ok(())
         })
         .invoke_handler(callers::guarded(tauri::generate_handler![
+            splash::splash_finished,
+            splash::splash_seen,
             settings::settings_get,
             settings::settings_set,
             settings::onboarding_set_seen,

@@ -13,6 +13,15 @@ export default defineConfig({
     strictPort: true,
   },
   envPrefix: ["VITE_", "TAURI_ENV_"],
+  build: {
+    rollupOptions: {
+      input: {
+        main: "index.html",
+        // The Freally intro's own transparent window (src/splash/), first run only.
+        splash: "splash.html",
+      },
+    },
+  },
   test: {
     environment: "jsdom",
     setupFiles: ["src/test/setup.ts"],

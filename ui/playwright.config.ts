@@ -5,6 +5,9 @@ import { defineConfig, devices } from "@playwright/test";
 // — the backend is covered by the per-OS `cargo test` suite.
 export default defineConfig({
   testDir: "./e2e",
+  // The app leg's specs drive the release app over CDP (playwright.app.config.ts,
+  // scripts/e2e-app.mjs) and are never the gallery's (2026-12-05).
+  testIgnore: ["app/**"],
   outputDir: "./e2e/.output",
   fullyParallel: false,
   workers: 1,

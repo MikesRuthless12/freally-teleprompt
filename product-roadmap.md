@@ -1,3 +1,19 @@
+## ▶▶▶ NEXT SESSION, FIRST — 2026-12-04, toward midnight (from the Havoc Software session): three new fleet rules
+
+The owner set three fleet rules tonight; each is in the global CLAUDE.md with his words. Each is a task here, in this order, after the work in hand:
+
+1. **THE NAME IN THE TITLE BAR.** The title bar follows the theme and carries the app's name as plain text, in the app's font and the theme's colours, like any desktop app (*"keep the titlebar that changes color with the app and keep the name inside the titlebar"*, *"Plain text"*, *"like Desktop apps"*). No wordmark anywhere: the family's 3D name is retired. A test pins it (File Manager's `apps/freally-ui/tests/unit/title-bar-name.test.ts`, `b2e971e`, is the reference). **Here:** its own bar with the name centred: confirm the text is the name and add the test.
+2. **THE FREALLY INTRO, changed.** Silent: the app's own logo, still and at one size, with freallyproducts.com's scanner bar sweeping down over it four times (about 1.5 s each, about 6 s), then straight into the app (*"less "flashy" and more commercial looking"*; *"a Desktop app global rule for all future app intro's"*, *"no music, nothing else"*). It takes no mouse; the intro comes first, then the app; *Skip the splash screen* stays in Settings; reduced motion shows the still logo. It is cut once in `Freally Bugs/intro-kit` by the Havoc Software session; this app syncs it when the kit has it. **Here:** replaces Teleprompt's current intro.
+3. **ACCESSIBILITY, REALLY GOOD.** WCAG 2.2 AA, and **Settings ▸ Accessibility** following the OS by default:
+   - screen readers: every control named, changes announced, keyboard-only throughout, canvas values exposed as text;
+   - colour vision: red-green, blue-yellow and monochrome-safe modes (Okabe–Ito), and no meaning by colour alone;
+   - low vision: text size 100–200 % for the whole UI, a high-contrast theme, `forced-colors` respected, 4.5:1 / 3:1 contrast in both themes;
+   - nothing flashing; every sound with a visible counterpart, captions for speech; 24 px targets, no timed actions, a keyboard way for every drag.
+
+   The palettes, high contrast and text scale come from `Freally Bugs/ui-kit` (cut there first); the tests follow Freally Wavelyne's TASK-143 (`e2e/a11y.spec.ts`, `src/test/axe.ts`). **Here:** a few announcements; no panel, no colour-vision modes, no text size, no high contrast yet; captions matter most here (it is about speech).
+
+---
+
 ## ▶▶▶ NEXT SESSION, FIRST — 2026-12-04 night (from the Havoc Software session)
 
 ### ⛔ NOTHING MOVES WHILE IDLE — this app's next task, before any other

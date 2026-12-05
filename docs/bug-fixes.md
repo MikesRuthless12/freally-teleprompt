@@ -8,9 +8,86 @@ Gathered from the history by Freally Bugs' `fixes/harvest.py` (the owner, 2026-1
 cause and everything as a part of my changelogs"*). It is run again after each fix;
 a fix's commit says what broke, why, and how it was fixed.
 
-43 fixes, the newest on 2026-12-04.
+49 fixes, the newest on 2026-12-05.
 
 ## 2026-12
+
+### fix: the browser gallery no longer runs the app leg's specs
+
+`1fc4877`, 2026-12-05
+
+What broke: hosted run 47494776270 (fc0402d): "UI visual gallery (Playwright)"
+failed on macOS and Ubuntu at its screenshot step.
+
+Cause: the gallery's config takes every spec under ui/e2e, and the app leg's
+specs (ui/e2e/app, fc0402d) were among them. They drive the release app over
+CDP and throw when TELEPROMPT_CDP_PORT is not set, which it never is there.
+
+Fix: the gallery's config ignores app/** (testIgnore); the leg keeps its own
+config (playwright.app.config.ts). The gallery's list went from 9 app-leg
+specs to none.
+
+Test: scripts/check-app-coverage.test.mjs "the browser gallery never runs the
+app leg's specs" (watched failing first).
+
+### fix: typing quickly in the script editor no longer drops letters
+
+`a630e9a`, 2026-12-05
+
+What broke: the new app leg (2026-12-05) typed "Good evening, and welcome to
+the leg's own script." into the release app's editor and it kept "Goodevei,a
+loettelgs w scit.".
+
+Cause: the editor's `value` is the engine's broadcast of the script, sent back
+after every keystroke. A typist ahead of the engine receives the echo of an
+older keystroke after newer letters are in the editor; the editor took it for
+a new script, redrew itself to that older text, and the newer letters were
+gone. The same happened when the find highlight redrew the editor with the
+value it already had.
+
+Fix: the editor keeps every text it sent until its echo comes back; an echo
+of its own older text, or a value it has already seen, never redraws over
+what is shown. A script from anywhere else (one opened from the library)
+still replaces it at once.
+
+Test: src/components/__tests__/CaesuraEditor.echo.test.tsx (each case watched
+failing first): older echoes keep "Goo"; a highlight redraw keeps newer
+typing; a script from elsewhere still replaces the text. The app leg's
+@editor.type types at full speed against the release app.
+
+### Idle: the LAN mirror's phone page polls fast only while the prompter plays; a test pins the app still
+
+`0ec6887`, 2026-12-05
+
+The phone page fetched /state (the whole script) ten times a second for as long as it was open, the
+prompter playing or not. It now schedules each poll from the answer: 100 ms while playing, once a
+second while paused (enough to notice play or a seek), once a second after a failure.
+ui/src/lib/__tests__/still.test.ts pins it, the prompter's two frame loops running only while the
+scroll plays (Gemini's O-1 and O-2, fixed 2026-12-01/02), and no endless CSS animation in the app's
+own code; watched failing first on the phone page.
+
+### Format: rustfmt over import.rs and callers.rs; prettier leaves the synced intro kit alone
+
+`c0ed68f`, 2026-12-05
+
+The hosted CI's rustfmt and prettier gates were red: tonight's import.rs change and the intro's
+callers.rs change weren't rustfmt'd, and prettier --check flagged the intro kit's files, which are
+synced byte for byte from Freally Bugs/intro-kit and must never be reformatted in an app.
+
+### Site: the comparison no longer says 1.5.0 is the one you can use today (no downloads for now), in 18 languages
+
+`bdbe045`, 2026-12-05
+
+### Import: a protected PDF is refused, never opened around its protection
+
+`69934c6`, 2026-12-05
+
+pdf-extract tries the empty password on an encrypted PDF, so a file locked only with an owner password
+(its permissions forbid copying or extracting text) was read anyway. The fleet reads the user's own
+files only, with no protection bypassed (the owner's rule, 2026-11-30). parse_pdf now loads the
+document itself and refuses any PDF with an encryption dictionary, telling the user to save an
+unprotected copy from the app that made it. The test builds a PDF with a Standard security handler in
+its trailer and was watched failing first (pdf-extract answered "the supplied password is incorrect").
 
 ### Licence: AGPL-3.0-only from 2026-12-04, with a closed-source commercial licence on request; the site's last "free today" lines say free, forever (the owner, 2026-12-04)
 

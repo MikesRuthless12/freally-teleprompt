@@ -1,3 +1,10 @@
+## ▶▶▶ NEXT SESSION, FIRST — 2026-12-05, overnight (from the Havoc Software session)
+
+Read `Havoc Software\HANDOFF.md` › *HANDOFF 2026-12-05, overnight* first. This app's part:
+
+- **Done:** TASK-LEGAL1 (`docs/legal-review.md` + the flag gate); still while idle (the mirror's poll slows while paused); Settings ▸ Accessibility (`a2f448f`); **portable mode** (`c79691e`: `freally-portable.txt` beside the program keeps settings and data in `FreallyData/`); **THE RELEASE APP, END TO END** started (`fc0402d`: `npm run test:e2e:app`, 9/9 on the release app, `ui/e2e/app/coverage.json` 10 specs and 12 holes each with its reason); fixed: typed letters dropped in the script editor (`a630e9a`), the gallery running the leg's specs (`1fc4877`). Hosted CI 13/13, `ci:local` 22/22.
+- **Next:** close the leg's holes one spec at a time (find and replace, the scripts library, the projector window, the LAN mirror, the metronome counters); the cursor kit (this app has none yet: *the fleet cursor*); the accessibility sweep (left above).
+
 ## ▶▶▶ NEXT SESSION, FIRST — 2026-12-04, toward midnight (from the Havoc Software session): three new fleet rules
 
 The owner set three fleet rules tonight; each is in the global CLAUDE.md with his words. Each is a task here, in this order, after the work in hand:

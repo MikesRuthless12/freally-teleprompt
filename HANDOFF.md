@@ -1,5 +1,11 @@
 # Freally Teleprompt — handoff
 
+## ⛔ Two new global rules (the owner, 2026-12-06; `~/.claude/CLAUDE.md`), relayed by Wavelyne's session at Freally OS's request
+
+1. **GitHub's free public runners first.** This repository is **public**, so its CI runs on GitHub's **standard** hosted runners — **Windows, macOS and Linux, on every push**; the local runners (`ci:local`, `ci:linux`, the app leg's CI parts) run only when GitHub's can't (GitHub down, or a gate GitHub can't run), kept complete and up to date for that day. **Never his money:** standard runners only (`ubuntu-latest`, `windows-latest`, `macos-*`), never larger runners or anything billed; the Actions budget stays $0 — check a workflow's runners before adding it. **Still on his laptop:** the guided pass, the CDP/Playwright app leg on the release build in his Windows 11, his own testing. A gate that needs a signing key takes no key to GitHub. His words: *"github does the ci runners and only if githubs free public runners cannot be run, then do my own local runners"*; confirmed *"Yes, that's it"*. It supersedes *Windows stays local* for CI. ⚠ Until this repository's workflows are switched over, commits keep `[skip ci]` as before.
+2. **The 200 GB free before a release build is for projects of 500,000+ lines** (*"i meant 200GB free for bigger projects"*). This repository counts about **45,697 lines** (2026-12-06; Rust, TypeScript, scripts, styles), so it may build with less than 200 GB free (the 4 GB RAM floor and every other rule unchanged).
+
+
 ## ⛔⛔ NEXT SESSION, FIRST TASK — 2026-12-05 night: the whole codebase and every branch, checked for patents, copyright and trademarks (the owner's word)
 
 The owner, 2026-12-05 (in Freally Wavelyne's chat): *"i also need to do it for "Takelight and Capture" in their handoff as the first task and for any future tasks to ensure that i am not copying anyone's exact work"*, *"or getting copyright claims/patent claims against me"*. The same night, through Freally OS's session: run a full patent, trademark and copyright check across the **entire codebase and its repository (every branch, public or private)**, and its website pages, under his global rule *Nothing of anyone else's*. Do it **before any other task**, *NOTHING MOVES WHILE IDLE* included.

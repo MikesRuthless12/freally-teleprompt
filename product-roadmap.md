@@ -45,6 +45,8 @@ Read **`Havoc Software\HANDOFF.md` › *HANDOFF 2026-12-01*** first: the fleet-w
 
   Verify: the file committed and pushed (`git add -f` if `.gitignore` names it); the gate's test watched failing first; nothing in it names a real person or a pack.
 
+- [ ] **TASK-LEGAL-DL — THE LEGAL CHECK BEFORE DOWNLOADS** (the owner, 2026-12-05 night: *"before the downloads are ever posted by myself, we do another check against the patents again to see if any have expired or have changed, and if i need to i change my code and fix it, then post the first version that can be downloaded"*; *"make sure that is in the roadmap before posting any installers for each repo to do so around v1.0.0 and v2.0.0"*). Before the first installer at `v1.0.0`, again at `v2.0.0`, and as a step of every release after downloads begin: the two agents at the same time (one over the docs, code and repository; one over the patents in force); every patent in `docs/legal-review.md` read again (expired, newly granted, changed, lapsed); the code changed where a live claim now reads, each change's record (theirs, then ours) in `docs/legal/`; his okay; the legal gate green. Only then does he post. Freally OS's TASK-169A and TASK-606A are the reference.
+
 ---
 
 
